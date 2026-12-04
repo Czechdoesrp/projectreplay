@@ -2,27 +2,1135 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>The Agency | Project Replay</title>
-<link rel="icon" href="/logo.webp">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090c13">
+<title>The Agency · Project Replay</title>
+<meta name="description" content="The Agency: a sports agent life sim. Scout college prospects, win them over in interviews, run free-agency bidding wars, land endorsements, and one day own a team. NFL, NBA, MLB and NHL.">
+<link rel="canonical" href="https://www.projectreplay.net/games/the-agency/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090c13'/%3E%3Cpath d='M18 46 32 14l14 32h-7l-3-8h-8l-3 8z M30 32h4l-2-6z' fill='%23d8b45a'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Replay">
+<meta property="og:title" content="The Agency · Sports Agent Life Sim">
+<meta property="og:description" content="Scout prospects, win the interview, start a bidding war, buy a team. Free to play in your browser.">
+<meta property="og:url" content="https://www.projectreplay.net/games/the-agency/">
+<meta name="twitter:card" content="summary">
 <style>
-  /* Placeholder: replace this whole file with the game's own index.html */
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(600px 300px at 50% 40%,rgba(227,18,27,.22),transparent 70%),#08080a;color:#f1f2f4;font-family:Manrope,system-ui,sans-serif}
-  img{width:min(420px,80vw);height:auto}
-  h1{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(28px,5vw,44px);margin:18px 0 8px;text-transform:uppercase}
-  p{color:#9a9ea8;margin-bottom:26px}
-  a{display:inline-block;padding:12px 22px;border-radius:8px;background:linear-gradient(180deg,#ff3a3a,#c40d15);color:#fff;font-weight:700;text-decoration:none}
+:root{--bg:#090c13;--panel:#111725;--panel2:#161e30;--line:#24304a;--text:#e6e9f0;--dim:#8b95ab;--gold:#d8b45a;--gold2:#f1d48a;--green:#4cc38a;--red:#e5534b;--orange:#f0a04b;--NFL:#5b9cf0;--NBA:#f0884b;--MLB:#e5534b;--NHL:#9fb3c8}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:radial-gradient(ellipse at top,#121a2c 0,var(--bg) 60%);background-attachment:fixed;color:var(--text);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:6px 12px;border-radius:7px;transition:.15s}
+button:hover:not(:disabled){border-color:var(--gold);color:var(--gold2)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gold{background:linear-gradient(180deg,#e2c272,#b8913a);color:#1a1405;border-color:#b8913a;font-weight:700}
+button.gold:hover:not(:disabled){filter:brightness(1.1);color:#1a1405}
+button.red{border-color:#5a2a2a;color:#ff8f88}
+button.sm{padding:4px 9px;font-size:12px}
+input,select{font:inherit;background:#0c1220;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.hidden{display:none!important}
+.brand{font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.brand span{color:var(--text);font-weight:300}
+header{position:sticky;top:0;z-index:20;background:rgba(9,12,19,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat small{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.stat b{font-size:15px}
+.grow{flex:1}
+.tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.mbar{display:none}
+.pros{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tab{flex:none;background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:9px 14px;color:var(--dim);white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600}
+.tab.on{color:var(--gold2);border-bottom-color:var(--gold)}
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:0 6px;margin-left:4px}
+main{max-width:1250px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin:0 0 10px}
+h3{font-size:16px;margin-bottom:2px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px}
+.card.owned{border-color:var(--gold)}
+.card.taken{opacity:.5}
+.big{font-size:24px;font-weight:800}
+.dim{color:var(--dim)}.g{color:var(--green)}.r{color:var(--red)}.gd{color:var(--gold2)}
+.bar{height:7px;background:#0b1120;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.section{margin-top:22px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid #1a2236;vertical-align:middle}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.lg{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;color:#0b0f17;letter-spacing:.05em}
+.ovr{display:inline-block;min-width:30px;text-align:center;font-weight:800;border-radius:5px;padding:1px 4px;background:#1d2740}
+.o90{background:#d8b45a;color:#1a1405}.o80{background:#4cc38a;color:#06210f}.o70{background:#5b9cf0;color:#061428}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;border:1px solid var(--line);color:var(--dim);margin:1px 2px 1px 0}
+.pill.g{border-color:#2b6e4f;color:var(--green)}.pill.r{border-color:#6e2b2b;color:#ff8f88}.pill.gd{border-color:#7a6430;color:var(--gold2)}
+.news{max-height:420px;overflow:auto}
+.news div{padding:7px 0;border-bottom:1px solid #1a2236;font-size:13px}
+.news .w{color:var(--dim);font-size:11px;margin-right:6px}
+.n-good{color:var(--green)}.n-bad{color:#ff8f88}.n-money{color:var(--gold2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(3,5,10,.8);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal-box{background:linear-gradient(180deg,#18213a,#10172a);border:1px solid var(--gold);border-radius:16px;max-width:620px;width:100%;padding:22px;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-box h3{font-size:19px;color:var(--gold2);margin-bottom:6px}
+.modal-box p{margin-bottom:10px}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choices button{text-align:left;padding:10px 14px;line-height:1.4}
+.offer{font-size:30px;font-weight:900;color:var(--gold2)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:3px}
+.dots i.x{background:#2a3350}
+.msg{background:#0c1220;border-left:3px solid var(--gold);padding:9px 12px;border-radius:6px;margin:10px 0;font-size:14px}
+.quote{font-size:15px;padding:12px 14px;background:#0c1220;border-radius:10px;margin:10px 0;border:1px solid var(--line)}
+.you{color:var(--gold2);font-size:13px;margin:6px 0 2px}
+.react{color:var(--dim);font-style:italic;font-size:13px}
+.vibe{display:flex;gap:4px;align-items:center;margin:6px 0}
+.vibe i{flex:1;height:8px;border-radius:4px;background:#1f2840}
+.vibe i.on{background:var(--gold)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2740;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;z-index:60;transition:.3s;opacity:0;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+.title-screen{max-width:540px;margin:8vh auto;text-align:center;padding:20px}
+.title-screen h1{font-size:54px;letter-spacing:.2em;font-weight:900;color:var(--gold);line-height:1}
+.title-screen h1 small{display:block;font-size:14px;letter-spacing:.5em;color:var(--dim);font-weight:400;margin-bottom:8px}
+.title-screen .card{text-align:left;margin-top:26px}
+.title-screen label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
+.title-screen input{width:100%}
+.ach{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;margin:0 6px 6px 0;font-size:12px;color:var(--dim)}
+.ach.on{border-color:var(--gold);color:var(--gold2)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}
+.slot{border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--dim);min-height:120px;padding:14px;text-align:center}
+.tl div{padding:5px 0;border-bottom:1px solid #1a2236;font-size:13px}
+@media(max-width:640px){
+ body{font-size:15px;-webkit-tap-highlight-color:transparent}
+ input,select{font-size:16px;min-height:42px}
+ button{min-height:42px}button.sm{min-height:38px;padding:6px 11px;font-size:13px}
+ .topbar{gap:12px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+ .topbar>.brand{display:none}
+ .topbar{justify-content:space-between}
+ .tabs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
+ .topbar .st-x,.topbar .adv,.topbar .grow{display:none}
+ .stat b{font-size:14px}
+ .tab{padding:10px 12px;font-size:11.5px}
+ main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+ .g4{grid-template-columns:1fr 1fr;gap:8px}
+ .g3,.g2{grid-template-columns:1fr}
+ .card{padding:12px}
+ .big{font-size:19px}
+ .g4 .card .dim{font-size:12px}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:14px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(9,12,19,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+ .mbar button{flex:1;min-height:48px;font-size:16px}
+ #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+ .modal{align-items:flex-end;padding:0}
+ .modal-box{border-radius:18px 18px 0 0;max-height:92vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-left:0;border-right:0;border-bottom:0}
+ .modal-box h3{font-size:18px}
+ .choices button{padding:12px 14px;font-size:15px}
+ .quote{font-size:15.5px}
+ .offer{font-size:26px}
+ .kv{font-size:13.5px}
+ .row .sm{flex:1 1 auto}
+ .title-screen{margin:4vh auto}.title-screen h1{font-size:38px}
+}
 </style>
 </head>
 <body>
-  <main>
-    <img src="/logo.webp" alt="Project Replay">
-    <h1>The Agency</h1>
-    <p>This game is on its way. Check back soon.</p>
-    <a href="/">Back to all games</a>
-  </main>
+<div id="app"></div>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast"></div>
+<script>
+{
+/* ================= UTIL ================= */
+const R=Math.random,ri=(a,b)=>Math.floor(R()*(b-a+1))+a,rf=(a,b)=>R()*(b-a)+a,pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),shuffle=a=>a.map(x=>[R(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const money=n=>{const s=n<0?'-':'';n=Math.abs(n);if(n>=1e9)return s+'$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return s+'$'+(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M';if(n>=1e4)return s+'$'+Math.round(n/1e3)+'K';if(n>=1e3)return s+'$'+(n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return s+'$'+Math.round(n)};
+const gauss=()=>(R()+R()+R()+R()-2)/.58;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* ================= LEAGUE DATA ================= */
+const LG={
+ NFL:{rate:.03,min:900e3,max:55e6,endorse:15e6,pos:['QB','RB','WR','WR','TE','OL','OL','DL','DL','LB','CB','CB','S'],season:[36,6],fa:11,draft:17,rk:10e6,rkY:2,sport:'football'},
+ NBA:{rate:.04,min:1.2e6,max:55e6,endorse:30e6,pos:['PG','SG','SF','PF','C'],season:[43,16],fa:27,draft:26,rk:11e6,rkY:2,sport:'basketball'},
+ MLB:{rate:.05,min:750e3,max:40e6,endorse:8e6,pos:['SP','SP','RP','C','1B','2B','SS','3B','OF','OF'],season:[13,39],fa:45,draft:28,rk:1.6e6,rkY:2,sport:'baseball'},
+ NHL:{rate:.03,min:800e3,max:14e6,endorse:4e6,pos:['C','LW','RW','D','D','G'],season:[41,15],fa:27,draft:26,rk:950e3,rkY:2,sport:'hockey'}};
+const LEAGUES=Object.keys(LG);
+const POSM={NFL:{QB:1,WR:.62,DL:.6,OL:.5,CB:.55,TE:.42,RB:.35,LB:.45,S:.4},NBA:{},MLB:{SP:1,RP:.45,C:.75,'1B':.85,'2B':.8,SS:.9,'3B':.85,OF:.9},NHL:{G:.9}};
+const US=['Dallas','Boston','Chicago','Denver','Seattle','Miami','Phoenix','Atlanta','Houston','Detroit','Portland','Nashville','Charlotte','Las Vegas','San Diego','Orlando','Tampa','Kansas City','St. Louis','Minneapolis','Philadelphia','New York','Los Angeles','Oakland','Cleveland','Pittsburgh','Baltimore','Milwaukee','Cincinnati','Indianapolis','Salt Lake City','San Antonio'];
+const TEAMS={NFL:US.slice(0,32),NBA:US.slice(0,29).concat(['Toronto']),MLB:US.slice(0,29).concat(['Toronto']),NHL:US.slice(0,25).concat(['Toronto','Montreal','Vancouver','Calgary','Edmonton','Winnipeg','Ottawa'])};
+const BIGMKT=['New York','Los Angeles','Chicago','Dallas','Boston','Miami','Toronto','Houston','Philadelphia'];
+const SCHOOLS={NFL:['Alabama','Ohio State','Georgia','LSU','Michigan','Texas','USC','Clemson','Oregon','Florida State','Miami','Penn State','Oklahoma','Texas A&M','Tennessee','Notre Dame','Houston','Utah','Jackson State','Boise State'],
+ NBA:['Duke','Kentucky','Kansas','UConn','Gonzaga','North Carolina','Arizona','Houston','Baylor','Villanova','Michigan State','Memphis','Auburn','Creighton','Purdue'],
+ MLB:['Vanderbilt','LSU','Florida','Texas','Stanford','Arkansas','Tennessee','Wake Forest','Oregon State','Ole Miss','TCU','Virginia','Texas Tech','Miami'],
+ NHL:['Boston College','Minnesota','North Dakota','Denver','Michigan','Wisconsin','Boston University','Quinnipiac','Notre Dame','Minnesota Duluth','Providence','Cornell']};
+const HOMES_TOWN=['Beaumont, TX','Gary, IN','Compton, CA','Belle Glade, FL','Lafayette, LA','Flint, MI','Thibodaux, LA','Youngstown, OH','Fresno, CA','Mobile, AL','Tulsa, OK','Odessa, TX','Macon, GA','Camden, NJ','Paterson, NJ','Texas City, TX','Shreveport, LA','Akron, OH','Jackson, MS','Stockton, CA','Bakersfield, CA','Muskogee, OK','Valdosta, GA','Toledo, OH'];
+const HOMES_HOCKEY=['Warroad, MN','Duluth, MN','Grand Forks, ND','Sudbury, ON','Moose Jaw, SK','Eveleth, MN','Red Deer, AB','Marquette, MI','Kingston, ON','Fargo, ND'];
+const FIRST=['Marcus','Tyrell','Jake','Darius','Connor','Malik','Ethan','Jalen','Cody','Andre','Luis','Brandon','Trey','Mason','DeShawn','Carlos','Nate','Isaiah','Garrett','Xavier','Tanner','Jamal','Ryan','Mikko','Dmitri','Kenji','Owen','Caleb','Rashad','Bryce','Javier','Logan','Terrence','Wyatt','Damian','Elijah','Hunter','Austin','Derek','Mateo','Cole','Quinton','Jace','Lamar','Travis','Anton','Reggie','Colby','Desmond','Kyle','Hayden','Vince','Emmanuel','Dante','Brock','Felix','Tavon','Micah','Roman','Keon'];
+const LAST=['Johnson','Williams','Carter','Okafor','Brooks','Hayes','Mitchell','Reyes','Washington','Kowalski','Sullivan','Bennett','Turner','Price','Jenkins','Lindqvist','Moreno','Coleman','Fischer','Grant','Holloway','Petrov','Dawson','Simmons','Vasquez','Foster','Bishop','McAllister','Nakamura','Harrington','Boone','Steele','Rhodes','Castillo','Whitfield','Mercer','Dorsey','Kingsley','Hart','Abernathy','Lopez','Battle','Ruiz','Crawford','Sato','Larsen','Douglas','Booker','Tate','Pierce','Galloway','Okoye','Marchand','Bridges','Valdez','Calloway','Strickland','Monroe','Vance','Rivers'];
+const SIBS=['Jaylen','Mia','DJ','Aaliyah','Tommy','Kayla','Isaiah','Bri','Marcus Jr.','Destiny','Caleb','Nia','Ty','Jordan'];
+const BRANDS=[
+ // tier 0: local / regional
+ {n:'Hometown Motors',c:'Car dealership',t:0},{n:'Big Tony\'s Pizza',c:'Restaurant',t:0},{n:'Gulf Coast Credit Union',c:'Bank',t:0},{n:'Bayou Mattress Barn',c:'Furniture store',t:0},{n:'Lone Star Injury Lawyers',c:'Law firm',t:0},{n:'Sunbelt Auto Group',c:'Car dealership',t:0},{n:'Big W Burgers',c:'Fast food',t:0},
+ // tier 1: national
+ {n:'Croc-Ade',c:'Sports drink',t:1},{n:'Red Ram Energy',c:'Energy drink',t:1},{n:'BodyShield Hydration',c:'Sports drink',t:1},{n:'Big Mack\'s Burgers',c:'Fast food',t:1},{n:'Smokey Pepper Grill',c:'Fast casual',t:1},{n:'Gecko Auto Insurance',c:'Insurance',t:1},{n:'Next Door Insurance',c:'Insurance',t:1},{n:'Muscle Moo Protein',c:'Nutrition',t:1},{n:'Gilded Edge Razors',c:'Grooming',t:1},{n:'Bass Drop Headphones',c:'Electronics',t:1},{n:'Champion Flakes',c:'Cereal box',t:1},{n:'Dice Pizza',c:'Pizza chain',t:1},{n:'Classic Cola Co.',c:'Soft drink',t:1},
+ // tier 2: flagship
+ {n:'Nyx Athletics',c:'Signature shoe',t:2},{n:'Tri-Stripe Sport',c:'Footwear & apparel',t:2},{n:'Undertow Performance',c:'Apparel',t:2},{n:'Panthera Sport',c:'Footwear',t:2},{n:'Blue Oval Trucks',c:'Automotive',t:2},{n:'Bowtie Motors',c:'Automotive',t:2},{n:'Orchard Phones',c:'Tech',t:2},{n:'Crown & Dial Watches',c:'Luxury watches',t:2},{n:'Pursuit Bank',c:'Banking',t:2},{n:'Vista Card',c:'Credit card',t:2}];
+const GAMECOVER={NFL:'Gridiron Legends',NBA:'Hardwood Kings',MLB:'Diamond Show',NHL:'Ice Wars'};
+const GMS={cheap:{n:'Penny Pincher',start:.8,ceil:1.06,pat:2},desperate:{n:'Desperate',start:.95,ceil:1.3,pat:4},genius:{n:'Cap Genius',start:.86,ceil:1.12,pat:3},winnow:{n:'Win-Now',start:.92,ceil:1.24,pat:3},oldschool:{n:'Old School',start:.88,ceil:1.16,pat:3}};
+
+/* ================= LIFESTYLE DATA ================= */
+const HOMES=[{id:'studio',n:'Studio Apartment',price:0,wk:400,ls:0,d:'Rented. Noisy neighbors.'},{id:'condo',n:'Downtown Condo',price:350e3,wk:350,ls:6,d:'A real address.'},{id:'house',n:'Suburban House',price:900e3,wk:700,ls:14,d:'Backyard, two-car garage.'},{id:'penthouse',n:'Skyline Penthouse',price:3.5e6,wk:2500,ls:28,d:'Recruits love the view.'},{id:'mansion',n:'Hillside Mansion',price:12e6,wk:7000,ls:45,d:'Gated. Pool. Screening room.'},{id:'estate',n:'Private Estate',price:40e6,wk:18000,ls:65,d:'Helipad included.'}];
+const VEH={sedan:{n:'Used Sedan',price:0,wk:50,ls:0},pickup:{n:'Pickup Truck',price:55e3,wk:100,ls:2},lux:{n:'Luxury Sedan',price:120e3,wk:200,ls:5},sports:{n:'Sports Car',price:300e3,wk:400,ls:9},super:{n:'Supercar',price:900e3,wk:900,ls:15},yacht:{n:'Yacht',price:6e6,wk:8000,ls:25},jet:{n:'Private Jet',price:25e6,wk:25000,ls:35,d:'+2 actions per month'}};
+const PROPS={duplex:{n:'Duplex',price:450e3,m:7500,ls:0,t:'Investment',d:'Two rental units. Safe starter.'},
+ carwash:{n:'Car Wash',price:1.2e6,m:22000,ls:0,t:'Investment',d:'Cash business. Steady.'},
+ bar:{n:'Sports Bar',price:2e6,m:25000,ls:6,t:'Lifestyle + income',d:'Lower return, but it\'s your spot. Clients love it.'},
+ strip:{n:'Strip Mall',price:3.5e6,m:73000,ls:0,t:'Investment',d:'Six storefronts on long leases.'},
+ beach:{n:'Beach House',price:5e6,m:50000,ls:14,t:'Lifestyle + income',d:'Your getaway. Rented out when you\'re not there.'},
+ apts:{n:'Apartment Complex',price:15e6,m:350000,ls:0,t:'Investment',d:'120 units. Serious money.'},
+ tower:{n:'Office Tower',price:60e6,m:1.5e6,ls:5,t:'Investment',d:'Downtown landmark with your name on it.'}};
+const OFFICES=[{id:'kitchen',n:'Kitchen Table',price:0,wk:0,b:0,imp:0,d:'Free. Not exactly impressive.'},{id:'cowork',n:'Coworking Desk',price:0,wk:500,b:.03,imp:2,d:'A real desk and a conference room you can book.'},{id:'suite',n:'Downtown Suite',price:0,wk:3000,b:.09,imp:4,d:'Your name on the door. Good place to meet recruits.'},{id:'floor',n:'Full Office Floor',price:0,wk:9000,b:.14,imp:6,d:'Trophy wall, staff, city views.'},{id:'hq',n:'Agency Tower (owned)',price:30e6,wk:15000,b:.2,imp:9,d:'You own the building. Recruits feel it the second they walk in.'}];
+const STAFF={scout:{n:'Scout',wk:1500,max:2,d:'Shows exact potential on every player, and true mock-draft stock'},junior:{n:'Junior Agent',wk:2500,max:3,d:'+2 actions per month each'},pr:{n:'PR Manager',wk:2000,max:1,d:'Cheaper scandal cleanup'},lawyer:{n:'Contract Lawyer',wk:3000,max:2,d:'+4% max contract ceiling each'},assistant:{n:'Personal Assistant',wk:1000,max:2,d:'Less stress from work'}};
+const TRAINERS={
+ coach:{n:'Position Coach',mo:3000,g:2,inj:1,d:'Film and technique work. About +2 OVR a year.'},
+ sc:{n:'Strength & Conditioning',mo:6000,g:1.5,inj:.4,d:'About +1.5 OVR a year, and cuts injury risk by more than half.'},
+ elite:{n:'Elite Skills Trainer',mo:15000,g:4,inj:.8,d:'Trains pros in the offseason. About +4 OVR a year.'},
+ guru:{n:'Legendary Mentor',mo:40000,g:6,inj:.7,d:'A Hall of Famer takes him under his wing. About +6 OVR a year, plus trust.'}};
+const TIERS=[[0,'Hustler',3],[100,'Agent',4],[300,'Power Broker',6],[600,'Super Agent',8],[900,'Kingmaker',10]];
+const ACH={first_client:'First Client',first_draft:'Draft Day',first_r1:'First-Rounder',million:'Seven Figures',broker:'Power Broker',super:'Super Agent',kingtier:'Kingmaker Tier',mvp:'MVP Agent',kingmaker:'Four-Crown Kingmaker',promise10:'Man of His Word',lifer:'Ride or Die',empire:'Billionaire Empire',jet:'Wheels Up',buyout:'Hostile Takeover',owner:'Owner\'s Box',title:'Champion Owner',family:'Family Man'};
+
+/* ================= PERSONA DATA ================= */
+const VALS={money:'Money',family:'Family',winning:'Winning',fame:'Fame',trust:'Loyalty',home:'Hometown',future:'The Future'};
+const VPHRASE={money:'financial security matters more to him than anything',family:'his family is everything to him',winning:'he is obsessed with winning',fame:'he wants to be a star, a household name',trust:'loyalty and honesty come first with him',home:'he is deeply tied to {home}',future:'he is already thinking about life after the game'};
+const PER={guarded:{n:'Guarded',promise:-8,flashy:-6,honest:6,personal:1,plan:3,ask:1,d:'Quiet. Distrusts big promises. Respects straight talk.'},cocky:{n:'Cocky',promise:4,flashy:6,honest:-3,personal:0,plan:-1,ask:-3,d:'Wants to hear he is special. Bores easily.'},humble:{n:'Humble',promise:-2,flashy:-7,honest:4,personal:5,plan:1,ask:3,d:'Turned off by flash. Values sincerity.'},anxious:{n:'Anxious',promise:3,flashy:-2,honest:2,personal:3,plan:6,ask:3,d:'Needs reassurance and a clear plan.'},charming:{n:'Charismatic',promise:0,flashy:2,honest:0,personal:6,plan:-2,ask:3,d:'Wants a real relationship, not a sales pitch.'},analytical:{n:'Analytical',promise:-3,flashy:-5,honest:4,personal:-1,plan:7,ask:0,d:'Wants details, numbers and a strategy.'}};
+const HINT={guarded:'Guarded: straight talk and plans land. Big promises and flash backfire.',cocky:'Cocky: he likes bold talk and big promises. Pure honesty bores him.',humble:'Humble: be sincere and personal. Flash turns him off.',anxious:'Anxious: give him a clear plan and reassurance.',charming:'Charismatic: build a real connection. Get personal.',analytical:'Analytical: bring a plan and the facts. Skip the sales pitch.'};
+const CON={injury:'Injury history',stock:'Draft stock / value',money:'Money tight at home',burned:'Burned by an agent before',pressure:'Overwhelmed by attention',image:'Off-field image'};
+const FAM={mom:['mom','his mom'],grandma:['grandma','his grandmother'],parents:['folks','his parents'],dad:['dad','his dad'],uncle:['uncle','his uncle']};
+const STORIES={walkon:'Walked on and earned a scholarship as a sophomore.',firstgen:'First in his family to go to college.',legacy:'His dad played two seasons in the pros.',acl:'Came back from a torn ACL as a junior.',transfer:'Transferred after his first school fired its coach.',smalltown:'Grew up in a town of 4,000 where everyone knows his name.',worked:'Worked night shifts at a warehouse in high school to help at home.',late:'Didn\'t play organized ball until he was 15.',twin:'Has a twin who plays for a rival school.',scholar:'Academic All-American studying engineering.'};
+const PRO_STORIES={journey:'Bounced between four teams before sticking.',vet:'A respected locker-room voice.',late:'A late bloomer who broke out at 26.',hometown:'Still lives in the house he grew up in every offseason.',comeback:'Fought back from a career-threatening injury.',grinder:'Undrafted, made it on effort alone.'};
+const STRENGTHS=['explosiveness','instincts','work ethic','frame','footwork','competitiveness','vision','motor'];
+const WEAKS=['consistency','play strength','decision-making','durability','technique','top-end speed'];
+
+/* ================= DIALOGUE: INTERVIEW ================= */
+// a = approach (promise|honest|personal|plan|flashy); v = values it speaks to; b = base score; pr = promise made; c = condition; fx = side effect on signing
+const T={
+opener:{q:[
+ {t:'{first} shakes your hand. "So you\'re the one from {agency}. My {fam} told me to at least hear you out."'},
+ {t:'{first} drops into the chair, still in {school} sweats. "Long day. Film, lift, class. What\'s up?"',c:x=>x.college},
+ {t:'"I\'ve had like nine of these meetings this month," {first} says, half smiling. "Make it different."'},
+ {t:'{first} is scrolling his phone when you sit down. He finally looks up. "Okay. I\'m listening."'},
+ {t:'{first} grins. "Somebody said you were at the game Saturday. You see that second half?"',c:x=>x.p.sc&&x.p.sc.watch},
+ {t:'"You know I already have people calling me, right?" {first} says. "So. Go ahead."'},
+ {t:'{first} nods at you. "Heard about you. Small agency. Why is that?"'}],
+ o:[
+ {t:'Before business: how is everybody back in {homeShort}?',a:'personal',v:['family','home']},
+ {t:'I\'ll keep it short. I have a plan for your next 18 months, and I want you to poke holes in it.',a:'plan',v:['future','winning']},
+ {t:'I\'m not going to tell you you\'re the best player I\'ve ever seen. I\'ll tell you what scouts actually say.',a:'honest',v:['trust']},
+ {t:'Look around. This is the life. I can get you here faster than anybody.',a:'flashy',v:['fame','money']},
+ {t:'I\'ve watched every snap of your tape this year. I know your game better than you think.',a:'plan',v:['winning']},
+ {t:'Small on purpose. I\'d rather have a few clients I go to war for than a hundred I forget.',a:'honest',v:['trust','family']},
+ {t:'Congrats on the season. People in {homeShort} must be losing their minds.',a:'personal',v:['home','fame']}]},
+money:{q:[
+ {t:'"Real talk. What kind of money are we talking about?"'},
+ {t:'{first} leans in. "My {fam} has carried everything for years. How fast can I change that?"'},
+ {t:'"Another agent told me he could get me a seven-figure deal before I even play a game. Can you?"'},
+ {t:'"How do you get paid? What\'s your cut, and when do you take it?"'},
+ {t:'"I\'m not gonna lie. I want to get paid. Is that a problem?"'}],
+ o:[
+ {t:'The {lg} caps my cut at {rate}% of your contract. I only win when you win. That\'s the whole model.',a:'honest',v:['money','trust']},
+ {t:'Here\'s a realistic range for where you\'re projected, and exactly how we push to the top of it.',a:'plan',v:['money','future']},
+ {t:'I will get you paid at least what you\'re worth on the open market. Every time. Hold me to it.',a:'promise',v:['money'],pr:{k:'market'}},
+ {t:'Money comes fast and goes faster. My job is making sure you still have it at 40.',a:'plan',v:['future','family']},
+ {t:'Anybody promising seven figures before you\'ve proven anything is selling a dream. I won\'t.',a:'honest',v:['trust']},
+ {t:'Picture the first check hitting. New house, new ride. I\'ve seen it a hundred times.',a:'flashy',v:['money','fame']},
+ {t:'No problem at all. Wanting to get paid means you know your worth.',a:'personal',v:['money']}]},
+family:{q:[
+ {t:'"My {fam} is gonna be in every decision I make. You good with that?"'},
+ {t:'"{sib} looks up to me. Whatever I do, {sib} sees it. That matters to me."'},
+ {t:'{first} glances at the lock screen on his phone, a family photo. "I need somebody who treats my people right."'},
+ {t:'"Last agent who came by talked for an hour and never once asked about my {fam}."'},
+ {t:'"Who do I call when something goes wrong at home? You, or some assistant?"'}],
+ o:[
+ {t:'Your {fam} gets my personal cell. Any hour, any day, I pick up.',a:'promise',v:['family','trust'],pr:{k:'avail'}},
+ {t:'I want to sit down with your {fam} before you sign anything. Their questions matter as much as yours.',a:'personal',v:['family']},
+ {t:'We build a plan so the money takes care of them for good, not just for a season.',a:'plan',v:['family','future']},
+ {t:'Honestly? You come first. Family gets complicated when money shows up.',a:'honest',v:['future'],b:0},
+ {t:'They\'re getting the best seats in the building. Every big game.',a:'flashy',v:['family','fame']},
+ {t:'Tell me about {sib}. What do they want to be?',a:'personal',v:['family'],b:4}]},
+winning:{q:[
+ {t:'"I don\'t care about being rich on a bad team. I want rings."'},
+ {t:'"What happens if I end up on a team that\'s going nowhere?"'},
+ {t:'{first} gets serious. "I want to be great. Not good. Great. Can you help with that, or just contracts?"'},
+ {t:'"Who else do you represent? Are they winners?"'},
+ {t:'"I need coaches who\'ll actually develop me. Does an agent even have a say in that?"'}],
+ o:[
+ {t:'Contract structure matters. The right length keeps your options open to chase a title.',a:'plan',v:['winning','future']},
+ {t:'I\'m connecting you with the best trainer in the country. My dime.',a:'plan',v:['winning'],fx:'train'},
+ {t:'You can\'t control where you land. You can control how hard you work. I\'ll handle the rest.',a:'honest',v:['winning','trust']},
+ {t:'If a team isn\'t serious about winning, I\'ll make noise. Loud noise.',a:'promise',v:['winning']},
+ {t:'Winners attract winners. The people I work with are about to be champions.',a:'flashy',v:['winning','fame']},
+ {t:'Development is the whole game early on. I\'ll vet coaching staffs like I\'m the one getting coached.',a:'personal',v:['winning','future']}]},
+fame:{q:[
+ {t:'"I want my own shoe one day. Not a deal. A shoe."'},
+ {t:'"I\'ve got 200K followers. How do we turn that into something?"'},
+ {t:'{first} smirks. "When people hear my name, I want them to know it. You feel me?"'},
+ {t:'"Are you gonna get me on TV? Commercials, all that?"'},
+ {t:'"Some of these guys have three, four sponsors before they ever play a down. Why not me?"'}],
+ o:[
+ {t:'You\'ll have a real brand deal on the table within six months. Count on it.',a:'promise',v:['fame','money'],pr:{k:'endorse'}},
+ {t:'Brands chase winners with personality. You\'ve got the personality. Let\'s build the résumé.',a:'honest',v:['fame','winning']},
+ {t:'We build your brand slow and real. Content, community, the right partners.',a:'plan',v:['fame','future']},
+ {t:'You\'re going to be on a billboard in {homeShort}. I can see it already.',a:'flashy',v:['fame','home']},
+ {t:'Fame is loud. Let\'s make sure it\'s saying the right things about you.',a:'honest',v:['trust','future']},
+ {t:'Your following is an asset. I\'ve already got two brands that fit your vibe in mind.',a:'plan',v:['fame','money']}]},
+trust:{q:[
+ {t:'"Why should I trust you? Everybody in this business smiles until they get paid."'},
+ {t:'"My cousin\'s agent disappeared after the first check. What makes you different?"'},
+ {t:'"Will you tell me the truth even when I don\'t want to hear it?"'},
+ {t:'"How many clients do you have? Am I gonna be a priority or a number?"'},
+ {t:'"What happens if I mess up? Do you bail on me?"'}],
+ o:[
+ {t:'I keep a small roster on purpose. You\'d be one of {cap}. Not one of two hundred.',a:'honest',v:['trust']},
+ {t:'Call any of my clients. Ask them anything. Here are their numbers.',a:'personal',v:['trust'],c:x=>clients().length>0},
+ {t:'You will never go a week without hearing from me. That\'s a promise.',a:'promise',v:['trust','family'],pr:{k:'avail'}},
+ {t:'Truth? You\'re projected {round}. Scouts like your {strength} and worry about your {weak}.',a:'honest',v:['trust','winning'],c:x=>x.college},
+ {t:'Truth? Teams see you as a {ovrWord} player. They like your {strength} and worry about your {weak}.',a:'honest',v:['trust','winning'],c:x=>!x.college},
+ {t:'Trust is earned. Give me one year and judge me by results.',a:'plan',v:['trust','future']},
+ {t:'Look at what I\'ve built. That\'s all the proof you need.',a:'flashy',v:['fame'],b:0},
+ {t:'Everybody messes up. I don\'t leave. I just get to work fixing it.',a:'personal',v:['trust','family']}]},
+home:{q:[
+ {t:'"I\'d love to play close to {homeShort}. Is that something you can even control?"'},
+ {t:'"Everybody in {homeShort} knows my name. I\'m doing this for them too."'},
+ {t:'{first} smiles. "You know where {homeShort} is? Most agents had to look it up."'},
+ {t:'"Whatever happens, I want to give back to {homeShort}. Camps, a field, something."'}],
+ o:[
+ {t:'We can\'t pick your first team. But your next contract? Home is on the table.',a:'honest',v:['home','trust']},
+ {t:'First summer, we run a free youth camp in {homeShort}. Your name on the banner.',a:'personal',v:['home','family'],fx:'camp'},
+ {t:'Every team in the league will know how much {homeShort} means to you.',a:'personal',v:['home']},
+ {t:'{homeShort} is going to throw you a parade. I\'m serious.',a:'flashy',v:['home','fame']},
+ {t:'Home\'s great. But the best opportunity might be across the country.',a:'honest',v:['winning','money'],b:0},
+ {t:'I\'ve been to {homeShort}. Ate at the diner off the main drag. Good people.',a:'personal',v:['home'],b:4}]},
+future:{q:[
+ {t:'"What happens when it\'s over? Guys go broke in like five years."'},
+ {t:'"I\'m a semester away from my degree. Should I even care about that now?"',c:x=>x.college},
+ {t:'"Careers are short. What\'s the plan for after?"'},
+ {t:'"My {fam} keeps telling me to save. What would you tell me?"'},
+ {t:'"I want to own stuff. Businesses. Not just spend. Can you help with that side?"'}],
+ o:[
+ {t:'A big chunk of every check goes somewhere you can\'t touch until you\'re done. Non-negotiable.',a:'plan',v:['future','family']},
+ {t:'Finish what you started. I\'ll make it work around training.',a:'personal',v:['future','family']},
+ {t:'We\'re going to build things you own. Real estate, businesses. Not just stuff.',a:'plan',v:['future','money']},
+ {t:'Right now? Focus on ball. We\'ll worry about later, later.',a:'honest',v:['winning'],b:-2},
+ {t:'Look at the guys who lasted. I know a lot of them. That\'s the network you plug into.',a:'flashy',v:['fame','future']},
+ {t:'Your {fam} is right. And I\'ll put a financial advisor on it who doesn\'t work for me.',a:'honest',v:['future','trust']}]},
+c_injury:{q:[
+ {t:'"The {joint} is fine. But teams keep asking about it. Is that gonna hurt me?"'},
+ {t:'"What if I get hurt before I ever get paid?"'},
+ {t:'{first} rubs his {joint} without thinking. "Teams are scared of my medicals. Be honest with me."'}],
+ o:[
+ {t:'We get an independent specialist and put the report in every team\'s hands. Transparency wins.',a:'plan',v:['trust','future'],b:7},
+ {t:'We buy an insurance policy before anything else. If something happens, you\'re still taken care of.',a:'plan',v:['future','family','money'],b:7},
+ {t:'A team that passes because of a healed injury is doing you a favor.',a:'honest',v:['trust'],b:4},
+ {t:'Nobody will care about that {joint} once they see you work out. You\'ll go {round} or better.',a:'promise',v:['winning'],pr:{k:'round'},c:x=>x.college&&x.p.proj},
+ {t:'Don\'t worry about it.',a:'flashy',v:[],b:-6}]},
+c_stock:{q:[
+ {t:'"Mock drafts have me slipping. Am I slipping?"',c:x=>x.college},
+ {t:'"Everybody says {round}. I think I\'m better than that."',c:x=>x.college&&x.p.proj},
+ {t:'"My value keeps dropping and nobody seems to care."',c:x=>!x.college},
+ {t:'"I need to go high. I can\'t explain it. I just need it."',c:x=>x.college}],
+ o:[
+ {t:'I\'ll get you drafted higher than they\'re projecting. Write it down.',a:'promise',v:['fame','money'],pr:{k:'round',up:1},c:x=>x.college&&x.p.proj>1},
+ {t:'You\'re a {round} guy right now. Here\'s exactly what moves you up.',a:'plan',v:['winning','future'],b:6,c:x=>x.college},
+ {t:'Two months with my speed and strength guy. The stopwatch will tell a new story.',a:'plan',v:['winning'],b:6,fx:'stock'},
+ {t:'Draft position is a moment. Your second contract is a career.',a:'honest',v:['future','trust'],b:5,c:x=>x.college},
+ {t:'We change the story. New training, new numbers, and I make sure every GM sees them.',a:'plan',v:['winning','money'],b:6,c:x=>!x.college},
+ {t:'Stop reading that stuff. It doesn\'t matter.',a:'honest',v:[],b:-4}]},
+c_money:{q:[
+ {t:'"Things at home are tight. Like, really tight. I need help before I get paid."'},
+ {t:'"My {fam} is working double shifts. I can\'t wait a year to fix that."'},
+ {t:'{first} looks down at the table. "Rent\'s late at home again. I hate that I can\'t do anything yet."'}],
+ o:[
+ {t:'We can arrange a marketing advance before your first contract. Legit, on paper.',a:'plan',v:['money','family'],b:8,fx:'advance'},
+ {t:'Let\'s get your {fam} through this together. I\'ll help you map it all out.',a:'personal',v:['family','trust'],b:6},
+ {t:'Sign with me and the money takes care of everything.',a:'promise',v:['money'],b:-2},
+ {t:'I won\'t promise money I can\'t control. I can control how fast I work for you.',a:'honest',v:['trust'],b:4}]},
+c_burned:{q:[
+ {t:'"My uncle had an agent. Lost everything. My guard is up, just so you know."'},
+ {t:'"Last person who \'represented\' my family stole from them. So excuse me if I\'m careful."'},
+ {t:'"I\'m gonna read every word of anything you give me. Fair warning."'}],
+ o:[
+ {t:'Good. Keep it up. Here\'s every dollar I\'d ever touch, in writing.',a:'honest',v:['trust'],b:8},
+ {t:'You get monthly statements and a CPA I don\'t pay. You\'ll see everything.',a:'plan',v:['trust','future'],b:8},
+ {t:'That will never happen with me. I promise.',a:'promise',v:[],b:-4},
+ {t:'I\'m sorry that happened to your family. What would make you feel safe?',a:'personal',v:['family','trust'],b:6}]},
+c_pressure:{q:[
+ {t:'"Honestly? This is a lot. Everybody wants something from me now."'},
+ {t:'"My phone hasn\'t stopped all season. I just want to play."'},
+ {t:'{first} exhales. "I didn\'t sleep last night. All of this is starting to get to me."'}],
+ o:[
+ {t:'Then let me be the one person today who doesn\'t want anything from you.',a:'personal',v:['trust','family'],b:8},
+ {t:'Sign with me and every call goes through my office. You just play.',a:'plan',v:['winning','trust'],b:7},
+ {t:'Get used to it. It only gets louder.',a:'honest',v:[],b:-5},
+ {t:'Enjoy it! This is the fun part.',a:'flashy',v:['fame'],b:-3},
+ {t:'Want to just get out of here and grab food? Business can wait.',a:'personal',v:['family'],b:6}]},
+c_image:{q:[
+ {t:'"You probably heard about the suspension. One game. People act like it\'s my whole story."'},
+ {t:'"Teams keep asking about that one night. How do I get past it?"'},
+ {t:'"I made a mistake. I own it. But I\'m tired of it following me around."'}],
+ o:[
+ {t:'We get ahead of it. You tell the story in your own words before anyone else does.',a:'plan',v:['trust','future'],b:8},
+ {t:'One night doesn\'t define you. I\'ve seen your tape and I\'ve talked to your coaches.',a:'personal',v:['trust'],b:7},
+ {t:'Truth? It might cost you a few spots. Here\'s how we win them back.',a:'honest',v:['trust','winning'],b:5},
+ {t:'Nobody will care once you\'re a star.',a:'flashy',v:['fame'],b:-3}]},
+why:{q:[
+ {t:'"{rival} says he runs the biggest agency in the game. Why go with you?"'},
+ {t:'{first} crosses his arms. "Last question. Why you?"'},
+ {t:'"Give me one reason I shouldn\'t just sign with {rival}."'},
+ {t:'"If I sign with you, what does my first year actually look like?"'},
+ {t:'"What\'s the one thing you can do for me that nobody else can?"'}],
+ o:[
+ {t:'At {rivalShop} you\'re a file number. Here, you\'re the reason I get up in the morning.',a:'personal',v:['trust','family']},
+ {t:'Because I\'ll tell you the truth, and almost nobody else in this business will.',a:'honest',v:['trust']},
+ {t:'Because I\'m hungrier than anybody. I\'ll outwork every agent in the country for you.',a:'promise',v:['winning']},
+ {t:'Month one through twelve, step by step. Here it is on paper.',a:'plan',v:['future','winning']},
+ {t:'Because the people who sign with me get famous. Simple as that.',a:'flashy',v:['fame','money']},
+ {t:'Don\'t pick me for what I say. Call {client} and ask what I did for him.',a:'honest',v:['trust','winning'],c:x=>clients().length>0}]}};
+
+// --- extra answers so every question has options for every personality
+[['money',[{t:'Let\'s start with what your {fam} needs this year, and work backward from there.',a:'personal',v:['family','money']},{t:'Only after you get paid. If you don\'t eat, I don\'t eat.',a:'personal',v:['money','trust']},{t:'Worth every penny. My clients make many times my cut back in deals I find.',a:'flashy',v:['money','fame']}]],
+ ['family',[{t:'Then let\'s make sure {sib} watches you do this the right way.',a:'honest',v:['family','trust']},{t:'Me. And an office line staffed by people your {fam} will have already met.',a:'plan',v:['family','trust']}]],
+ ['winning',[{t:'Small roster on purpose. Every one of them gets my full attention, and they all get better.',a:'honest',v:['trust','winning']},{t:'I\'ll show you their numbers since they signed with me. Every one went up.',a:'plan',v:['winning']}]],
+ ['trust',[{t:'Always. Even when it costs me a client.',a:'promise',v:['trust']}]],
+ ['why',[{t:'Year one is about you settling in. Draft week, your first place, your first check. I\'m there for all of it.',a:'personal',v:['family','trust']},{t:'Year one? A rookie campaign, your first commercial, and a party back in {homeShort}.',a:'flashy',v:['fame','home']},{t:'Honestly? Year one is mostly grinding. I handle all the noise so you can.',a:'honest',v:['winning','trust']}]],
+ ['home',[{t:'Get me to your second contract and I\'ll get you home. That\'s a promise.',a:'promise',v:['home']},{t:'We set up a foundation in your name in {homeShort}. Real structure, real impact.',a:'plan',v:['home','future']}]]
+].forEach(([k,a])=>T[k].o.push(...a));
+// --- which answers actually respond to each question (by index)
+const QMAP={opener:{4:[4,1,0,6,2],6:[5,2,1,3]},
+ money:{0:[0,1,2,3,4,5],1:[1,2,3,5,7],2:[4,1,2,5,0],3:[0,8,9,1,2],4:[6,2,5,1,3,8]},
+ family:{0:[0,1,2,3,4],1:[5,1,2,4,6],2:[0,1,2,4,6],3:[5,1,0,4],4:[0,7,1,3]},
+ winning:{1:[0,3,2,4],2:[1,5,2,4,3],3:[6,4,7],4:[5,1,2,0]},
+ fame:{0:[0,1,2,3,5],1:[5,2,0,1,4],2:[3,1,2,0,4],3:[0,5,2,3,4],4:[0,1,5,4,2]},
+ trust:{0:[0,1,2,5,6,7],1:[0,1,2,5,6],2:[3,4,8,5,1],3:[0,1,2,6],4:[7,5,2,0]},
+ home:{0:[0,2,4,6],1:[1,3,2,5,4],2:[5,2,3,1],3:[1,7,3,2]},
+ future:{0:[0,2,5,3,4],1:[1,3,5,0],2:[2,0,4,3,1],3:[0,5,2,3],4:[2,0,5,4]},
+ why:{0:[0,1,2,4,5],2:[0,1,2,4,5],3:[3,6,7,8],4:[0,1,2,4,5]}};
+Object.entries(QMAP).forEach(([k,m])=>Object.entries(m).forEach(([i,arr])=>{T[k].q[i].o=arr}));
+T.why.q[1].c=x=>x.last;
+const ASKS=['Let me turn it around. What actually matters most to you in all this?','Forget my pitch for a second. What would make this a win for you?','What keeps you up at night about going pro?','If we sat here ten years from now, what would you want to have happened?','Who\'s the person you\'re really doing this for?'];
+const REACT={
+ great:['{first} breaks into a real smile for the first time.','"Okay. Okay, I like that." He nods slowly.','{first} leans back and laughs. "Nobody\'s said that to me yet."','{first} puts his phone face-down on the table.','{first} sits up a little straighter. He\'s actually listening now.','He looks at you a little differently now.'],
+ good:['{first} nods. "That\'s fair."','He considers it. "Alright."','"Hm." He seems to be filing that away.','{first} relaxes a little in his chair.','"I can respect that."','He gives you a small, approving nod.'],
+ meh:['{first} shrugs. "Everybody says that."','He doesn\'t react much.','"Cool," he says, in a voice that means nothing.','{first} checks the time.','He nods, but his eyes drift to the TV.','"Mm-hm."'],
+ bad:['{first} frowns slightly.','"That\'s... not really what I asked."','He glances at the door.','There\'s a long pause.','{first} picks at the label on his water bottle.','"Okay," he says flatly.'],
+ awful:['{first}\'s jaw tightens. "Yeah, I\'ve heard that one before."','"Come on, man." He shakes his head.','{first} folds his arms. The temperature drops.','"You sound like the last guy."','He actually laughs, but not in a good way.']};
+const REPEAT={promise:'"You keep promising stuff," he says. "Promises are cheap."',flashy:'"Is it always about the bling with you?"',honest:'"Yeah, I get it. You\'re the honest guy," he says, a little tired of it.',plan:'"That\'s a lot of plans," he says. "Do you ever just talk?"',personal:'"You\'re nice, but are you any good at the actual job?"'};
+const SETTINGS=[
+ {id:'coffee',n:'Coffee spot near campus',np:'Coffee shop downtown',cost:0,d:'Low-key, no pressure.',m:p=>(p.per==='humble'?4:0)+(p.per==='guarded'?3:0)+(p.per==='cocky'?-2:0),r:['He seems comfortable. No cameras, no fuss.','He orders black coffee and gets straight to it.']},
+ {id:'steak',n:'Steakhouse dinner',cost:2500,d:'Impressive. Expensive.',m:p=>(has(p,'fame')?6:0)+(has(p,'money')?4:0)+(p.per==='cocky'?4:0)-(p.per==='humble'?6:0)-(p.per==='guarded'?3:0),r:['He looks around at the white tablecloths and grins.','He studies the menu prices a little too long.']},
+ {id:'home',n:'Visit his family at home',cost:600,d:'Personal. Family will be there.',m:p=>(has(p,'family')?9:0)+(has(p,'home')?6:0)+(p.per==='guarded'?3:0)+(p.per==='cocky'?-3:0)+(p.per==='charming'?2:0),r:['His {fam} has food on the table before you sit down.','There are trophies on every shelf. His {fam} watches you closely.']},
+ {id:'office',n:'Your office',cost:0,d:'Show him your operation.',m:p=>office().imp>=4?office().imp-2+(has(p,'fame')?4:0)+(has(p,'winning')?2:0)+(p.per==='analytical'?2:0):-5,r:['He looks around your office, sizing you up.','He takes in the view before he sits.']},
+ {id:'film',n:'Break down film together',cost:0,d:'Talk ball first.',m:p=>(has(p,'winning')?8:0)+(has(p,'future')?3:0)+(p.per==='analytical'?6:0)-(p.per==='charming'?2:0)-(has(p,'fame')?2:0),r:['He leans in the second the tape starts rolling.','He points out a mistake you missed. He\'s sharp.']}];
+const DECIDE={
+ yes:['"Alright. Let\'s do this." {first} stands and shakes your hand.','{first} looks over at his {fam}, then back at you. "I\'m in."','"I don\'t need to think about it," {first} says. "Where do I sign?"','{first} grins. "You were different. I\'m rolling with you."'],
+ maybe:['"I need to sleep on it. I\'ll let you know soon."','"You\'re in my top two. Give me a few days."','{first} rubs his face. "Let me talk to my {fam}. I\'ll call you."'],
+ no:['"I appreciate you coming out. I think I\'m gonna go another way."','{first} shakes your hand politely. You know that handshake. It\'s a no.','"Respect. But it\'s not a fit."','"I already kind of knew where I was going. Sorry, man."']};
+
+/* ================= DIALOGUE: SCOUTING ================= */
+const PERWATCH={guarded:'quiet on the sideline, keeps to himself, never shows emotion',cocky:'talking trash all game, and backing it up',humble:'first to help a teammate up, last to celebrate',anxious:'tight early, rattled by a mistake, settled down late',charming:'the whole bench orbits around him. Even the refs like him',analytical:'with coaches between every series, tablet in hand'};
+const COACHV={money:'"That kid knows exactly what\'s on the line financially. He talks about it."',family:'"Everything he does is for his {fam}. Everything."',winning:'"Most competitive kid I\'ve ever coached. He hates losing more than he loves winning."',fame:'"He loves the cameras. Not in a bad way. He just knows he\'s going to be somebody."',trust:'"Takes him a long time to let you in. Once you\'re in, you\'re in for life."',home:'"He talks about {homeShort} like it\'s the center of the universe."',future:'"Smart kid. Already asks me about life after the game."'};
+const COACHC={injury:'"The medicals will come up. The {joint}\'s sound, but teams will poke at it."',stock:'"He\'s been reading the mock drafts. I told him to stop. He didn\'t."',money:'"Things are tight at home. That weighs on him more than he lets on."',burned:'"Somebody in that family got burned by an agent once. He\'ll test you."',pressure:'"The attention is getting to him. He needs somebody calm in his corner."',image:'"He had a slip-up. One-game suspension. Good kid, but teams will ask."'};
+const FAMV={money:'"We\'ve struggled. I won\'t lie to you. He wants to fix that for all of us."',family:'"He calls me every single night. You\'d better treat him like family."',winning:'"Since he was six he\'s cried after every loss. He wants to win so bad."',fame:'"He used to sign autographs for his little cousins. He\'s been practicing for this."',trust:'"He doesn\'t trust easy. Neither do I. So we\'ll be watching you."',home:'"He wants to come home one day. This town made him."',future:'"I just want him to have something left when it\'s over. You understand?"'};
+
+/* ================= DIALOGUE: CLIENT MOMENTS ================= */
+const MOMENTS={
+ momhouse:{w:['family','money'],q:['{first} calls, excited. "I want to buy my {fam} a house. Like, this month. Help me make it happen?"','"I\'ve been looking at houses for my {fam} back in {homeShort}. Am I crazy to do it now?"'],
+  o:[{t:'Do it. I\'ll find a realtor in {homeShort} tomorrow.',a:'personal',v:['family','home']},{t:'Yes, but let\'s budget it first so it doesn\'t sink you.',a:'plan',v:['future','family']},{t:'Wait for your second contract. Then buy it in cash.',a:'honest',v:['money','future']}]},
+ contender:{w:['winning'],c:p=>p.team,q:['"We\'re going nowhere in {team}. I\'m wasting my prime. What can you do?"','{first} sounds frustrated. "Another losing streak. I want to play for a winner."'],
+  o:[{t:'I\'ll quietly ask {team} about a trade. No promises, but I\'ll push.',a:'promise',v:['winning'],fx:'trade'},{t:'Be the guy who turns it around. That\'s how legends get made.',a:'honest',v:['winning','fame']},{t:'Let me talk to the coaching staff about your role first.',a:'plan',v:['winning','trust']}]},
+ spending:{w:['future','money'],c:p=>p.team,q:['Your business manager flags it: {first} spent a fortune on cars and jewelry this month.','{first} sends you a photo of his third new truck. "Look at her!"'],
+  o:[{t:'Introduce a financial advisor. Gently.',a:'plan',v:['future']},{t:'It\'s your money. Enjoy it, man.',a:'flashy',v:['fame','money']},{t:'Sit him down for a tough-love talk.',a:'honest',v:['trust','future']}]},
+ online:{w:['fame','trust'],q:['{first} is arguing with fans on social media. It\'s getting ugly.','A clip of {first} snapping at a reporter is going viral.'],
+  o:[{t:'Call him right now. Have him delete it and post an apology.',a:'plan',v:['future','trust'],fx:'pr'},{t:'Let him vent. He\'s human.',a:'personal',v:['fame'],fx:'mktdown'},{t:'Turn it into a joke. Lean in.',a:'flashy',v:['fame'],fx:'gamble'}]},
+ camp:{w:['home','family'],q:['"I want to host a free youth camp back in {homeShort} this summer. Can we pull it off?"','{first} says the field he grew up on in {homeShort} is falling apart. He wants to fix it.'],
+  o:[{t:'Done. The agency covers it. ($8K)',a:'personal',v:['home','family'],fx:'camp15'},{t:'Let\'s find a sponsor to pay for it.',a:'plan',v:['home','money'],fx:'campsponsor'},{t:'Great idea. Maybe next year when things calm down.',a:'honest',v:[],b:-3}]},
+ shoe:{w:['fame','money'],c:p=>p.team,q:['"When am I getting a real endorsement? Guys worse than me have three."','{first} texts you a screenshot of a teammate\'s new ad. "Where\'s mine?"'],
+  o:[{t:'I\'m calling brands today. You\'ll have something within six months.',a:'promise',v:['fame','money'],pr:{k:'endorse'},fx:'pushbrands'},{t:'Brands come to winners. Keep stacking big games.',a:'honest',v:['winning']},{t:'Let\'s build your social presence first. Brands want reach.',a:'plan',v:['fame','future'],fx:'mktup'}]},
+ rivalcall:{w:['trust'],q:['"Not gonna lie. {rival} called me. Said he could do more for me."','{first} mentions, casually, that {rivalShop} sent him courtside tickets.'],
+  o:[{t:'Remind him what you\'ve built together.',a:'personal',v:['trust','family']},{t:'Offer to drop your commission to keep him.',a:'promise',v:['money'],fx:'halfcomm'},{t:'"You\'re free to talk to anyone. I\'m not worried."',a:'honest',v:['trust'],b:-1}]},
+ injury:{w:['future','winning'],c:p=>p.team,q:['"My {joint}\'s been barking. Team wants me to play through it. What do I do?"','{first} admits he\'s been hiding pain from the trainers.'],
+  o:[{t:'Get a second opinion from our own doctor. ($8K)',a:'plan',v:['future','trust'],fx:'doc'},{t:'Play through it. This is a contract year mindset.',a:'flashy',v:['winning','money'],fx:'risk'},{t:'Tell the team the truth. Your body is the business.',a:'honest',v:['future']}]},
+ sibling:{w:['family'],q:['"{sib} wants to work for me. Like, on payroll. Is that a bad idea?"','{first} asks if you can help {sib} find an internship.'],
+  o:[{t:'I\'ll bring {sib} on at the agency as an intern.',a:'personal',v:['family'],fx:'intern'},{t:'Family and business is tricky. Let\'s set clear rules.',a:'plan',v:['future','family']},{t:'Bad idea. Keep family as family.',a:'honest',v:['trust'],b:-1}]},
+ degree:{w:['future'],q:['"I want to finish my degree this offseason. Is that dumb?"','{first} has been taking online classes. He asks if you think it\'s worth it.'],
+  o:[{t:'Not dumb at all. I\'ll clear your calendar.',a:'personal',v:['future','family']},{t:'Your body is the asset now. School can wait.',a:'honest',v:['winning'],b:-1},{t:'Let\'s build it into a full post-career plan.',a:'plan',v:['future']}]},
+ retire:{w:['future','family','winning'],c:p=>p.age>=31,q:['{first} gets quiet on the phone. "I\'ve been thinking about hanging it up."','"My body hurts every morning, man. How do you know when it\'s time?"'],
+  o:[{t:'Let\'s go out on your terms. One more year, then a farewell tour.',a:'plan',v:['fame','future']},{t:'You\'ve still got it. I\'ll find you a contender.',a:'promise',v:['winning']},{t:'Whatever you decide, I\'m with you.',a:'personal',v:['trust','family']}]},
+ homesick:{w:['home','family'],c:p=>p.team,q:['"{team} doesn\'t feel like home. I miss {homeShort}."','{first} admits he spends most nights alone in his apartment.'],
+  o:[{t:'I\'ll fly your {fam} out for a week.',a:'personal',v:['family','home'],fx:'fly'},{t:'Let\'s find you a place and a routine there. Make it home.',a:'plan',v:['future']},{t:'It comes with the job, man. You\'ll adjust.',a:'honest',v:[],b:-3}]},
+ bigGame:{w:['fame','winning'],c:p=>p.team,q:['{first} just had the best game of his career. He calls you, fired up.','{first} is all over the highlights tonight. He wants to celebrate.'],
+  o:[{t:'Take him out for a big night. Agency\'s treat.',a:'flashy',v:['fame'],fx:'night'},{t:'Tell him you\'re proud of him. Then talk about what\'s next.',a:'personal',v:['winning','trust']},{t:'Use the moment to pitch him to brands.',a:'plan',v:['money','fame'],fx:'pushbrands'}]},
+ nervous:{w:['trust','future'],c:p=>p.college,q:['"Draft is coming up. I can\'t sleep. Tell me it\'s gonna be okay."','{first} calls at midnight. "What if nobody picks me?"'],
+  o:[{t:'Walk him through every scenario. Calmly.',a:'plan',v:['future','trust']},{t:'"You\'re going to be fine. I promise."',a:'promise',v:['trust']},{t:'Get him away from his phone. Take him fishing.',a:'personal',v:['family','home']}]}};
+const MREACT={great:['"That\'s why you\'re my guy."','"Man. Thank you. Seriously."','He goes quiet for a second. "I needed that."','"See, this is why I signed with you."'],good:['"Alright. Yeah, okay."','"Makes sense. Thanks."','"Cool. I appreciate it."'],meh:['"I guess."','"Sure."','"...Okay."'],bad:['"That\'s not what I wanted to hear."','He hangs up a little abruptly.','"Whatever, man."'],awful:['"Wow. Okay."','"I thought you had my back."','He doesn\'t answer your next two calls.']};
+const CALLS={guarded:['{first} answers on the fourth ring. Short answers at first, but he warms up.','You talk mostly about the weather. That\'s a big conversation for {first}.'],cocky:['{first} spends ten minutes telling you about his last game. You let him.','"You see my highlight on TV? Course you did."'],humble:['{first} asks how YOU\'RE doing before anything else.','"Things are good. I\'m just blessed, honestly."'],anxious:['{first} has a list of questions ready. You go through all of them.','"Is everything okay? You never call just to call." It\'s okay.'],charming:['An hour later, you\'re both still laughing about something dumb.','{first} puts you on speaker so his {fam} can say hi.'],analytical:['{first} wants to talk cap space and contract structure. For an hour.','He sends you a spreadsheet afterward. Of course he does.']};
+
+/* ================= STATE ================= */
+let S=null,eventQueue=[],curEvent=null;
+const SAVE='theAgency_v2';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem(SAVE);if(!d)return null;const o=JSON.parse(d);(o.players||[]).forEach(p=>{if(p.years>2)p.years=2});return o}catch(e){return null}}
+const absW=()=>(S.year-2027)*52+S.week;
+const byId=id=>S.players.find(p=>p.id===id);
+const clients=()=>S.players.filter(p=>p.agent==='you');
+const rival=id=>S.rivals.find(r=>r.id===id);
+const has=(p,v)=>p.vals.includes(v);
+const tierRow=rep=>{let t=TIERS[0];for(const x of TIERS)if(rep>=x[0])t=x;return t};
+const tier=rep=>tierRow(rep)[1];
+const cap=()=>tierRow(S.rep)[2];
+const nextTier=rep=>TIERS.find(x=>x[0]>rep);
+function log(t,type='info'){S.log.unshift({w:S.week,y:S.year,t,type});if(S.log.length>160)S.log.length=160}
+function tl(p,t){(p.tl=p.tl||[]).unshift(`W${S.week} '${String(S.year).slice(2)}: ${t}`)}
+const first=p=>p.name.split(' ')[0];
+
+function posMult(p){return POSM[p.league][p.pos]??1}
+function value(p){const L=LG[p.league];const f=Math.pow(clamp((p.ovr-45)/54,0,1),2.6);let v=L.min+(L.max-L.min)*f*posMult(p);if(p.age>31)v*=Math.max(.4,1-(p.age-31)*.08);if(p.injured>0)v*=.85;return Math.max(L.min,Math.round(v/1e4)*1e4)}
+function roundFor(lg,s){if(lg==='NFL')return s>=82?1:s>=77?2:s>=73?3:s>=69?4:s>=65?5:s>=61?6:s>=57?7:0;if(lg==='NBA')return s>=78?1:s>=70?2:0;if(lg==='MLB')return s>=60?clamp(Math.ceil((84-s)/2.5),1,10):0;return s>=58?clamp(Math.ceil((82-s)/3.5),1,7):0}
+const roundTxt=(lg,r)=>!r?'undrafted':lg==='NBA'?(r===1?'a first-rounder':'a second-rounder'):`a round ${r} pick`;
+function reqRep(p){if(p.college){const r=p.proj;return r===1?220:r===2?90:r&&r<=3?30:0}const o=p.ovr;return o<62?0:o<70?60:o<77?150:o<83?300:o<89?550:850}
+function persona(p,pro){p.home=pick(p.league==='NHL'?HOMES_HOCKEY:HOMES_TOWN);p.fam=pick(Object.keys(FAM));p.sib=pick(SIBS);
+ const vs=shuffle(Object.keys(VALS));p.vals=[vs[0],vs[1]];p.per=pick(Object.keys(PER));
+ p.story=pro?pick(Object.keys(PRO_STORIES)):pick(Object.keys(STORIES));
+ const cs=pro?['injury','stock','burned','pressure','image']:Object.keys(CON);p.con=p.story==='acl'||p.story==='comeback'?'injury':pick(cs);
+ p.joint=pick(['knee','ankle','shoulder','hamstring','back']);p.known={v:[],per:false,con:false};p.sc={};p.tl=[];p.promises=[];p.seenM=[]}
+function genPlayer(lg,o={}){const age=o.age??ri(21,35);const ovr=o.ovr??(45+Math.floor(Math.pow(R(),1.7)*53));const pot=clamp(ovr+Math.max(0,ri(0,Math.round(32-(age-20)*2.5))),ovr,99);
+ const p={id:S.nextId++,name:pick(FIRST)+' '+pick(LAST),league:lg,pos:pick(LG[lg].pos),age,ovr,pot,mkt:ri(10,90),loyal:ri(15,95),ego:ri(5,95),risk:R()<.15?ri(60,95):ri(0,55),team:null,salary:0,years:0,agent:null,happy:60,rateMult:1,ss:0,gp:0,injured:0,fa:0,college:false};
+ persona(p,true);return p}
+function genCollege(lg){const p=genPlayer(lg,{age:ri(20,22),ovr:52+Math.floor(Math.pow(R(),1.35)*34)});persona(p,false);p.college=true;p.school=pick(SCHOOLS[lg]);p.stock=rf(-2,2);p.proj=roundFor(lg,p.ovr);p.mkt=ri(15,70);p.pot=clamp(p.ovr+ri(3,18),p.ovr,99);
+ if(p.proj&&p.proj<=2&&R()<.7)p.courted=pick(S.rivals).id;return p}
+function sign(p,team,sal,yrs){p.team=team;p.salary=sal;p.years=yrs;p.fa=0}
+
+function newGame(agentName,agencyName,starLg){
+ S={agentName,agencyName,week:1,year:2027,cash:150000,rep:5,stress:0,family:50,rel:'single',kids:0,actions:6,burnout:0,home:'studio',vehicles:['sedan'],props:[],office:'kitchen',staff:{scout:0,junior:0,pr:0,lawyer:0,assistant:0},players:[],nextId:1,uid:1,teamGM:{},rivals:[],endorse:[],inbox:[],log:[],mvps:{},ach:{},debt:0,seen:{},
+  stats:{deals:0,total:0,earned:0,mvps:0,peak:5,kept:0,broken:0,drafted:0},ui:{tab:'hq',lg:'ALL',show:'OPEN'},over:false,last:{}};
+ LEAGUES.forEach(lg=>TEAMS[lg].forEach(t=>S.teamGM[lg+t]=pick(Object.keys(GMS))));
+ S.rivals=[{id:'r1',n:'Apex Sports Group',boss:'Vic "The Shark" Morrow',rep:520},{id:'r2',n:'Whitmore & Sterling',boss:'Charles Whitmore III',rep:760},{id:'r3',n:'Grindhouse Management',boss:'Dee "The Closer" Simms',rep:260}];
+ LEAGUES.forEach(lg=>{
+  for(let i=0;i<60;i++){const p=genPlayer(lg);sign(p,pick(TEAMS[lg]),Math.max(LG[lg].min,Math.round(value(p)*rf(.8,1.1)/1e4)*1e4),ri(1,2));const el=S.rivals.filter(r=>r.rep>=reqRep(p)*.8);if(R()<.75&&el.length)p.agent=pick(el).id;S.players.push(p)}
+  for(let i=0;i<14;i++)S.players.push(genPlayer(lg,{ovr:ri(46,64),age:ri(23,31)}));
+  for(let i=0;i<14;i++)S.players.push(genCollege(lg));
+ });
+ {const lg=LEAGUES.includes(starLg)?starLg:pick(LEAGUES);const p=genCollege(lg);p.age=21;p.ovr={NFL:82,NBA:78,MLB:82,NHL:79}[lg]+ri(0,2);p.pot=99;p.proj=roundFor(lg,p.ovr);p.stock=1.5;p.mkt=ri(65,80);p.courted=null;p.ego=ri(30,60);p.loyal=ri(70,90);
+  p.agent='you';p.happy=80;p.known.per=true;p.known.v.push(p.vals[0]);p.sc={watch:1};p.promises=[];p.nextM=ri(5,8);p.lastCall=1;p.franchise=true;
+  tl(p,`Signed with ${agencyName} before anyone else knew his name. You've believed in him since high school.`);S.players.push(p);
+  log(`⭐ Your franchise client: ${p.name}, ${p.school} ${lg} ${p.pos}. Scouts are starting to whisper. Potential: off the charts.`,'good')}
+ log(`${agencyName} opens at ${agentName}'s kitchen table. $150K in the bank, room for ${cap()} clients. Make every one count.`,'money');save()}
+
+/* ================= DERIVED ================= */
+const home=()=>HOMES.find(h=>h.id===S.home);
+const office=()=>OFFICES.find(o=>o.id===S.office);
+function lifestyle(){let l=home().ls;S.vehicles.forEach(v=>l+=VEH[v].ls);S.props.forEach(x=>l+=PROPS[x.t].ls);return l}
+function maxActions(){if(S.burnout>0)return 2;return 6+S.staff.junior*2+(S.vehicles.includes('jet')?2:0)}
+const commissionWk=()=>clients().filter(p=>p.team).reduce((a,p)=>a+p.salary*LG[p.league].rate*p.rateMult/52,0);
+const endorseWk=()=>S.endorse.reduce((a,e)=>a+e.annual*.15/52,0);
+const rentWk=()=>S.props.reduce((a,x)=>a+PROPS[x.t].m*12/52,0);
+function expensesWk(){let e=home().wk+office().wk+300+S.kids*1200+(S.rel==='married'?400:0);clients().forEach(p=>{if(p.trainer)e+=TRAINERS[p.trainer].mo*12/52});S.vehicles.forEach(v=>e+=VEH[v].wk);for(const k in S.staff)e+=S.staff[k]*STAFF[k].wk;return e}
+function netWorth(){let n=S.cash+home().price*.9;S.vehicles.forEach(v=>n+=VEH[v].price*.6);S.props.forEach(x=>n+=PROPS[x.t].price*.9);n+=office().price*.9;n+=S.own?S.own.value*S.own.stake/100:0;return n}
+function inSeason(lg,w=S.week){const[s,e]=LG[lg].season;return s<=e?(w>=s&&w<=e):(w>=s||w<=e)}
+const weeksTo=w=>((w-S.week)+52)%52;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const MONTHW=[4,4,5,4,4,5,4,4,5,4,4,5];const MSTART=MONTHW.reduce((a,n,i)=>(a.push(i?a[i-1]+MONTHW[i-1]:1),a),[]);
+const monthOf=w=>{let m=0;for(let i=0;i<12;i++)if(w>=MSTART[i])m=i;return m};
+const monthsTo=w=>(monthOf(w)-monthOf(S.week)+12)%12;
+const mo=x=>x*52/12;
+const whenTxt=n=>n===0?'this month':n===1?'next month':`in ${n} months`;
+function lgStatus(lg){if(monthsTo(LG[lg].draft)===0)return['Draft month','gd'];if(inSeason(lg))return['In season','g'];const fa=LG[lg].fa;if(S.week>=fa&&S.week<fa+6)return['Free agency','gd'];return['Offseason','']}
+
+/* ---- text fill ---- */
+function fill(s,p,x={}){const r=x.rival||rival(p.courted||p.agent)||S.rivals[0];const c=clients().filter(c=>c.id!==p.id);
+ return s.replace(/\{(\w+)\}/g,(m,k)=>({first:first(p),name:p.name,school:p.school||'',home:p.home,homeShort:p.home.split(',')[0],fam:FAM[p.fam][0],famShort:FAM[p.fam][1],sib:p.sib,lg:p.league,rate:LG[p.league].rate*100,
+  round:roundTxt(p.league,p.proj),rival:r.boss.replace(/ ".*"/,''),rivalShop:r.n,agency:S.agencyName,cap:cap(),strength:p._str||(p._str=pick(STRENGTHS)),weak:p._wk||(p._wk=pick(WEAKS)),joint:p.joint,team:p.team||'his team',
+  ovrWord:p.ovr>=85?'star-level':p.ovr>=75?'starting-caliber':p.ovr>=65?'solid rotation':'depth',client:c.length?c.sort((a,b)=>b.happy-a.happy)[0].name:'my clients'})[k]??m)}
+function lru(prefix,items){// pick least-recently-seen items
+ return items.map((it,i)=>({it,i,s:(S.seen[prefix+i]??-999)+R()*3})).sort((a,b)=>a.s-b.s)}
+function markSeen(k){S.seen[k]=absW()}
+
+/* ================= ACTIONS ================= */
+function useAction(){if(S.over)return false;if(S.actions<=0){toast('No actions left. Go to next month.');return false}S.actions--;S.stress=clamp(S.stress+5-S.staff.assistant*1.5,0,100);return true}
+function canRecruit(p){if(clients().length>=cap())return'Roster full';if(S.rep<reqRep(p))return`Needs ${reqRep(p)} rep`;if(p.agent&&p.agent!=='you'&&p.college)return'Signed elsewhere';if(p.ivYear===S.year&&!p.maybe)return'Already interviewed';return''}
+
+/* ---- scouting ---- */
+function revealValue(p,prefer){const unk=p.vals.filter(v=>!p.known.v.includes(v));if(!unk.length)return null;const v=prefer&&unk.includes(prefer)?prefer:unk[0];p.known.v.push(v);return v}
+function scout(id,kind){const p=byId(id);if(p.sc[kind]){toast('Already did that.');return}if(!useAction())return;p.sc[kind]=1;let h='';
+ if(kind==='watch'){p.known.per=true;h=`<h3>${p.college?'In the stands at '+esc(p.school):'Watching '+esc(first(p))+' up close'}</h3><p>${esc(first(p))} ${p.ovr+p.stock>=75?'looked like a pro out there':'had an up-and-down day'}. You watch him between plays: ${PERWATCH[p.per]}.</p><div class="msg">Read: <b>${PER[p.per].n}</b>. ${PER[p.per].d}</div>`;if(p.college)h+=`<p class="dim">Your eye test says he's ${roundTxt(p.league,roundFor(p.league,p.ovr+Math.round(p.stock)))} right now.</p>`}
+ if(kind==='coach'){p.known.con=true;const v=revealValue(p,p.vals[1]);h=`<h3>${p.college?'A word with his coach':'Talking to an old teammate'}</h3><p>${fill(COACHC[p.con],p)}</p>${v?`<p>${fill(COACHV[v],p)}</p>`:''}<div class="msg">Concern: <b>${CON[p.con]}</b>${v?` · Value: <b>${VALS[v]}</b>`:''}</div>`}
+ if(kind==='family'){const v=revealValue(p,p.vals[0]);h=`<h3>Sitting down with ${FAM[p.fam][1]}</h3><p>${v?fill(FAMV[v],p):'"We\'ve told you everything already. We just want what\'s best for him."'}</p><p class="dim">They'll tell him you came by. That counts for something.</p>${v?`<div class="msg">Value: <b>${VALS[v]}</b></div>`:''}`}
+ tl(p,{watch:'You scouted him in person.',coach:'You talked to people around him.',family:'You met his family.'}[kind]);
+ showModal(h+`<div class="choices"><button class="gold" onclick="closeModal()">Got it</button></div>`);render();save()}
+
+/* ---- interview ---- */
+function startInterview(id){const p=byId(id);const why=canRecruit(p);if(why){toast(why);return}if(!useAction())return;
+ const topics=p.maybe?['why']:['opener',...shuffle([p.vals[0],p.vals[1],'c_'+p.con]),'why'];
+ let comfort=26+Math.min(15,S.rep/40)+office().imp+(p.sc.watch?3:0)+(p.sc.family?5:0)+(p.referral?10:0)+(p.maybe?p.maybe:0);
+ S.ui.iv={pid:id,stage:p.maybe?'round':'setting',r:0,topics,comfort,used:{},asks:0,prom:[],fx:[],last:null,college:p.college};
+ if(p.maybe)nextRound();else renderIV();render()}
+function chooseSetting(i){const iv=S.ui.iv,p=byId(iv.pid),s=SETTINGS[i];if(S.cash<s.cost){toast('Not enough cash.');return}S.cash-=s.cost;const m=s.m(p);iv.comfort+=m;iv.setting=s.id;
+ iv.last={you:p.college||s.id!=='coffee'?s.n:s.np,react:fill(pick(s.r),p)+' '+(m>=5?'This was the right call.':m<=-3?'Maybe not the best choice.':'')};nextRound()}
+function nextRound(){const iv=S.ui.iv,p=byId(iv.pid);if(iv.r>=iv.topics.length){return finishIV()}
+ const key=iv.topics[iv.r];const tp=T[key];const ctx={p,college:p.college};
+ ctx.last=iv.r===iv.topics.length-1;const qs=lru(key+':q',tp.q).filter(x=>!x.it.c||x.it.c(ctx));const q=qs[0];markSeen(key+':q'+q.i);
+ let os=lru(key+':o',tp.o).filter(x=>(!q.it.o||q.it.o.includes(x.i))&&(!x.it.c||x.it.c(ctx))&&!(x.it.pr&&x.it.pr.k==='round'&&!p.college));
+ // guarantee one answer that suits who he really is, then fill with different kinds of answers
+ const fit=x=>(PER[p.per][x.it.a]||0)+(x.it.v.includes(p.vals[0])?4:x.it.v.includes(p.vals[1])?2:0)+(x.it.b||0)/2+R();
+ const best=[...os].sort((a,b)=>fit(b)-fit(a))[0];const core=q.it.o?os.find(x=>x.i===q.it.o[0]):null;const picks=[];if(core)picks.push(core);if(best&&!picks.includes(best))picks.push(best);
+ for(const x of os){if(picks.length>=3)break;if(!picks.includes(x)&&!picks.some(y=>y.it.a===x.it.a))picks.push(x)}
+ for(const x of os){if(picks.length>=3)break;if(!picks.includes(x))picks.push(x)}
+ const opts=shuffle(picks).map(x=>x.i);opts.forEach(i=>markSeen(key+':o'+i));
+ iv.cur={key,q:fill(q.it.t,p),opts,ask:iv.r<4&&iv.asks<2&&p.known.v.length<2?pick(ASKS):null};iv.stage='round';renderIV()}
+function scoreOpt(o,p,iv,topic){let s=o.b??0;if(o.v.includes(p.vals[0]))s+=10;else if(o.v.includes(p.vals[1]))s+=6;if(VALS[topic]&&!o.v.includes(topic))s-=3;
+ s+=PER[p.per][o.a]||0;const u=iv.used[o.a]||0;if(u>=2)s-=3*(u-1);if(o.pr&&iv.prom.some(x=>x.k===o.pr.k))s-=6;return s+ri(-2,2)}
+function bucket(d){return d>=12?'great':d>=5?'good':d>=0?'meh':d>=-5?'bad':'awful'}
+function answer(i){const iv=S.ui.iv,p=byId(iv.pid),key=iv.cur.key;let you,d,extra='';
+ if(i===-1){you=iv.cur.ask;iv.asks++;const v=iv.asks===1?revealValue(p,p.vals[0])||revealValue(p):null;d=4+PER[p.per].ask-(iv.asks>1?6:0);extra=v?` <b class="gd">(He cares about: ${VALS[v]})</b>`:'';
+  if(v)extra=` <span class="gd">Something real comes out: ${fill(VPHRASE[v],p)}.</span>`}
+ else{const o=T[key].o[i];you=fill(o.t,p);d=scoreOpt(o,p,iv,key);const u=(iv.used[o.a]||0);iv.used[o.a]=u+1;if(u>=2&&REPEAT[o.a])extra=' '+REPEAT[o.a];
+  if(o.pr){const pr={k:o.pr.k};if(pr.k==='round')pr.n=Math.max(1,(p.proj||2)-(o.pr.up||0));iv.prom.push(pr)}if(o.fx)iv.fx.push(o.fx);
+  if(VALS[key]&&!p.known.v.includes(key)&&p.vals.includes(key)&&d>=8&&R()<.5){p.known.v.push(key);extra+=` <span class="gd">(He lit up. ${VALS[key]} clearly matters to him.)</span>`}}
+ iv.comfort=clamp(iv.comfort+d,0,100);iv.last={you,react:fill(pick(REACT[bucket(d)]),p)+extra};iv.r++;nextRound()}
+function vibe(c){return c<30?'Cold':c<45?'Skeptical':c<60?'Warming up':c<75?'Comfortable':'Sold'}
+function threshold(p){let t=64;if(p.college&&p.proj===1)t+=6;else if(p.ovr>=80)t+=6;if(p.courted||(p.agent&&p.agent!=='you'))t+=3+Math.round((rival(p.courted||p.agent)?.rep||300)/300);return t}
+function finishIV(){const iv=S.ui.iv,p=byId(iv.pid);const t=threshold(p)-(p.maybe?4:0);let res;
+ p.ivYear=S.year;
+ if(iv.comfort>=t)res='yes';else if(iv.comfort>=t-18&&!p.maybe)res='maybe';else res='no';
+ const line=fill(pick(DECIDE[res]),p);iv.stage='done';iv.res=res;
+ if(res==='yes')signClient(p,iv);
+ else if(res==='maybe'){p.maybe=Math.round((iv.comfort-(t-18))/2)+4;p.maybeW=absW();S.inbox.push({id:S.uid++,type:'decision',pid:p.id,exp:1e9,fresh:1,c:iv.comfort,t});tl(p,'Interviewed. He wants to think about it.');log(`${p.name} wants to think it over.`,'info')}
+ else{p.maybe=0;tl(p,'Interviewed. He passed.');log(`${p.name} turned you down after the interview.`,'bad');if(p.college&&!p.agent)p.agent=p.courted||pick(S.rivals).id}
+ iv.final=line;renderIV();save()}
+function signClient(p,iv){const was=p.agent;if(was&&rival(was)){rival(was).rep=Math.max(50,rival(was).rep-10);S.rep+=3;log(`You poached ${p.name} from ${rival(was).n}. Their rep drops 10.`,'good')}
+ p.agent='you';p.maybe=0;p.happy=clamp(55+Math.round((iv?iv.comfort:60)-60)/2+10,40,90);p.rateMult=1;p.promises=(iv?iv.prom:[]).map(x=>({...x,made:absW(),due:x.k==='endorse'?absW()+26:x.k==='avail'?absW()+52:null}));p.nextM=absW()+ri(4,8);p.lastCall=absW();
+ (iv?iv.fx:[]).forEach(f=>{if(f==='train'){p.ovr=Math.min(p.pot,p.ovr+1);S.cash-=3000}if(f==='camp')p.mkt=clamp(p.mkt+4,0,100);if(f==='stock'&&p.college){p.stock+=1.5;S.cash-=2500}if(f==='advance'){S.cash-=5000;p.happy+=5}});
+ tl(p,`Signed with ${S.agencyName}.${p.promises.length?' You made '+p.promises.length+' promise'+(p.promises.length>1?'s':'')+'.':''}`);
+ log(`✍️ ${p.name} (${p.college?p.school+' ':''}${p.league} ${p.pos}) signed with ${S.agencyName}!`,'good');unlock('first_client')}
+function renderIV(){const iv=S.ui.iv,p=byId(iv.pid);const lv=Math.min(5,Math.floor(iv.comfort/20)+1);
+ let h=`<div class="row" style="justify-content:space-between"><h3>${iv.stage==='setting'?'Recruiting':'Interview'}: ${esc(p.name)}</h3>${lgTag(p.league)}</div>
+ <div class="dim" style="font-size:13px">${p.pos} · ${p.college?esc(p.school)+' · Proj. '+projTxt(p):(p.team||'Free agent')+' · '+p.ovr+' OVR'} · ${esc(p.home)}</div>
+ <div class="row" style="margin-top:6px">${p.known.per?`<span class="pill gd">${PER[p.per].n}</span>`:'<span class="pill">Personality ?</span>'}${p.known.v.map(v=>`<span class="pill g">${VALS[v]}</span>`).join('')}${p.known.con?`<span class="pill r">${CON[p.con]}</span>`:''}</div>`;
+ if(iv.stage!=='setting')h+=`<div class="vibe"><span class="dim" style="font-size:12px;width:90px">Vibe: <b class="gd">${vibe(iv.comfort)}</b></span>${[1,2,3,4,5].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</div>`;
+ if(iv.stage!=='setting'&&p.known.per)h+=`<div class="dim" style="font-size:12px;margin-bottom:4px">💡 ${HINT[p.per]}</div>`;else if(iv.stage==='round'&&iv.r===0)h+=`<div class="dim" style="font-size:12px;margin-bottom:4px">💡 Not sure what he wants? Turning the question around can reveal what he values. Scouting him first tells you his personality.</div>`;
+ if(iv.last)h+=`<div class="you">You: ${esc(iv.last.you)}</div><div class="react">${iv.last.react}</div>`;
+ if(iv.stage==='setting'){h+=`<p style="margin-top:10px">Where do you meet him?</p><div class="choices">${SETTINGS.map((s,i)=>`<button onclick="chooseSetting(${i})"><b>${p.college||s.id!=='coffee'?s.n:s.np}</b>${s.cost?` <span class="gd">${money(s.cost)}</span>`:''}<br><span class="dim">${s.d}</span></button>`).join('')}</div>`}
+ else if(iv.stage==='round'){h+=`<div class="quote">${esc(iv.cur.q)}</div><div class="dim" style="font-size:12px">Question ${iv.r+1} of ${iv.topics.length}</div><div class="choices">${iv.cur.opts.map(i=>{const o=T[iv.cur.key].o[i];return`<button onclick="answer(${i})">${esc(fill(o.t,p))}${o.pr?' <span class="pill gd">promise</span>':''}</button>`}).join('')}${iv.cur.ask?`<button onclick="answer(-1)"><i>${esc(iv.cur.ask)}</i></button>`:''}</div>`}
+ else{h+=`<div class="quote">${esc(iv.final)}</div><div class="msg">${iv.res==='yes'?`<b class="g">${esc(first(p))} signed with you.</b>${p.promises.length?' Promises you made: '+p.promises.map(promTxt).join('; ')+'. He will remember.':''}`:iv.res==='maybe'?'<b class="gd">He\'s deciding.</b> Check your Inbox next month. You can call him once more to close.':'<b class="r">He passed.</b>'}</div><div class="choices"><button class="gold" onclick="S.ui.iv=null;closeModal();render()">Done</button></div>`}
+ showModal(h)}
+function promTxt(x){return x.k==='round'?`drafted ${x.n===1?'in the first round':'by round '+x.n}`:x.k==='endorse'?'a brand deal within 6 months':x.k==='market'?'paid at least market value on his next deal':'you\'re always there for him'}
+function decisionCall(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid);if(clients().length>=cap()){toast('Roster full.');return}S.inbox=S.inbox.filter(i=>i.id!==iid);startInterview(p.id)}
+function decisionWait(iid){const it=S.inbox.find(i=>i.id===iid);S.inbox=S.inbox.filter(i=>i.id!==iid);resolveMaybe(byId(it.pid),it)}
+function resolveMaybe(p,it){if(!p)return;const ch=clamp((it.c-(it.t-18))/20+.15,.2,.85);if(clients().length<cap()&&R()<ch){signClient(p,{comfort:it.c,prom:[],fx:[]});toast(`${first(p)} called. He's in!`)}else{p.maybe=0;tl(p,'Decided to go elsewhere.');log(`${p.name} decided to sign elsewhere.`,'bad');if(p.college)p.agent=p.courted||pick(S.rivals).id}render();save()}
+
+/* ---- client care ---- */
+function callClient(id){const p=byId(id);if(absW()-(p.lastCall||-9)<4){toast('You already talked to him this month.');return}if(!useAction())return;p.lastCall=absW();
+ let gain=ri(2,5)+(has(p,'trust')||has(p,'family')?2:0);p.happy=clamp(p.happy+gain,0,100);let rev='';
+ if(!p.known.per){p.known.per=true;rev=`You've got a read on him now: <b>${PER[p.per].n}</b>.`}else{const v=revealValue(p);if(v)rev=`It clicks: ${fill(VPHRASE[v],p)}.`;else if(!p.known.con){p.known.con=true;rev=`He opens up about something: <b>${CON[p.con]}</b>.`}}
+ const k=`call:${p.per}:`;const line=lru(k,CALLS[p.per])[0];markSeen(k+line.i);tl(p,'Check-in call.');
+ showModal(`<h3>Calling ${esc(first(p))}</h3><div class="quote">${esc(fill(line.it,p))}</div>${rev?`<div class="msg">${rev}</div>`:''}<p class="dim">Trust +${gain}</p><div class="choices"><button class="gold" onclick="closeModal()">Hang up</button></div>`);render();save()}
+function draftPrep(id){const p=byId(id);if(absW()-(p.prepW||-9)<4){toast('One training block per month.');return}if(S.cash<8000){toast('Need $8K.');return}if(!useAction())return;S.cash-=8000;p.prepW=absW();const g=rf(.8,2.6);p.stock+=g;tl(p,'Pre-draft training block.');toast(`Training went well. His stock is climbing.`);log(`${p.name} finished a pre-draft training block (+stock).`,'good');render();save()}
+function settle(p,pr,kept){pr.done=kept?'kept':'broken';if(kept){p.happy=clamp(p.happy+12,0,100);S.rep+=3;S.stats.kept++;tl(p,`Promise KEPT: ${promTxt(pr)}.`);log(`🤝 Promise kept to ${p.name}: ${promTxt(pr)}. +3 rep.`,'good');if(S.stats.kept>=10)unlock('promise10')}
+ else{p.happy=clamp(p.happy-20,0,100);S.rep=Math.max(0,S.rep-4);S.stats.broken++;tl(p,`Promise BROKEN: ${promTxt(pr)}.`);log(`💔 Broken promise to ${p.name}: ${promTxt(pr)}. He won't forget. −4 rep.`,'bad')}}
+function openTraining(id){const p=byId(id);const cur=p.trainer;
+ showModal(`<h3>Training for ${esc(first(p))}</h3><p class="dim">${p.ovr} OVR · ${potTxt(p)} · Age ${p.age}. Training is billed monthly to the agency. Younger players improve faster, and nobody improves past their potential.</p>
+ <div class="choices">${Object.entries(TRAINERS).map(([k,t])=>`<button class="${cur===k?'gold':''}" onclick="setTrainer(${id},'${k}')"><b>${t.n}</b> <span class="gd">${money(t.mo)}/mo</span>${cur===k?' · current':''}<br><span class="dim">${t.d}</span></button>`).join('')}
+ ${cur?`<button class="red" onclick="setTrainer(${id},'')">Stop training</button>`:''}<button onclick="closeModal()">Close</button></div>`)}
+function setTrainer(id,k){const p=byId(id);if(k&&p.ovr>=p.pot){toast(`${first(p)} is already at his potential.`);return}const was=p.trainer;p.trainer=k||null;
+ if(k&&!was&&(has(p,'winning')||has(p,'future'))){p.happy=clamp(p.happy+5,0,100)}
+ if(k){tl(p,`Started with a ${TRAINERS[k].n.toLowerCase()}.`);log(`${p.name} is now working with a ${TRAINERS[k].n.toLowerCase()} (${money(TRAINERS[k].mo)}/mo).`,'good')}else{tl(p,'Stopped private training.')}
+ closeModal();render();save()}
+const NEAR={TX:['Dallas','Houston','San Antonio'],LA:['Houston','Dallas'],FL:['Miami','Orlando','Tampa'],CA:['Los Angeles','San Diego','Oakland'],MI:['Detroit'],IN:['Indianapolis','Chicago'],OH:['Cleveland','Cincinnati','Pittsburgh'],NJ:['New York','Philadelphia'],AL:['Atlanta','Nashville'],OK:['Dallas','Kansas City'],GA:['Atlanta'],MS:['Nashville','Houston'],MN:['Minneapolis','Winnipeg'],ND:['Minneapolis','Winnipeg'],ON:['Toronto','Ottawa','Montreal'],SK:['Calgary','Edmonton','Winnipeg'],AB:['Calgary','Edmonton']};
+function homeTeams(p){const st=p.home.split(', ')[1];return(NEAR[st]||[]).filter(t=>TEAMS[p.league].includes(t))}
+function openTeamTalk(id){const p=byId(id);if(!p.team){toast('He\'s not on a team right now.');return}
+ if(ownCtl()&&S.own.lg===p.league&&S.own.team===p.team){const V=value(p);showModal(`<h3>${p.team} is YOUR team</h3><p>You're his agent and his team's owner. Whatever you decide comes out of your team's payroll, but your commission goes up with it.</p><p class="dim">${money(p.salary)}/yr, ${p.years} yr left · Market ~${money(V)}/yr</p><div class="choices"><button onclick="ownClientDeal(${id},'pay')">Pay him market value: ${money(V)}/yr for 2 years</button><button onclick="ownClientDeal(${id},'over')">Overpay him: ${money(V*1.2)}/yr for 2 years (he'll love you)</button><button class="red" onclick="ownRelease(${id});closeModal()">Cut him</button><button onclick="closeModal()">Never mind</button></div>`);return}const g=GMS[S.teamGM[p.league+p.team]];const V=value(p);const under=p.salary<V*.95;const ht=homeTeams(p).filter(t=>t!==p.team);
+ const used=p.ttW===absW();
+ const opt=(k,l,d,dis)=>`<button ${dis||used?'disabled':''} onclick="teamAct(${id},'${k}')"><b>${l}</b><br><span class="dim">${d}</span></button>`;
+ showModal(`<h3>Talk to ${p.team}</h3><p class="dim">${esc(p.name)} · ${money(p.salary)}/yr, ${p.years} yr left · Market ~${money(V)}/yr<br>GM style: <b class="gd">${g.n}</b></p>${used?'<div class="msg">You already met with the front office about him this month.</div>':''}
+ <div class="choices">${opt('extend','Ask for an extension','Open contract talks now'+(p.years>1?'. It\'s early, so expect a tougher start.':'.'))}
+ ${opt('raise','Ask for a raise on his current deal','Polite renegotiation. Works best if he\'s clearly underpaid.',!under)}
+ ${opt('holdout','Stage a holdout','He skips practice until they pay him. High risk, high reward.',!under)}
+ ${opt('role','Push for a bigger role','More playing time and touches.')}
+ ${opt('trade_win','Request a trade to a contender','Best for a player who wants to win.')}
+ ${opt('trade_big','Request a trade to a big market','More exposure, bigger endorsements.')}
+ ${opt('trade_home','Request a trade closer to home',ht.length?'Teams near '+esc(p.home)+': '+ht.join(', '):'No team near '+esc(p.home)+' in this league.',!ht.length)}
+ ${opt('release','Ask the team to release him','He becomes a free agent and you shop him anywhere.')}
+ <button onclick="closeModal()">Never mind</button></div><p class="dim" style="font-size:12px;margin-top:8px">Each conversation uses 1 action. One per client per month.</p>`)}
+function teamAct(id,k){const p=byId(id);const gk=S.teamGM[p.league+p.team],g=GMS[gk];const V=value(p);
+ if(k==='extend'){p.ttW=absW();closeModal();return openExt(id)}
+ if(!useAction())return;p.ttW=absW();let r='',ok=false,d=0;
+ const star=p.ovr>=85,fit=v=>has(p,v)?8:2;
+ if(k==='raise'){const ch=.3+(1-p.salary/V)*.8+(gk==='desperate'?.15:gk==='cheap'?-.15:0)+S.staff.lawyer*.05;ok=R()<ch;
+  if(ok){const ns=Math.round((p.salary+V)/2/1e4)*1e4;const up=(ns-p.salary)*LG[p.league].rate*p.rateMult*.5;p.salary=ns;S.cash+=up;d=6+(has(p,'money')?5:0);S.rep+=2;r=`The ${g.n.toLowerCase()} GM agreed to bump him to ${money(ns)}/yr. +2 rep.`}
+  else{d=-1;r='"He signed the deal. We expect him to honor it." No raise.'}}
+ if(k==='holdout'){const ch=.45+(star?.12:0)+S.staff.lawyer*.05+(gk==='cheap'?-.12:gk==='desperate'?.1:0);ok=R()<ch;
+  if(ok){const ns=Math.round(V*1.03/1e4)*1e4;p.salary=ns;p.years=2;S.rep+=5;d=10+(has(p,'money')?5:0);r=`It worked. After two weeks away, ${p.team} gave him a new 2-year deal at ${money(ns)}/yr. +5 rep.`}
+  else{S.rep=Math.max(0,S.rep-3);p.mkt=clamp(p.mkt-6,0,100);d=p.ego>70?2:-8;r=`${p.team} fined him and didn\'t budge. Fans turned on him a little. −3 rep.`}}
+ if(k==='role'){ok=R()<.5+(p.ovr>=75?.15:0);if(ok){d=fit('winning')/2+fit('fame')/2;p.mkt=clamp(p.mkt+3,0,100);if(p.ovr<p.pot&&R()<.5)p.ovr++;r='The coaches agreed. He\'s getting more snaps, and he\'s making the most of them.'}else{d=-2;r='"We\'ll decide who plays." The coaches didn\'t love being asked.'}}
+ if(k.startsWith('trade')){const ch=.3+(p.happy<40?.1:0)+(p.ego>70?.08:0)-(star?.15:0)+(gk==='cheap'?.1:gk==='winnow'?-.1:0);ok=R()<ch;
+  let pool=TEAMS[p.league].filter(t=>t!==p.team);if(k==='trade_big')pool=pool.filter(t=>BIGMKT.includes(t));if(k==='trade_home')pool=homeTeams(p).filter(t=>t!==p.team);if(!pool.length)pool=TEAMS[p.league].filter(t=>t!==p.team);
+  if(ok){const t=pick(pool);const old=p.team;p.team=t;if(k==='trade_big')p.mkt=clamp(p.mkt+8,0,100);d=k==='trade_win'?fit('winning'):k==='trade_big'?fit('fame'):fit('home')+2;if(p.happy<50)d+=4;tl(p,`Traded from ${old} to ${t} at his request.`);r=`Done. ${old} traded him to ${t}${k==='trade_win'?', a team built to win now':k==='trade_home'?', close to home':''}.`}
+  else{d=-3;r=`${p.team} isn\'t moving him. "He\'s part of our plans."`}}
+ if(k==='release'){const ch=p.ovr<70?.7:p.ovr<80?.4:.15;ok=R()<ch;
+  if(ok){const old=p.team;p.team=null;p.salary=0;p.years=0;p.fa=0;p.shop=null;d=p.happy<50?8:-2;tl(p,`Released by ${old} at your request.`);r=`${old} released him. He\'s a free agent. Shop him to the rest of the league.`}
+  else{d=-2;r=`"We\'re not just giving him away." ${p.team} said no.`}}
+ p.happy=clamp(p.happy+Math.round(d),0,100);log(`Front office (${p.name}): ${r}`,ok?'good':'bad');
+ showModal(`<h3>${ok?'They agreed':'They said no'}</h3><p>${r}</p><p class="dim">Trust ${d>=0?'+':''}${Math.round(d)}</p><div class="choices"><button class="gold" onclick="closeModal();render()">OK</button></div>`);save()}
+function ownClientDeal(id,k){const p=byId(id);if(!useAction())return;const V=value(p);const sal=Math.round(V*(k==='over'?1.2:1)/1e4)*1e4;const up=Math.max(0,sal-p.salary)*LG[p.league].rate*p.rateMult*.5;p.salary=sal;p.years=2;S.cash+=up;p.happy=clamp(p.happy+(k==='over'?15:6),0,100);p.promises.filter(x=>x.k==='market'&&!x.done).forEach(x=>settle(p,x,true));tl(p,`New 2-year deal from YOUR team: ${money(sal)}/yr.`);log(`You gave your own client ${p.name} a 2-year deal at ${money(sal)}/yr.`,'money');closeModal();render();save()}
+function renameClient(id){const p=byId(id);showModal(`<h3>Rename ${esc(p.name)}</h3><label class="dim" style="font-size:12px">Name</label><input id="rnI" value="${esc(p.name)}" maxlength="30" style="width:100%;margin-top:4px" onkeydown="if(event.key==='Enter')saveName(${id})"><div class="choices"><button class="gold" onclick="saveName(${id})">Save</button><button onclick="closeModal()">Cancel</button></div>`);setTimeout(()=>{const i=document.getElementById('rnI');if(i){i.focus();i.select()}},50)}
+function saveName(id){const p=byId(id);const v=(document.getElementById('rnI').value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!v){toast('Name can\'t be empty.');return}if(v!==p.name){tl(p,`Now goes by ${v} (was ${p.name}).`);p.name=v;S.endorse.forEach(e=>{});}closeModal();render();save()}
+function dropClient(id){const p=byId(id);showModal(`<h3>Release ${esc(p.name)}?</h3><p>You'll lose his commission and endorsement cut, and any promises you made him count as broken.</p><div class="choices"><button class="red" onclick="confirmDrop(${id})">Release him</button><button onclick="closeModal()">Never mind</button></div>`)}
+function confirmDrop(id){const p=byId(id);p.promises.filter(x=>!x.done).forEach(x=>settle(p,x,false));loseClient(p,`You released ${p.name}.`);closeModal();render();save()}
+function loseClient(p,msg){p.agent=R()<.6?pick(S.rivals).id:null;p.rateMult=1;S.endorse=S.endorse.filter(e=>e.pid!==p.id);S.inbox=S.inbox.filter(i=>i.pid!==p.id);tl(p,'Left the agency.');log(msg,'bad')}
+function gala(){const cost=10000+S.rep*100;if(S.cash<cost){toast(`Need ${money(cost)}.`);return}if(!useAction())return;S.cash-=cost;const g=2+Math.floor(lifestyle()/8)+ri(0,3);S.rep+=g;log(`You worked the room at a charity gala (${money(cost)}). +${g} rep.`,'good');render();save()}
+function sideGig(){if(!useAction())return;const n=S.gigs||0;const base=ri(9,14)*1000+S.rep*40;const g=Math.round(base*Math.pow(.75,n)/100)*100;S.gigs=n+1;S.cash+=g;S.stress=clamp(S.stress+6,0,100);
+ const what=pick(['a two-week skills camp for high schoolers','private lessons for a few college hopefuls','a combine-prep clinic','a youth camp at the community center','speed and agility sessions for a travel team']);
+ log(`You ran ${what}. +${money(g)}.`,'money');toast(`+${money(g)}${n?' (more clinics this month pay less)':''}`);render();save()}
+function rest(){if(!useAction())return;S.stress=clamp(S.stress-38,0,100);log('You took some real time off.');render();save()}
+function familyTime(){if(S.rel==='single'){toast('No one at home yet.');return}if(!useAction())return;S.stress=clamp(S.stress-22,0,100);S.family=clamp(S.family+20,0,100);log('Quality time with the family.','good');render();save()}
+function propose(){const cost=Math.max(60e3,Math.round(lifestyle()*8e3));if(S.cash<cost){toast(`Need ${money(cost)}.`);return}S.cash-=cost;S.rel='married';S.family=clamp(S.family+30,0,100);log(`You got married! (${money(cost)})`,'good');render();save()}
+
+/* ---- moments ---- */
+function makeMoment(p){const el=Object.entries(MOMENTS).filter(([k,m])=>!m.c||m.c(p));if(!el.length)return;
+ const sc=el.map(([k,m])=>({k,s:(p.seenM.includes(k)?0:10)+m.w.filter(v=>has(p,v)).length*6+R()*8})).sort((a,b)=>b.s-a.s);const k=sc[0].k;p.seenM.push(k);if(p.seenM.length>8)p.seenM.shift();
+ const m=MOMENTS[k];const qi=lru('m:'+k+':',m.q)[0].i;markSeen('m:'+k+':'+qi);
+ S.inbox.push({id:S.uid++,type:'moment',pid:p.id,k,qi,exp:1e9,fresh:1});log(`📞 ${p.name} needs to talk. (Inbox)`,'info')}
+function openMoment(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid),m=MOMENTS[it.k];
+ showModal(`<h3>${esc(p.name)}</h3><div class="row">${p.known.per?`<span class="pill gd">${PER[p.per].n}</span>`:''}${p.known.v.map(v=>`<span class="pill g">${VALS[v]}</span>`).join('')}</div><div class="quote">${esc(fill(m.q[it.qi],p))}</div><div class="choices">${m.o.map((o,i)=>`<button onclick="resolveMoment(${iid},${i})">${esc(fill(o.t,p))}${o.pr?' <span class="pill gd">promise</span>':''}</button>`).join('')}</div>`)}
+function resolveMoment(iid,i){const it=S.inbox.find(x=>x.id===iid),p=byId(it.pid),o=MOMENTS[it.k].o[i];S.inbox=S.inbox.filter(x=>x.id!==iid);
+ let d=Math.round(scoreOpt(o,p,{used:{},prom:p.promises.filter(x=>!x.done)},null)*.9);let note='';
+ const fx=o.fx;
+ if(fx==='trade'){if(R()<.45){const t=pick(TEAMS[p.league].filter(x=>x!==p.team));p.team=t;note=`Two weeks later, he's traded to ${t}.`;d+=has(p,'winning')?6:2;tl(p,`Traded to ${t} at his request.`)}else{note='The team refused to move him.';d-=3}}
+ if(fx==='pr'){const c=S.staff.pr?1000:5000;S.cash-=c;note=`Cleanup cost ${money(c)}. Crisis contained.`}
+ if(fx==='mktdown'){p.mkt=clamp(p.mkt-8,0,100);note='The story ran for days. Marketability dipped.'}
+ if(fx==='gamble'){if(R()<.5){p.mkt=clamp(p.mkt+12,0,100);note='It worked! The internet loved it.'}else{p.mkt=clamp(p.mkt-10,0,100);S.rep-=2;note='It backfired. Badly.';d-=4}}
+ if(fx==='camp15'){S.cash-=8000;S.rep+=3;p.mkt=clamp(p.mkt+6,0,100);note='The camp was a hit. Local news covered it. +3 rep.'}
+ if(fx==='campsponsor'){if(R()<.6){S.rep+=2;p.mkt=clamp(p.mkt+4,0,100);note='A local business sponsored it.'}else{note='No sponsor bit. The camp didn\'t happen.';d-=6}}
+ if(fx==='pushbrands'){p.brandPush=absW()+10;note='Brands are now watching him closely.'}
+ if(fx==='mktup'){p.mkt=clamp(p.mkt+6,0,100);note='His following is growing.'}
+ if(fx==='halfcomm'){p.rateMult=.5;note='He stays, at half commission.'}
+ if(fx==='doc'){S.cash-=8000;if(R()<.5){p.injured=Math.max(p.injured,2);note='Your doctor found a small tear. Two weeks of rest saved his season.'}else note='All clear. He\'s grateful you checked.'}
+ if(fx==='risk'){if(R()<.35){p.injured=ri(4,10);p.ovr-=ri(1,3);note=`He got hurt. ${p.injured} weeks out.`;d-=8}else note='He gutted it out. Big performance.'}
+ if(fx==='intern'){S.cash-=2000;note=`${p.sib} starts Monday.`}
+ if(fx==='fly'){S.cash-=2000;note='His family visit made all the difference.'}
+ if(fx==='night'){S.cash-=3000;note='Great night. Maybe too great.';if(p.risk>70&&R()<.3){S.rep-=3;note='A photo from the night leaked. Not great.'}}
+ if(o.pr){const pr={k:o.pr.k,made:absW(),due:absW()+26};p.promises.push(pr)}
+ p.happy=clamp(p.happy+d,0,100);tl(p,`Talked through: ${fill(MOMENTS[it.k].q[it.qi],p).slice(0,60)}…`);
+ showModal(`<h3>${esc(first(p))}</h3><div class="react">${esc(pick(MREACT[bucket(d)]))}</div>${note?`<div class="msg">${esc(note)}</div>`:''}<p class="dim">Trust ${d>=0?'+':''}${d}</p><div class="choices"><button class="gold" onclick="closeModal();render()">OK</button></div>`);save()}
+
+/* ---- shopping ---- */
+function buyHome(id){const h=HOMES.find(x=>x.id===id),cur=home();const net=h.price-cur.price*.9;if(S.cash<net){toast(`Need ${money(net)}.`);return}S.cash-=net;S.home=id;log(`Moved into a ${h.n}.`,'money');render();save()}
+function buyVeh(k){const v=VEH[k];if(S.cash<v.price){toast('Not enough cash.');return}S.cash-=v.price;S.vehicles.push(k);if(k==='jet')unlock('jet');log(`Bought a ${v.n}.`,'money');render();save()}
+function sellVeh(k){if(k==='sedan')return;S.vehicles=S.vehicles.filter(x=>x!==k);S.cash+=VEH[k].price*.6;render();save()}
+function buyProp(k){const p=PROPS[k];if(S.cash<p.price){toast('Not enough cash.');return}S.cash-=p.price;S.props.push({u:S.uid++,t:k});log(`Bought a ${p.n} (+${money(p.m)}/month).`,'money');render();save()}
+function sellProp(u){const x=S.props.find(y=>y.u===u);S.props=S.props.filter(y=>y.u!==u);S.cash+=PROPS[x.t].price*.9;render();save()}
+function setOffice(id){const o=OFFICES.find(x=>x.id===id),cur=office();const cost=o.price-cur.price*.9;if(S.cash<cost){toast('Not enough cash.');return}S.cash-=cost;S.office=id;log(`Moved into a ${o.n}.`,'money');render();save()}
+function hire(k,d){const n=S.staff[k]+d;if(n<0||n>STAFF[k].max)return;S.staff[k]=n;render();save()}
+
+/* ================= NEGOTIATION ================= */
+const BREP={cheap:'Budget Hawk',desperate:'Launch Deadline',genius:'Data-Driven',winnow:'Hype Chaser',oldschool:'Old-School Marketer'};
+const eyf=y=>y===1?1.06:y===2?1:.95;
+const offMult=(n,p)=>n.kind==='endorse'?eyf(n.years):yf(p,n.years);
+function yf(p,y){return p.age>=31?1-(y-1)*.05:p.age<=26?1+(y-2)*.02:1}
+function makeOffer(p,team){const g=S.teamGM[p.league+team];const G=GMS[g];const V=value(p),L=LG[p.league];return{team,gm:g,base:Math.max(L.min,V*G.start*rf(.95,1.05)),ceil:Math.max(L.min*1.08,V*G.ceil*(1+S.staff.lawyer*.04)*rf(.97,1.03)),pat:G.pat,years:p.age>=31?1:2}}
+function openShop(id){const p=byId(id);if(p.shop&&p.shop.w===absW()){renderShop(p);return}if(!useAction())return;const teams=shuffle(TEAMS[p.league]).slice(0,3);p.shop={w:absW(),offers:teams.map(t=>makeOffer(p,t))};renderShop(p);render();save()}
+function renderShop(p){let h=`<h3>Shopping ${esc(p.name)}</h3><p class="dim">${p.league} ${p.pos} · ${p.age} · ${p.ovr} OVR · Market ~${money(value(p))}/yr</p>`;if(!p.shop.offers.length)h+=`<div class="msg">Every team you called has walked. Try again next month.</div>`;
+ h+='<div class="choices">'+p.shop.offers.map((o,i)=>`<button onclick="startNeg(${p.id},${i})"><b>${o.team}</b> <span class="dim">· GM: ${GMS[o.gm].n}</span><br><span class="gd">${money(o.base*yf(p,o.years))}/yr</span> opening</button>`).join('')+'<button onclick="closeModal()">Close</button></div>';showModal(h)}
+function startNeg(pid,i){const p=byId(pid);const o=p.shop.offers[i];S.ui.neg={pid,idx:i,ext:false,...o,leaked:false,msg:`${o.team}'s GM slides an offer across the table.`};renderNeg()}
+function openExt(id){const p=byId(id);if(p.extW===absW()){toast('Already talked this month.');return}if(!useAction())return;p.extW=absW();const o=makeOffer(p,p.team);o.base*=p.years>1?.96:1.03;if(p.years>1)o.pat=Math.max(1,o.pat-1);S.ui.neg={pid:id,ext:true,...o,leaked:false,msg:p.years>1?`It's early, but ${p.team} will listen.`:`${p.team} is open to an extension.`};renderNeg();render()}
+function startENeg(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid);const g=pick(Object.keys(GMS));const G=GMS[g];
+ S.ui.neg={kind:'endorse',iid,pid:p.id,brand:it.brand,cat:it.cat,gm:g,base:it.annual,open:it.annual,ceil:it.annual*rf(1.1,1.32)*(1+(p.mkt-50)/250)*(G.ceil/1.16),pat:G.pat,years:clamp(it.years,1,3),leaked:false,msg:`${it.brand}'s marketing director puts the offer on the table.`};renderNeg()}
+function renderENeg(){const n=S.ui.neg,p=byId(n.pid);const off=n.base*eyf(n.years);
+ showModal(`<h3>Endorsement Talks: ${esc(n.brand)}</h3><div class="row dim" style="justify-content:space-between"><span>${esc(n.cat||'Sponsor')} · Brand rep: <b class="gd">${BREP[n.gm]}</b></span><span class="dots">${'<i></i>'.repeat(Math.max(0,n.pat))}${'<i class="x"></i>'.repeat(Math.max(0,GMS[n.gm].pat-n.pat))}</span></div>
+ <p class="dim" style="margin-top:6px">${esc(p.name)} · ${p.league} ${p.pos} · ${p.ovr} OVR · Marketability ${p.mkt}</p>
+ <div class="offer">${money(off)}<span style="font-size:15px" class="dim">/yr × ${n.years} = ${money(off*n.years)}</span></div>
+ <div class="dim">Your 15% cut ${money(off*.15)}/yr · <b class="${off>n.open?'g':''}">${Math.round(off/n.open*100)}% of their opening offer</b></div>
+ <div class="msg">${n.msg}</div>
+ <div class="row"><span class="dim">Years:</span>${[1,2,3].map(y=>`<button class="sm ${y===n.years?'gold':''}" onclick="negYears(${y})">${y}</button>`).join('')}<span class="dim" style="font-size:12px">Shorter deals pay more per year</span></div>
+ <div class="choices"><button class="gold" onclick="negAccept()">✔ Accept ${money(off)}/yr</button><div class="row"><button onclick="negCounter(.05)">Counter +5%</button><button onclick="negCounter(.15)">Counter +15%</button><button onclick="negCounter(.3)">Counter +30%</button></div>
+ <button onclick="negLeak()" ${n.leaked?'disabled':''}>Mention "a rival brand is interested"</button><button class="red" onclick="negWalk()">Walk away</button></div>`)}
+function renderNeg(){if(S.ui.neg&&S.ui.neg.kind==='endorse')return renderENeg();const n=S.ui.neg,p=byId(n.pid),L=LG[p.league],V=value(p);const off=n.base*yf(p,n.years);const mp=p.promises.find(x=>x.k==='market'&&!x.done);
+ showModal(`<h3>${n.ext?'Extension':'Contract'} Talks: ${esc(p.name)}</h3><div class="row dim" style="justify-content:space-between"><span>${n.team} · GM: <b class="gd">${GMS[n.gm].n}</b></span><span class="dots">${'<i></i>'.repeat(Math.max(0,n.pat))}${'<i class="x"></i>'.repeat(Math.max(0,GMS[n.gm].pat-n.pat))}</span></div>
+ <p class="dim" style="margin-top:6px">${p.pos} · ${p.age} · ${p.ovr} OVR · Market ~${money(V)}/yr</p>
+ <div class="offer">${money(off)}<span style="font-size:15px" class="dim">/yr × ${n.years} = ${money(off*n.years)}</span></div>
+ <div class="dim">Your cut ${money(off*L.rate*p.rateMult)}/yr · <b class="${off>=V?'g':''}">${Math.round(off/V*100)}% of market</b></div>${mp?'<div class="msg">⚠️ You promised him at least market value (100%).</div>':''}
+ <div class="msg">${n.msg}</div>
+ <div class="row"><span class="dim">Years:</span>${[1,2].map(y=>`<button class="sm ${y===n.years?'gold':''}" onclick="negYears(${y})">${y}</button>`).join('')}</div>
+ <div class="choices"><button class="gold" onclick="negAccept()">✔ Accept ${money(off)}/yr</button><div class="row"><button onclick="negCounter(.05)">Counter +5%</button><button onclick="negCounter(.15)">Counter +15%</button><button onclick="negCounter(.3)">Counter +30%</button></div>
+ <button onclick="negLeak()" ${n.leaked?'disabled':''}>Leak "interest from other teams"</button><button class="red" onclick="negWalk()">Walk away</button></div>`)}
+function negYears(y){S.ui.neg.years=y;renderNeg()}
+function negCounter(pct){const n=S.ui.neg;const d=n.base*(1+pct);if(d<=n.ceil){if(R()<.72){n.base=d;n.msg='"Fine. You\'ve got your number."'}else{n.base=(n.base+d)/2;n.msg='They met you in the middle.'}}else{n.base+=(n.ceil-n.base)*rf(.25,.55);n.pat--;n.msg=n.kind==='endorse'?pick(['"That\'s over our budget." They inch up a bit.','The brand rep checks with her boss and comes back slightly higher.','"Our research doesn\'t support that number." Small bump.']):pick(['"That\'s not happening." They bumped it a little.','The GM sighs and nudges the number up.','"You\'re dreaming." Small raise.'])}if(n.pat<=0)return negBlown();renderNeg()}
+function negLeak(){const n=S.ui.neg,p=byId(n.pid);n.leaked=true;if(n.kind==='endorse'){if(R()<.4+p.mkt/250){n.ceil*=1.1;n.base*=1.06;n.msg='They don\'t want to lose him to a competitor. The offer goes up.'}else{n.pat-=2;n.msg='"Then maybe he should sign with them." They\'re annoyed.'}if(n.pat<=0)return negBlown();return renderNeg()}if(R()<.45+Math.min(.3,S.rep/2000)+(p.ovr>80?.1:0)){n.ceil*=1.08;n.base*=1.05;n.msg='The rumor mill works. They raise their offer.'}else{n.pat-=2;n.msg='They called your bluff.'}if(n.pat<=0)return negBlown();renderNeg()}
+function negBlown(){const n=S.ui.neg,p=byId(n.pid);if(n.kind==='endorse'){S.inbox=S.inbox.filter(i=>i.id!==n.iid);p.happy=clamp(p.happy-(has(p,'fame')||has(p,'money')?8:4),0,100);log(`${n.brand} walked away from talks for ${p.name}.`,'bad');tl(p,`Lost a ${n.brand} deal in talks.`);S.ui.neg=null;showModal(`<h3>They walked.</h3><p>${esc(n.brand)} pulled the offer. ${esc(first(p))} isn't happy about it.</p><div class="choices"><button onclick="closeModal();render()">OK</button></div>`);save();return}log(`${n.team} walked away from talks with ${p.name}.`,'bad');p.happy=clamp(p.happy-8,0,100);if(!n.ext&&p.shop)p.shop.offers.splice(n.idx,1);S.ui.neg=null;showModal(`<h3>They walked.</h3><p>${esc(first(p))} isn't thrilled.</p><div class="choices"><button onclick="closeModal();render()">OK</button></div>`);save()}
+function negWalk(){const n=S.ui.neg,p=byId(n.pid);if(n.kind==='endorse'){S.inbox=S.inbox.filter(i=>i.id!==n.iid);S.ui.neg=null;closeModal();render();save();return}if(!n.ext&&p.shop)p.shop.offers.splice(n.idx,1);S.ui.neg=null;closeModal();render();save()}
+function negAccept(){const n=S.ui.neg,p=byId(n.pid),L=LG[p.league],V=value(p);if(n.kind==='endorse'){const it=S.inbox.find(i=>i.id===n.iid);if(it){it.annual=Math.round(n.base*eyf(n.years)/1e3)*1e3;it.years=n.years;S.ui.neg=null;closeModal();endorseAccept(n.iid)}return}const sal=Math.round(n.base*yf(p,n.years)/1e4)*1e4;const ratio=sal/V;sign(p,n.team,sal,n.years);p.shop=null;S.ui.neg=null;
+ let g=Math.round(Math.max(1,(ratio-.9)*25)*(1+sal/L.max*3));if(ratio<.85)g=-2;S.rep=Math.max(0,S.rep+g);p.happy=clamp(p.happy+Math.round((ratio-.95)*70)+5,0,100);
+ const up=sal*L.rate*p.rateMult*.5;S.cash+=up;S.stats.earned+=up;S.stats.deals++;S.stats.total+=sal*n.years;
+ p.promises.filter(x=>x.k==='market'&&!x.done).forEach(x=>settle(p,x,ratio>=.995));
+ tl(p,`Signed ${n.years}yr / ${money(sal*n.years)} with ${n.team} (${Math.round(ratio*100)}% of market).`);log(`DEAL: ${p.name} signs ${n.years}yr / ${money(sal*n.years)} with ${n.team}. ${g>=0?'+':''}${g} rep.`,'money');closeModal();render();save()}
+
+/* ================= TEAM STRENGTH (shared by bidding + ownership) ================= */
+function strengthOf(lg,team){let s=52;S.players.forEach(p=>{if(p.league===lg&&p.team===team&&!p.injured)s+=Math.max(0,p.ovr-58)*.35});if(S.own&&S.own.lg===lg&&S.own.team===team)s+=(S.own.fac||0)*2+(S.own.coachUntil>=S.year?4:0);return s}
+function contenders(lg){return TEAMS[lg].map(t=>[t,strengthOf(lg,t)]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}
+const ownCtl=()=>S.own&&S.own.stake>=60;
+
+/* ================= FREE AGENCY BIDDING WAR ================= */
+function teamTags(p,team){const t=[];if(contenders(p.league).includes(team))t.push('contender');if(BIGMKT.includes(team))t.push('big');if(homeTeams(p).includes(team))t.push('home');if(GMS[S.teamGM[p.league+team]]===GMS.oldschool)t.push('stable');if(!t.includes('contender')&&!t.includes('big'))t.push('rebuild');return t}
+const TAGN={contender:['Contender','g'],big:['Big market','gd'],home:['Near home','g'],stable:['Stable org',''],rebuild:['Rebuilding, paying up','r']};
+function fitScore(p,b,bids,knownOnly){const vs=knownOnly?p.known.v:p.vals;const top=Math.max(...bids.filter(x=>!x.out).map(x=>x.base));const mr=b.base/top;let s=40*Math.pow(mr,2);
+ vs.forEach(v=>{const w=v===p.vals[0]?1:.7;const t=b.tags;let x=0;
+  if(v==='winning')x=t.includes('contender')?38:0;if(v==='fame')x=t.includes('big')?38:0;if(v==='home')x=t.includes('home')?42:0;if(v==='family')x=t.includes('home')?30:t.includes('stable')?12:0;
+  if(v==='money')x=38*Math.pow(mr,4);if(v==='trust')x=t.includes('stable')?30:6;if(v==='future')x=(b.years>=2?18:6)+(t.includes('stable')?12:0);s+=x*w});
+ return clamp(Math.round(s),0,100)}
+function openFA(id){const p=byId(id);if(p.fab&&p.fab.w===absW()&&p.fab.bids.some(b=>!b.out)){renderFA();return}if(!useAction())return;
+ const all=TEAMS[p.league].filter(t=>!(S.own&&S.own.lg===p.league&&S.own.team===t&&ownCtl()));const pickF=f=>{const c=shuffle(all.filter(t=>f(t)&&!chosen.includes(t)));if(c.length)chosen.push(c[0])};const chosen=[];
+ const cn=contenders(p.league),bg=t=>BIGMKT.includes(t);const n0=()=>chosen.length;const tryF=(...fs)=>{for(const f of fs){const k=n0();pickF(f);if(chosen.length>k)return}};
+ tryF(t=>cn.includes(t)&&!bg(t),t=>cn.includes(t));tryF(t=>bg(t)&&!cn.includes(t),t=>bg(t));pickF(t=>homeTeams(p).includes(t));tryF(t=>!cn.includes(t)&&!bg(t));while(chosen.length<4)pickF(()=>true);
+ const V=value(p);p.fab={w:absW(),round:0,id,msg:`Free agency is open. ${chosen.length} teams have called about ${first(p)}.`,bids:chosen.map(team=>{const g=S.teamGM[p.league+team],G=GMS[g];const tags=teamTags(p,team);const reb=tags.includes('rebuild')?1.08:1;
+  return{team,gm:g,tags,years:p.age>=31?1:2,base:Math.max(LG[p.league].min,V*G.start*rf(.95,1.04)*reb),ceil:Math.max(LG[p.league].min*1.1,V*G.ceil*reb*(1+S.staff.lawyer*.04)*rf(.96,1.04)),pat:G.pat,out:false}})};
+ S.ui.fa=id;renderFA();render();save()}
+function renderFA(){const p=byId(S.ui.fa),f=p.fab,V=value(p),L=LG[p.league];const act=f.bids.filter(b=>!b.out);const unk=p.vals.some(v=>!p.known.v.includes(v));
+ const stars=n=>'★'.repeat(Math.round(n/20))+'☆'.repeat(5-Math.round(n/20));
+ showModal(`<h3>Free Agency: ${esc(p.name)}</h3><p class="dim">${p.league} ${p.pos} · ${p.age} · ${p.ovr} OVR · Market ~${money(V)}/yr · Round ${f.round}/3</p>
+ <div class="row">${chips(p)}</div>${unk?'<div class="dim" style="font-size:12px;margin-top:4px">You don\'t know everything he cares about yet, so the fit ratings are only partial.</div>':''}
+ <div class="msg">${f.msg}</div>
+ ${f.bids.map((b,i)=>`<div class="card" style="margin-bottom:8px;${b.out?'opacity:.45':''}"><div class="row" style="justify-content:space-between"><b>${b.team}</b><span class="dim" style="font-size:12px">GM: ${GMS[b.gm].n}</span></div>
+  <div class="row" style="margin:4px 0">${b.tags.map(t=>`<span class="pill ${TAGN[t][1]}">${TAGN[t][0]}</span>`).join('')}</div>
+  ${b.out?'<div class="r" style="font-size:13px">Dropped out</div>':`<div class="kv"><span class="gd" style="font-size:17px;font-weight:800">${money(b.base)}/yr × ${b.years}</span><span title="How well this fits what you know he values">Fit <b class="gd">${stars(fitScore(p,b,f.bids,true))}</b></span></div>
+  <div class="dim" style="font-size:12px">${Math.round(b.base/V*100)}% of market · Your cut ${money(b.base*L.rate*p.rateMult)}/yr</div>
+  <div class="row" style="margin-top:6px"><button class="sm" onclick="faPush(${i})">Push for more (+8%)</button><button class="sm gold" onclick="faSign(${i})">Sign here</button></div>`}</div>`).join('')}
+ <div class="choices">${f.round<3&&act.length>1?`<button class="gold" onclick="faWar()">🔥 Start a bidding war (round ${f.round+1} of 3): tell everyone the top offer</button>`:''}<button onclick="closeModal();render()">Step away (offers stay open this month)</button></div>`)}
+function faPush(i){const p=byId(S.ui.fa),f=p.fab,b=f.bids[i];const d=b.base*1.08;
+ if(d<=b.ceil){if(R()<.72){b.base=d;f.msg=`${b.team} came up to ${money(b.base)}.`}else{b.base=(b.base+d)/2;f.msg=`${b.team} met you partway: ${money(b.base)}.`}}
+ else{b.pat--;if(b.pat<=0){b.out=true;f.msg=`${b.team} has heard enough. They're out.`}else{b.base+=(b.ceil-b.base)*rf(.2,.5);f.msg=`${b.team} grumbles but nudges up to ${money(b.base)}.`}}
+ if(!f.bids.some(x=>!x.out))return faCollapse();renderFA();save()}
+function faWar(){const p=byId(S.ui.fa),f=p.fab;f.round++;const act=f.bids.filter(b=>!b.out);let top=act.reduce((a,b)=>b.base>a.base?b:a);const lines=[];
+ act.forEach(b=>{if(b===top)return;if(top.base*1.02<=b.ceil){b.base=Math.min(b.ceil,top.base*rf(1.02,1.08));lines.push(`${b.team} jumped to ${money(b.base)}`)}else if(R()<.35){lines.push(`${b.team} is holding at ${money(b.base)}`)}else{b.out=true;lines.push(`${b.team} dropped out`)}});
+ const nt=f.bids.filter(b=>!b.out).reduce((a,b)=>b.base>a.base?b:a);if(nt!==top&&!top.out){if(nt.base*1.01<=top.ceil){top.base=Math.min(top.ceil,nt.base*rf(1.01,1.04));lines.push(`${top.team} answered with ${money(top.base)}`)}}
+ f.msg=`Round ${f.round}: `+lines.join('. ')+'.';renderFA();save()}
+function faCollapse(){const p=byId(S.ui.fa);p.fab=null;S.ui.fa=null;p.happy=clamp(p.happy-8,0,100);log(`Every team walked away from ${p.name}. He's still a free agent.`,'bad');showModal(`<h3>Everyone walked.</h3><p>You pushed too hard. ${esc(first(p))} is still unsigned and not happy. Try again next month.</p><div class="choices"><button onclick="closeModal();render()">OK</button></div>`);save()}
+function faSign(i){const p=byId(S.ui.fa),f=p.fab,b=f.bids[i],L=LG[p.league],V=value(p);const sal=Math.round(b.base/1e4)*1e4;const ratio=sal/V;
+ const fit=fitScore(p,b,f.bids,false);const best=f.bids.filter(x=>!x.out).map(x=>[x,fitScore(p,x,f.bids,false)]).sort((a,c)=>c[1]-a[1])[0];
+ sign(p,b.team,sal,b.years);p.fab=null;S.ui.fa=null;
+ let g=Math.round(Math.max(1,(ratio-.9)*25)*(1+sal/L.max*3))+(f.round>=2?2:0);if(ratio<.85)g=-2;S.rep=Math.max(0,S.rep+g);
+ let d=Math.round((fit-50)/3+(ratio-1)*30);if(best[0]!==b&&best[1]-fit>=20)d-=6;p.happy=clamp(p.happy+d,0,100);
+ const up=sal*L.rate*p.rateMult*.5;S.cash+=up;S.stats.earned+=up;S.stats.deals++;S.stats.total+=sal*b.years;
+ p.promises.filter(x=>x.k==='market'&&!x.done).forEach(x=>settle(p,x,ratio>=.995));
+ if(S.own&&S.own.lg===p.league&&S.own.team===b.team)tl(p,'Signed with YOUR team.');
+ tl(p,`Free agency: signed ${b.years}yr / ${money(sal*b.years)} with ${b.team} (${Math.round(ratio*100)}% of market).`);log(`FREE AGENCY: ${p.name} signs with ${b.team}, ${b.years}yr / ${money(sal*b.years)}. ${g>=0?'+':''}${g} rep.`,'money');
+ const react=d>=10?`"${b.team}? That's exactly where I wanted to be."`:d>=0?'"Good deal. Let\'s go."':best[0]!==b?`"I really wanted ${best[0].team}, man."`:'"It\'s fine, I guess."';
+ showModal(`<h3>Signed with ${b.team}</h3><div class="quote">${esc(react)}</div><p>${b.years} yr × ${money(sal)}/yr · ${Math.round(ratio*100)}% of market · Signing-bonus cut ${money(up)}</p><p class="dim">Trust ${d>=0?'+':''}${d} · Rep ${g>=0?'+':''}${g}</p><div class="choices"><button class="gold" onclick="closeModal();render()">OK</button></div>`);save()}
+
+/* ================= TEAM OWNERSHIP ================= */
+const FVAL={NFL:400e6,NBA:300e6,MLB:250e6,NHL:150e6};const GAMES={NFL:17,NBA:82,MLB:162,NHL:82};
+function baseTeamValue(lg,t){return Math.round(FVAL[lg]*(BIGMKT.includes(t)?1.4:1)*(1+(strengthOf(lg,t)-60)/120)/1e6)*1e6}
+const ownRoster=()=>S.own?S.players.filter(p=>p.league===S.own.lg&&p.team===S.own.team):[];
+function ownPayroll(){return S.own.value*.06+ownRoster().reduce((a,p)=>a+p.salary,0)}
+function ownRevenue(){return S.own.value*.2*(.7+(S.own.lastPct??.5)*.6)*(1+(S.own.fac||0)*.03)}
+const ownProfitYr=()=>S.own?ownRevenue()-ownPayroll():0;
+const ownWk=()=>S.own?ownProfitYr()*S.own.stake/100/52:0;
+const ownValue=()=>S.own?S.own.value*S.own.stake/100:0;
+function buyTeamStake(lg,t){const v=S.own?S.own.value:baseTeamValue(lg,t);const c=Math.round(v*.2/1e5)*1e5;const next=(S.own?S.own.stake:0)+20;
+ if(S.own&&(S.own.lg!==lg||S.own.team!==t)){toast('You can only own one team.');return}if(next>100)return;
+ const need=next>=60?600:300;if(S.rep<need){toast(next>=60?'The league requires 600 rep to approve a controlling owner.':'The league requires 300 rep to approve any owner.');return}
+ if(S.cash<c){toast(`Need ${money(c)}.`);return}S.cash-=c;
+ if(!S.own){S.own={lg,team:t,stake:0,value:v,fac:0,coachUntil:0,hist:[],titles:0,lastPct:.5};}S.own.stake=next;unlock('owner');
+ log(`🏟️ You bought ${next===20?'a':'another'} 20% of the ${t} ${lg} franchise for ${money(c)}. You now own ${next}%.${next>=60?' You are the controlling owner.':''}`,'money');
+ if(next===60)eventQueue.push({t:'Controlling Owner',x:`The league approved you as controlling owner of ${t}. You run the team now: facilities, coaching, free-agent signings. Rival agents will be calling YOU for money now.`,c:[{l:'Let\'s build a winner',f:()=>'Welcome to the owner\'s box.'}]});
+ render();save();if(eventQueue.length)showNextEvent()}
+function sellTeam(){const v=Math.round(ownValue()*.95);showModal(`<h3>Sell your ${S.own.stake}% of ${S.own.team}?</h3><p>You'd get ${money(v)}.</p><div class="choices"><button class="red" onclick="confirmSellTeam()">Sell</button><button onclick="closeModal()">Keep it</button></div>`)}
+function confirmSellTeam(){const v=Math.round(ownValue()*.95);S.cash+=v;log(`You sold your stake in ${S.own.team} for ${money(v)}.`,'money');S.own=null;closeModal();render();save()}
+function ownFacilities(){if(!ownCtl())return;if((S.own.fac||0)>=5){toast('Facilities are already world-class.');return}const c=Math.round(S.own.value*.02/1e5)*1e5;if(S.cash<c){toast(`Need ${money(c)}.`);return}if(!useAction())return;S.cash-=c;S.own.fac=(S.own.fac||0)+1;S.own.value*=1.01;log(`You upgraded ${S.own.team}'s facilities (level ${S.own.fac}). +2 team strength, more revenue.`,'good');render();save()}
+function ownCoach(){if(!ownCtl())return;if(S.own.coachUntil>=S.year){toast('Your star coach is already under contract.');return}const c=Math.round(S.own.value*.015/1e5)*1e5;if(S.cash<c){toast(`Need ${money(c)}.`);return}if(!useAction())return;S.cash-=c;S.own.coachUntil=S.year+1;log(`You hired a star head coach for ${S.own.team} (+4 team strength through ${S.year+1}).`,'good');render();save()}
+function ownAsk(p){if(p.oaW!==absW()){p.oaW=absW();p.oa=Math.round(value(p)*(p.agent&&p.agent!=='you'?rf(1.1,1.25):rf(1,1.1))/1e4)*1e4}return p.oa}
+function ownSign(id,low){if(!ownCtl())return;const p=byId(id);if(p.team){toast('Already signed.');return}if(!useAction())return;const ask=ownAsk(p);const r=p.agent&&p.agent!=='you'?rival(p.agent):null;
+ const sal=low?Math.round(ask*.85/1e4)*1e4:ask;let ok=!low||R()<(r?.4:.6);
+ if(ok){sign(p,S.own.team,sal,2);if(p.agent==='you'){const up=sal*LG[p.league].rate*p.rateMult*.5;S.cash+=up;p.happy=clamp(p.happy+6,0,100);tl(p,`Signed with YOUR team, ${S.own.team}, for ${money(sal)}/yr.`)}
+  log(`${S.own.team} signed ${p.name} (${p.ovr} OVR) for ${money(sal)}/yr${r?`. ${r.boss} got his number`:''}.`,'good');toast(`${first(p)} signed!`)}
+ else{const t=pick(TEAMS[p.league].filter(x=>x!==S.own.team));sign(p,t,Math.round(ask/1e4)*1e4,2);log(`${r?r.boss+' laughed at your lowball. ':''}${p.name} signed with ${t} instead.`,'bad');toast(`He signed with ${t} instead.`)}
+ render();save()}
+function ownRelease(id){if(!ownCtl())return;const p=byId(id);const dead=Math.round(p.salary*.5*S.own.stake/100);if(S.cash<dead){toast(`Need ${money(dead)} in dead money.`);return}S.cash-=dead;const nm=p.name;p.team=null;p.salary=0;p.years=0;p.fa=0;if(p.agent==='you'){p.happy=clamp(p.happy-20,0,100);tl(p,'Released by YOUR team. He took it personally.')}log(`${S.own.team} released ${nm} (${money(dead)} dead money).`,'bad');render();save()}
+function ownSeason(){const o=S.own;const lg=o.lg;const avg=TEAMS[lg].reduce((a,t)=>a+strengthOf(lg,t),0)/TEAMS[lg].length;const st=strengthOf(lg,o.team);
+ const pct=clamp(.5+(st-avg)/30+gauss()*.07,.12,.88);const G=GAMES[lg],W=Math.round(G*pct);const po=pct>=.56;const champ=po&&R()<clamp((pct-.5)*1.2,.04,.5);
+ o.lastPct=pct;o.hist.unshift({y:S.year,w:W,l:G-W,po,champ});let txt=`${o.team} finished ${W}-${G-W}.`;
+ if(champ){o.titles++;o.value*=1.15;S.rep+=40;unlock('title');txt+=` 🏆 CHAMPIONS! The parade goes down Main Street. Franchise value +15%, +40 rep.`;ownRoster().filter(p=>p.agent==='you').forEach(p=>{p.happy=clamp(p.happy+10,0,100);tl(p,`🏆 Won a title with YOUR team.`)})}
+ else if(po){S.rep+=5;o.value*=1.04;txt+=' Made the playoffs. +5 rep.'}else{txt+=' Missed the playoffs.'}
+ log(`🏟️ ${txt}`,champ?'money':po?'good':'bad');eventQueue.push({t:`${o.team} Season Recap`,noLog:true,x:`${txt}<br><br>Team strength ${Math.round(st)} (league avg ${Math.round(avg)}).`,c:[{l:'Next season',f:()=>'Back to work.'}]})}
+function ownAgentEvent(){if(!ownCtl()||R()>.18)return;const ps=ownRoster().filter(p=>p.agent&&p.agent!=='you'&&rival(p.agent));if(!ps.length)return;const p=pick(ps),r=rival(p.agent);const ask=Math.round(Math.max(p.salary*1.15,value(p)*1.05)/1e4)*1e4;
+ eventQueue.push({t:'An Agent Is Calling',x:`${r.boss} of ${r.n} says ${p.name} (${p.ovr} OVR) "deserves" a raise to ${money(ask)}/yr. He's making ${money(p.salary)}.`,c:[
+  {l:`Pay him (${money(ask)}/yr)`,f:()=>{p.salary=ask;p.years=2;return`Done. ${r.boss} is smug about it.`}},
+  {l:'Refuse',f:()=>{if(R()<.45){const t=pick(TEAMS[p.league].filter(x=>x!==S.own.team));p.team=t;return`${p.name} demanded a trade. You moved him to ${t}.`}return`${r.boss} backed down. ${p.name} is sulking, but he's staying.`}}]})}
+function ownTab(){const lgF=S.ui.ownLg||'NFL';
+ if(!S.own){const ts=TEAMS[lgF].map(t=>({t,v:baseTeamValue(lgF,t),s:strengthOf(lgF,t)})).sort((a,b)=>b.v-a.v);const cn=contenders(lgF);
+  return`<div class="card" style="margin-bottom:14px"><h2>Own a Franchise</h2><p class="dim" style="font-size:13px">Buy into a team 20% at a time. Any stake needs 300 rep and pays you a share of team profits every month. At 60% you become controlling owner (needs 600 rep) and run the team: facilities, coaching and free-agent signings. You can only own one team.</p><div class="kv"><span>Your rep</span><b class="${S.rep>=300?'g':'r'}">${S.rep}</b></div><div class="kv"><span>Your cash</span><b>${money(S.cash)}</b></div></div>
+  <div class="filters"><select onchange="setUI('ownLg',this.value)">${LEAGUES.map(l=>`<option ${l===lgF?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="grid g3">${ts.map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${x.t}</h3>${lgTag(lgF)}</div><div class="row" style="margin:4px 0">${cn.includes(x.t)?'<span class="pill g">Contender</span>':''}${BIGMKT.includes(x.t)?'<span class="pill gd">Big market</span>':''}</div><div class="kv"><span>Franchise value</span><b>${money(x.v)}</b></div><div class="kv"><span>Team strength</span><b>${Math.round(x.s)}</b></div><button class="sm ${S.rep>=300&&S.cash>=x.v*.2?'gold':''}" onclick="buyTeamStake('${lgF}','${x.t}')">Buy 20% (${money(Math.round(x.v*.2/1e5)*1e5)})</button></div>`).join('')}</div>`}
+ const o=S.own,ctl=ownCtl(),ros=ownRoster().sort((a,b)=>b.ovr-a.ovr);const avg=TEAMS[o.lg].reduce((a,t)=>a+strengthOf(o.lg,t),0)/TEAMS[o.lg].length;const st=strengthOf(o.lg,o.team);const rank=TEAMS[o.lg].map(t=>strengthOf(o.lg,t)).filter(x=>x>st).length+1;
+ const fas=S.players.filter(p=>p.league===o.lg&&!p.team&&!p.college).sort((a,b)=>b.ovr-a.ovr).slice(0,8);const nc=Math.round(o.value*.2/1e5)*1e5;
+ return`<div class="grid g4"><div class="card"><div class="dim">${lgTag(o.lg)} Your team</div><div class="big gd">${o.team}</div><div class="dim">${o.stake}% owned${ctl?' · Controlling owner':''}</div><div class="bar"><i style="width:${o.stake}%"></i></div></div>
+ <div class="card"><div class="dim">Franchise value</div><div class="big">${money(o.value)}</div><div class="dim">Your share ${money(ownValue())}</div></div>
+ <div class="card"><div class="dim">Team strength</div><div class="big">${Math.round(st)}</div><div class="dim">#${rank} of ${TEAMS[o.lg].length} · avg ${Math.round(avg)}</div></div>
+ <div class="card"><div class="dim">Your profit share</div><div class="big ${ownWk()>=0?'g':'r'}">${money(mo(ownWk()))}/mo</div><div class="dim">Team profit ${money(ownProfitYr())}/yr · ${o.titles} title${o.titles===1?'':'s'}</div></div></div>
+ <div class="grid g2 section"><div class="card"><h2>Ownership</h2><div class="kv"><span>Revenue / yr</span><b class="g">${money(ownRevenue())}</b></div><div class="kv"><span>Payroll / yr</span><b class="r">${money(ownPayroll())}</b></div><div class="kv"><span>Facilities</span><b>Level ${o.fac||0}/5</b></div><div class="kv"><span>Star coach</span><b>${o.coachUntil>=S.year?'Signed through '+o.coachUntil:'None'}</b></div>
+  <div class="row" style="margin-top:10px">${o.stake<100?`<button class="sm ${S.cash>=nc?'gold':''}" onclick="buyTeamStake('${o.lg}','${o.team}')">Buy 20% more (${money(nc)})${o.stake+20>=60&&!ctl?' · needs 600 rep':''}</button>`:''}<button class="sm red" onclick="sellTeam()">Sell stake (${money(ownValue()*.95)})</button></div>
+  ${ctl?`<h2 style="margin-top:16px">Run the Team</h2><div class="row"><button class="sm gold" onclick="ownFacilities()">Upgrade facilities (${money(Math.round(o.value*.02/1e5)*1e5)})</button><button class="sm gold" onclick="ownCoach()">Hire a star coach (${money(Math.round(o.value*.015/1e5)*1e5)})</button></div><p class="dim" style="font-size:12px;margin-top:6px">Each uses 1 action. Facilities: +2 strength each, plus revenue. Coach: +4 strength for 2 seasons.</p>`:'<p class="dim" style="font-size:13px;margin-top:10px">Get to 60% to start running the team.</p>'}
+  <h2 style="margin-top:16px">Recent Seasons</h2>${o.hist.length?o.hist.slice(0,6).map(h=>`<div class="kv"><span>${h.y}</span><b>${h.w}-${h.l} ${h.champ?'🏆':h.po?'<span class="pill g">Playoffs</span>':''}</b></div>`).join(''):'<div class="dim">No seasons yet.</div>'}</div>
+ <div class="card"><h2>Key Players</h2>${ros.length?ros.map(p=>`<div class="kv"><span>${ovrTag(p.ovr)} ${esc(p.name)} <span class="dim">${p.pos}${p.agent==='you'?' · <span class="gd">YOUR CLIENT</span>':p.agent?' · '+esc(rival(p.agent)?.n||''):''}</span></span><span>${money(p.salary)} × ${p.years}y ${ctl?`<button class="sm red" onclick="ownRelease(${p.id})">Cut</button>`:''}</span></div>`).join(''):'<div class="dim">No notable players. Sign some free agents.</div>'}
+  ${ctl?`<h2 style="margin-top:16px">Free Agents</h2><p class="dim" style="font-size:12px;margin-bottom:6px">Players with agents ask for more. Lowballing (−15%) can work, or he signs elsewhere. 1 action each.</p>${fas.map(p=>{const a=ownAsk(p);return`<div class="kv" style="align-items:center"><span>${ovrTag(p.ovr)} ${esc(p.name)} <span class="dim">${p.pos} · ${p.age}${p.agent==='you'?' · YOUR CLIENT':p.agent?' · '+esc(rival(p.agent)?.n||''):''}</span></span><span class="row"><button class="sm gold" onclick="ownSign(${p.id},false)">${money(a)}</button><button class="sm" onclick="ownSign(${p.id},true)">Lowball</button></span></div>`}).join('')||'<div class="dim">No free agents right now.</div>'}`:''}</div></div>`}
+
+/* ================= INBOX: ENDORSEMENTS ================= */
+function endorseAccept(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid);S.inbox=S.inbox.filter(i=>i.id!==iid);S.endorse.push({id:S.uid++,pid:p.id,brand:it.brand,annual:it.annual,wl:it.years*52});
+ const g=1+Math.floor(it.annual/2e6);S.rep+=g;p.happy=clamp(p.happy+(has(p,'fame')||has(p,'money')?9:4),0,100);p.promises.filter(x=>x.k==='endorse'&&!x.done).forEach(x=>settle(p,x,true));
+ tl(p,`Endorsement: ${it.brand}, ${money(it.annual)}/yr.`);log(`${p.name} × ${it.brand}: ${money(it.annual)}/yr. +${g} rep.`,'money');render();save()}
+function endorseCounter(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid);if(it.countered)return;if(R()<.55){it.annual=Math.round(it.annual*1.25/1e3)*1e3;it.countered=true;toast(`${it.brand} bumped it to ${money(it.annual)}/yr!`)}else{S.inbox=S.inbox.filter(i=>i.id!==iid);p.happy=clamp(p.happy-4,0,100);toast(`${it.brand} pulled the offer.`);log(`${it.brand} walked from ${p.name}'s deal.`,'bad')}render();save()}
+function endorseDecline(iid){S.inbox=S.inbox.filter(i=>i.id!==iid);render();save()}
+
+/* ================= RIVALS ================= */
+function buyoutCost(r){const v=S.players.filter(p=>p.agent===r.id).reduce((a,p)=>a+(p.salary||0),0);return Math.round((r.rep*40e3+v*.01)/1e5)*1e5}
+const remainCost=r=>Math.round(buyoutCost(r)*(1-(r.stake||0)/100)/1e5)*1e5;
+const stakeCost=r=>Math.round(buyoutCost(r)*.25/1e5)*1e5;
+const needRep=r=>Math.min(Math.round(r.rep)+100,1000);
+const stakeRep=r=>Math.max(0,Math.round(r.rep)-250);
+const rivalProfit=r=>S.players.filter(p=>p.agent===r.id&&p.team).reduce((a,p)=>a+p.salary*LG[p.league].rate,0)*.4;
+const stakeWk=()=>S.rivals.reduce((a,r)=>a+(r.stake||0)/100*rivalProfit(r)/52,0);
+function buyStake(id){const r=rival(id),c=stakeCost(r);if((r.stake||0)>=75){toast('Buy the rest to take full control.');return}if(S.rep<stakeRep(r)){toast(`They won't sell a stake to anyone under ${stakeRep(r)} rep.`);return}if(S.cash<c){toast('Not enough cash.');return}
+ S.cash-=c;r.stake=(r.stake||0)+25;log(`You bought a 25% stake in ${r.n} for ${money(c)}. You now own ${r.stake}%.${r.stake>=50?' As the majority owner, you\'re slowing their growth.':''}`,'money');render();save()}
+function buyout(id){const r=rival(id),c=remainCost(r);if(S.rep<needRep(r)){toast(`You need ${needRep(r)} rep to take full control.`);return}if(S.cash<c){toast('Not enough cash.');return}
+ S.cash-=c;const ps=S.players.filter(p=>p.agent===r.id&&!p.college).sort((a,b)=>b.ovr-a.ovr);const room=Math.max(0,cap()-clients().length);ps.slice(0,room).forEach(p=>{p.agent='you';p.happy=50;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);tl(p,'Came over in the buyout.')});ps.slice(room).forEach(p=>p.agent=null);
+ const rg=Math.round(r.rep/15);S.rep+=rg;unlock('buyout');log(`TAKEOVER: You bought ${r.stake?'the rest of ':''}${r.n} for ${money(c)}. Kept their top ${Math.min(room,ps.length)} clients; the rest are free agents. +${rg} rep.`,'money');
+ const nn=pick(['Blue Chip Athletes','Vanguard Talent','Iron Gate Sports','Kingdom Management','Legacy Sports Partners']);S.rivals=S.rivals.filter(x=>x.id!==id);S.rivals.push({id:'r'+S.uid++,n:nn,boss:pick(FIRST)+' '+pick(LAST),rep:150});
+ S.players.forEach(p=>{if(p.courted===id)p.courted=null});render();save()}
+
+/* ================= DRAMA EVENTS ================= */
+function cl(f){const c=clients().filter(f||(()=>true));return c.length?pick(c):null}
+const prCost=()=>S.staff.pr?3000:clamp(S.rep*60,6000,30000);const surg=p=>clamp(Math.round(p.salary*.01/1000)*1000,12000,100000);const bail=p=>clamp(Math.round(p.salary*.008/1000)*1000,8000,50000);
+const EVENTS=[
+ ()=>{const p=cl(p=>p.risk>60&&!p.college);if(!p)return null;return{t:'2 AM Phone Call',x:`${p.name} was arrested outside a nightclub. Reporters are already at the precinct.`,c:[
+  {l:`Bail + lawyer (${money(S.staff.lawyer?5e3:bail(p))})`,f:()=>{S.cash-=S.staff.lawyer?5e3:bail(p);S.rep-=2;p.happy=clamp(p.happy+12,0,100);p.mkt=clamp(p.mkt-8,0,100);tl(p,'Arrested. You handled it.');return'Handled quietly. He owes you one.'}},
+  {l:`PR damage control (${money(prCost())})`,f:()=>{S.cash-=prCost();S.rep-=S.staff.pr?1:4;p.mkt=clamp(p.mkt-5,0,100);return'Your statement got ahead of the story.'}},
+  {l:'Cut him loose',f:()=>{loseClient(p,`You dropped ${p.name} after his arrest.`);S.rep+=2;return'Insiders respect the move. +2 rep.'}}]}},
+ ()=>{const p=cl(p=>p.ovr>=65&&!p.college);if(!p)return null;const r=pick(S.rivals);const gift=clamp(Math.round(p.salary*.004/1000)*1000,2000,40000);return{t:'Spotted at Dinner',x:`${p.name} was photographed having dinner with ${r.boss} of ${r.n}.`,c:[
+  {l:`Send a gift (${money(gift)})`,f:()=>{S.cash-=gift;p.happy=clamp(p.happy+10,0,100);return'A handwritten note and a custom watch.'}},
+  {l:'Trust him',f:()=>{if(R()*100<p.loyal*.6+p.happy*.6)return'He was just being polite. Your relationship held.';loseClient(p,`${p.name} left for ${r.n}.`);p.agent=r.id;S.rep-=3;return`He's gone to ${r.n}.`}}]}},
+ ()=>{const p=cl(p=>inSeason(p.league)&&p.team&&!p.injured);if(!p)return null;const w=ri(4,16),d=ri(1,4);return{t:'Injury Report',x:`${p.name} went down at practice. Early word: ${w} weeks.`,c:[
+  {l:`Fly in a top surgeon (${money(surg(p))})`,f:()=>{S.cash-=surg(p);p.injured=Math.ceil(w/2);p.ovr-=Math.floor(d/2);p.happy=clamp(p.happy+12,0,100);tl(p,'Injured. You flew in a top surgeon.');return'Faster recovery. He knows you paid for it.'}},
+  {l:'Team doctors will handle it',f:()=>{p.injured=w;p.ovr-=d;tl(p,`Injured, ${w} weeks.`);return`He'll miss ${w} weeks.`}}]}},
+ ()=>{const p=cl(p=>p.team&&p.years<=2&&p.ovr>=60);if(!p)return null;const V=value(p),sal=Math.round(V*rf(.78,.88)/1e4)*1e4;return{t:'Lowball Extension',x:`${p.team} offers ${p.name} a 2-year extension at ${money(sal)}/yr. Market is ~${money(V)}.`,c:[
+  {l:'Take the security',f:()=>{p.salary=sal;p.years=2;p.happy+=has(p,'future')?6:-5;p.promises.filter(x=>x.k==='market'&&!x.done).forEach(x=>settle(p,x,false));tl(p,`Took a 2-year extension at ${money(sal)}.`);return'Done.'}},
+  {l:'Turn it down',f:()=>'You\'ll test the market.'}]}},
+ ()=>{const p=cl(p=>p.team&&p.ego>65&&p.salary<value(p)*.85);if(!p)return null;return{t:'Holdout Threat',x:`${p.name} says he's skipping camp unless he's paid like a star.`,c:[
+  {l:'Back the holdout',f:()=>{if(R()<.5){const s=Math.round(value(p)*1.03/1e4)*1e4;p.salary=s;p.years=2;S.rep+=6;p.happy+=15;tl(p,`Won a holdout. New deal ${money(s)}/yr.`);return`The team caved: ${money(s)}/yr.`}S.rep-=4;p.happy-=10;return'The team won.'}},
+  {l:'Tell him to report',f:()=>{p.happy=clamp(p.happy-15,0,100);return'He reported, but he\'s angry.'}}]}},
+ ()=>{const p=cl();if(!p)return null;const g=ri(10,22);return{t:'Gone Viral',x:`${p.name}'s ${p.college?'post-game interview':'press conference'} is all over TikTok.`,c:[{l:'Ride the wave',f:()=>{p.mkt=clamp(p.mkt+g,0,100);return`+${g} marketability.`}}]}},
+ ()=>{const p=cl(p=>p.age<=26&&p.pot>p.ovr+2);if(!p)return null;const g=ri(2,5);return{t:'Breakout!',x:`Coaches are raving about ${p.name}.`,c:[{l:'Let\'s go',f:()=>{p.ovr=Math.min(p.pot,p.ovr+g);if(p.college)p.stock+=1;tl(p,'Breakout stretch.');return`+${g} OVR.`}}]}},
+ ()=>{if(S.cash<30e3)return null;return{t:'Charity Invite',x:'A children\'s hospital invites you to sponsor their fundraiser.',c:[{l:'Sponsor it ($20K)',f:()=>{S.cash-=2e4;S.rep+=3;S.family=clamp(S.family+5,0,100);return'Great cause. +3 rep.'}},{l:'Pass',f:()=>'Maybe next year.'}]}},
+ ()=>{if(S.rel!=='single'||R()<.6)return null;return{t:'Someone Special',x:'You met someone at a client\'s birthday party.',c:[{l:'Ask them out',f:()=>{S.rel='dating';S.family=60;return'You\'re dating!'}},{l:'Focus on work',f:()=>'The grind comes first.'}]}},
+ ()=>{if(S.rel!=='married'||S.family<50||R()<.5)return null;return{t:'Big News',x:'You\'re going to be a parent!',c:[{l:'Best day ever',f:()=>{S.kids++;S.family=clamp(S.family+20,0,100);unlock('family');return'Welcome to the family.'}}]}},
+ ()=>{if(S.cash<2e5)return null;return{t:'IRS Audit',x:'The IRS has questions about "client entertainment."',c:[{l:S.staff.lawyer?'Your lawyer handles it':'Fight it yourself',f:()=>{if(S.staff.lawyer||R()<.5)return'You won.';const l=Math.round(S.cash*.08);S.cash-=l;return`You lost ${money(l)}.`}},{l:'Settle (5%)',f:()=>{const l=Math.round(S.cash*.05);S.cash-=l;return`Paid ${money(l)}.`}}]}},
+ ()=>{const r=pick(S.rivals);return{t:'Rival Scandal',x:`${r.n} is under investigation for improper payments to college players.`,c:[{l:'Grab the popcorn',f:()=>{r.rep=Math.max(50,r.rep-ri(40,90));S.players.forEach(p=>{if(p.college&&p.agent===r.id&&R()<.5)p.agent=null});return'Some of their college commits just became free again.'}}]}}];
+function rollEvents(){if(R()<.35){for(let i=0;i<6;i++){const e=pick(EVENTS)();if(e){eventQueue.push(e);break}}}}
+function showNextEvent(){if(!eventQueue.length){curEvent=null;closeModal();render();return}curEvent=eventQueue.shift();showModal(`<h3>${esc(curEvent.t)}</h3><p>${curEvent.x}</p><div class="choices">${curEvent.c.map((c,i)=>`<button onclick="resolveEvent(${i})">${esc(c.l)}</button>`).join('')}</div>`)}
+function resolveEvent(i){const r=curEvent.c[i].f();if(!curEvent.noLog)log(`${curEvent.t}: ${r}`);save();showModal(`<h3>${esc(curEvent.t)}</h3><p>${esc(r)}</p><div class="choices"><button class="gold" onclick="showNextEvent()">Continue</button></div>`)}
+
+/* ================= WEEK SIM ================= */
+function advanceMonth(){if(S.over||!document.getElementById('modal').classList.contains('hidden'))return;
+ const n=MONTHW[monthOf(S.week)];S.mNet=0;for(let i=0;i<n;i++){weekTick();if(S.over)return}
+ S.last={net:S.mNet};S.gigs=0;
+ if(S.cash<0){S.debt++;log(`You're in the red (${money(S.cash)}). ${3-S.debt} month${3-S.debt===1?'':'s'} until the bank shuts you down.`,'bad');if(S.debt>=3)return gameOver('bankrupt')}else S.debt=0;
+ const nn=MONTHW[monthOf(S.week)];S.inbox.forEach(i=>{if(i.fresh){i.fresh=0;i.exp=absW()+nn-1}});
+ S.actions=maxActions();S.rep=Math.min(1000,Math.round(S.rep));S.stats.peak=Math.max(S.stats.peak,S.rep);
+ rollEvents();rollEvents();ownAgentEvent();save();render();if(eventQueue.length)showNextEvent()}
+const advanceWeek=advanceMonth;
+function weekTick(){
+ LEAGUES.forEach(lg=>{const ps=S.players.filter(p=>p.league===lg);
+  if(inSeason(lg))ps.forEach(p=>{if(!p.team){return}if(p.injured>0){p.injured--;return}p.ss+=p.ovr+gauss()*6;p.gp++;if(R()<.004*(p.agent==='you'&&p.trainer?TRAINERS[p.trainer].inj:1)){p.injured=ri(2,10);if(p.agent==='you'){log(`${p.name} is injured (${p.injured} wks).`,'bad');tl(p,`Injured, ${p.injured} weeks.`)}}});
+  ps.forEach(p=>{if(p.college){p.stock=clamp(p.stock+gauss()*.3,-7,7)}
+   if(p.agent==='you'&&p.trainer&&p.ovr<p.pot&&!p.injured){const tr=TRAINERS[p.trainer];const af=p.age<=24?1.3:p.age<=28?1:p.age<=31?.6:.3;if(R()<tr.g/52*af){p.ovr++;if(p.college)p.proj=roundFor(lg,p.ovr);if(p.ovr%3===0||p.ovr>=p.pot){log(`🏋️ ${p.name} is up to ${p.ovr} OVR working with his ${tr.n.toLowerCase()}.`,'good')}if(p.trainer==='guru'&&R()<.3)p.happy=clamp(p.happy+1,0,100)}}});
+  if(S.week===LG[lg].season[1])seasonEnd(lg);
+  if(S.week===LG[lg].fa)offseason(lg);
+  if(S.week===LG[lg].draft)runDraft(lg);
+ });
+ const aw=absW();
+ // AI free agency + rivals
+ S.players.forEach(p=>{if(p.team||p.college||p.agent==='you')return;if(R()<.05+(p.ovr-45)/400)sign(p,pick(TEAMS[p.league]),Math.max(LG[p.league].min,Math.round(value(p)*rf(.85,1.08)/1e4)*1e4),ri(1,2))});
+ S.rivals.forEach(r=>{r.rep=clamp(r.rep+ri(-2,4)*Math.max(.08,1-r.rep/1150)*((r.stake||0)>=50?.4:1),50,1000);const el=S.players.filter(p=>!p.agent&&!p.college&&reqRep(p)<=r.rep&&p.ovr>=56);if(el.length&&R()<.6)pick(el).agent=r.id});
+ S.players.forEach(p=>{if(!p.college||p.agent)return;const wk=weeksTo(LG[p.league].draft);if(wk<=16&&R()<(p.courted?.07:.03)*(p.proj&&p.proj<=2?1.5:1)){p.agent=p.courted||pick(S.rivals).id;if(p.sc.watch||p.sc.coach||p.sc.family||p.maybe)log(`${p.name} (${p.school}) signed with ${rival(p.agent).n}.`,'bad')}});
+ // clients
+ clients().forEach(p=>{
+  if(!p.team&&!p.college){p.fa++;if(p.fa>4)p.happy-=2}
+  p.happy=clamp(p.happy+(p.happy<50?1:p.happy>80?-1:0),0,100);
+  if(aw-(p.lastCall||0)>10&&R()<.25)p.happy=clamp(p.happy-2,0,100);
+  if(p.happy<18&&R()*100>p.loyal){p.promises.filter(x=>!x.done).forEach(x=>x.done='broken');loseClient(p,`${p.name} fired you. "You stopped showing up for me."`);S.rep=Math.max(0,S.rep-6);return}
+  if(aw>=(p.nextM||0)&&!S.inbox.some(i=>i.type==='moment'&&i.pid===p.id)){makeMoment(p);p.nextM=aw+ri(7,12)}
+  p.promises.forEach(x=>{if(x.done)return;if(x.k==='endorse'&&aw>=x.due)settle(p,x,false);if(x.k==='avail'&&aw>=x.due)settle(p,x,true)});
+  if(p.happy>=90&&p.agent==='you'&&R()<.03){const t=S.players.filter(q=>q.college&&!q.agent&&!q.referral&&q.league===p.league);if(t.length){const q=pick(t);q.referral=p.name;log(`🤝 ${p.name} vouched for you to ${q.name} (${q.school}). He'll be warmer in an interview.`,'good')}}
+  if(p.team&&!S.inbox.some(i=>i.type==='endorse'&&i.pid===p.id)&&S.endorse.filter(e=>e.pid===p.id).length<4){let ch=.02+.1*(p.mkt/100)*Math.pow(clamp((p.ovr-40)/59,0,1),1.5);if(p.brandPush>aw)ch*=2.5;
+   if(R()<ch){const mm=BIGMKT.includes(p.team)?1.3:1;let b=1,cover=p.ovr>=90&&R()<.25;if(cover)b=1.6;const an=Math.max(8000,Math.round(LG[p.league].endorse*Math.pow(clamp((p.ovr-40)/59,0,1),3.2)*(p.mkt/100)*mm*b*Math.sqrt(posMult(p))*rf(.6,1.2)/1e3)*1e3);const tr=an<150e3?0:an<2e6?1:2;const bo=cover?{n:`${GAMECOVER[p.league]} '${String(S.year+1).slice(2)}`,c:'Video game cover'}:pick(BRANDS.filter(x=>x.t===tr));const brand=bo.n;
+    S.inbox.push({id:S.uid++,type:'endorse',pid:p.id,brand,cat:bo.c,annual:an,years:ri(1,4),exp:1e9,fresh:1});log(`📨 ${brand} wants ${p.name}: ${money(an)}/yr.`,'money')}}});
+ // inbox expiry
+ S.inbox=S.inbox.filter(i=>{if(i.exp>aw)return true;const p=byId(i.pid);if(!p)return false;
+  if(i.type==='moment'&&p.agent==='you'){p.happy=clamp(p.happy-10,0,100);tl(p,'You never got back to him.');log(`You never got back to ${p.name}. He noticed.`,'bad');p.promises.filter(x=>x.k==='avail'&&!x.done).forEach(x=>settle(p,x,false))}
+  if(i.type==='decision')resolveMaybe(p,i);if(i.type==='endorse')log(`${i.brand}'s offer for ${p.name} expired.`,'bad');return false});
+ S.endorse.forEach(e=>e.wl--);S.endorse=S.endorse.filter(e=>e.wl>0&&byId(e.pid)&&byId(e.pid).agent==='you');
+ // money
+ const com=commissionWk(),end=endorseWk(),rent=rentWk()+stakeWk()+ownWk(),exp=expensesWk();S.cash+=com+end+rent-exp;S.stats.earned+=com+end;S.mNet=(S.mNet||0)+com+end+rent-exp;
+ if(S.rel!=='single'){S.family=clamp(S.family-3,0,100);if(S.family<=10){if(S.rel==='married'){const l=Math.round(Math.max(0,S.cash)*.4);S.cash-=l;log(`Divorce. The settlement cost ${money(l)}.`,'bad')}else log('Your partner left.','bad');S.rel='single';S.family=50}}
+ if(S.burnout>0)S.burnout--;S.stress=clamp(S.stress-6-S.staff.assistant*4-Math.floor(lifestyle()/20),0,100);if(S.stress>=95){S.burnout=4;S.stress=60;log('BURNOUT. You only get 2 actions next month.','bad')}
+ S.week++;if(S.week>52){S.week=1;S.year++;if(S.own)S.own.value*=1.05;let g=0;clients().forEach(p=>{g+=clamp(Math.round((p.ovr-58)/4),0,10)+(p.happy>=75?3:p.happy>=50?1:0)});g+=Math.max(0,S.stats.kept-(S.stats.keptY||0))*2;S.stats.keptY=S.stats.kept;S.rep+=g;log(`— Happy New Year ${S.year}. Industry year-end review: your client list earned you +${g} rep. —`,'good')}
+ clients().forEach(p=>{if(p.agent==='you'&&(p.since||(p.since=aw))&&aw-p.since>=260)unlock('lifer')});
+ checkAch()}
+function runDraft(lg){const L=LG[lg],T=TEAMS[lg].length;const cs=S.players.filter(p=>p.college&&p.league===lg);const pk={};const recap=[];
+ cs.map(p=>({p,s:p.ovr+p.stock+rf(-3,3)})).sort((a,b)=>b.s-a.s).forEach(({p,s})=>{const rd=roundFor(lg,s);p.college=false;const mine=p.agent==='you';
+  if(!rd){tl(p,'Went undrafted.');if(mine){recap.push(`<b>${esc(p.name)}</b> went <span class="r">undrafted</span>. You'll have to find him a team.`);p.happy=clamp(p.happy-10,0,100)}}
+  else{pk[rd]=Math.min(T,(pk[rd]||0)+ri(1,Math.max(1,Math.floor(T/Math.max(3,cs.length/4)))));const ov=(rd-1)*T+pk[rd];const team=pick(TEAMS[lg]);
+   const sal=Math.max(L.min,Math.round((L.min+(L.rk-L.min)*Math.pow(clamp(1-(ov-1)/(T*1.5),0,1),2.5))/1e4)*1e4);const yrs=L.rkY;sign(p,team,sal,yrs);p.drafted={y:S.year,rd,ov};
+   tl(p,`Drafted: round ${rd}, #${ov} overall by ${team}.`);
+   if(mine){S.stats.drafted++;unlock('first_draft');const up=sal*L.rate*p.rateMult*.5;S.cash+=up;const g=rd===1?8:rd===2?4:2;S.rep+=g;if(rd===1)unlock('first_r1');
+    if(p.proj)p.happy=clamp(p.happy+(p.proj-rd)*5+3,0,100);S.stats.deals++;S.stats.total+=sal*yrs;
+    recap.push(`<b>${esc(p.name)}</b>: round ${rd}, #${ov} overall to <b>${team}</b>. Rookie deal ${money(sal)}/yr × ${yrs}. <span class="g">+${g} rep</span>`)}}
+  if(mine)p.promises.filter(x=>x.k==='round'&&!x.done).forEach(x=>settle(p,x,rd&&rd<=x.n));
+ });
+ const nc=[];for(let i=0;i<15;i++){const q=genCollege(lg);q.newY=absW();nc.push(q);S.players.push(q)}
+ log(`🎓 The ${lg} Draft is complete. Next year's ${lg} college class just hit the recruiting board.`,'good');
+ const top=nc.filter(q=>q.proj).sort((a,b)=>a.proj-b.proj||b.ovr-a.ovr).slice(0,4);
+ eventQueue.push({t:`New ${lg} Recruiting Class`,noLog:true,x:`Next year's ${lg} college class is on your board: 15 new prospects.${top.length?' Early names to watch:<br><br>'+top.map(q=>`<b>${esc(q.name)}</b>, ${q.pos}, ${esc(q.school)}. Proj. ${projTxt(q)} · ${potTxt(q)}${q.courted?` <span class="r">(${esc(rival(q.courted).n)} is already circling)</span>`:''}`).join('<br>'):''}`,
+  c:[{l:'Open the recruiting board',f:()=>{S.ui.tab='recruit';S.ui.lg=lg;S.ui.show='OPEN';return'Showing the new class.'}},{l:'Later',f:()=>'They\'ll be on the Recruiting tab, marked NEW.'}]});
+ if(recap.length)eventQueue.push({t:`${lg} Draft Day`,x:recap.join('<br><br>'),noLog:true,c:[{l:'Onward',f:()=>'On to the pros.'}]})}
+function seasonEnd(lg){if(S.own&&S.own.lg===lg)ownSeason();const ps=S.players.filter(p=>p.league===lg&&p.team&&p.gp>0);if(ps.length){const m=ps.reduce((a,b)=>b.ss>a.ss?b:a);(S.mvps[S.year]=S.mvps[S.year]||{})[lg]={n:m.name,you:m.agent==='you'};
+  if(m.agent==='you'){S.rep+=25;m.mkt=clamp(m.mkt+20,0,100);m.happy=100;S.stats.mvps++;unlock('mvp');tl(m,`🏆 ${S.year} ${lg} MVP.`);log(`🏆 YOUR CLIENT ${m.name} is the ${S.year} ${lg} MVP! +25 rep.`,'money')}else log(`${m.name} wins ${lg} MVP.`)}
+ S.players.filter(p=>p.league===lg).forEach(p=>{p.ss=0;p.gp=0})}
+function offseason(lg){S.players.filter(p=>p.league===lg&&!p.college).forEach(p=>{p.age++;if(p.age<=26)p.ovr+=ri(0,Math.max(1,Math.round((p.pot-p.ovr)*.35)));else if(p.age<=30)p.ovr+=ri(-2,2);else p.ovr-=ri(1,4+(p.age-31));p.ovr=clamp(p.ovr,35,99);p.pot=Math.max(p.pot,p.ovr);
+  if(p.team){p.years--;if(p.years<=0){p.team=null;p.salary=0;p.fa=0;if(p.agent==='you'){log(`${p.name}'s contract expired. He's a free agent.`,'bad');tl(p,'Contract expired. Free agent.')}}}
+  if(p.age>=34&&(R()<(p.age-33)*.18||p.ovr<52)){p.retired=true;if(p.agent==='you'){log(`${p.name} retired. Thanks for the memories.`);S.endorse=S.endorse.filter(e=>e.pid!==p.id);S.inbox=S.inbox.filter(i=>i.pid!==p.id);S.alumni=(S.alumni||[]).concat([{n:p.name,lg:p.league,tl:p.tl.length}])}}});
+ S.players=S.players.filter(p=>!p.retired&&!(p.agent!=='you'&&!p.team&&!p.college&&p.age>29&&p.ovr<55&&R()<.5));
+ for(let i=0;i<5;i++)S.players.push(genPlayer(lg,{ovr:ri(46,62),age:ri(23,28)}));
+ S.players.filter(p=>p.college&&p.league===lg).forEach(p=>{p.ovr=Math.min(p.pot,p.ovr+ri(0,2));p.proj=roundFor(lg,p.ovr)});
+ log(`${lg} free agency opens.`)}
+function unlock(k){if(!S.ach[k]){S.ach[k]=S.year;log(`🏅 Achievement: ${ACH[k]}`,'money');toast('🏅 '+ACH[k])}}
+function checkAch(){if(S.cash>=1e6)unlock('million');if(S.rep>=300)unlock('broker');if(S.rep>=600)unlock('super');if(S.rep>=900)unlock('kingtier');if(netWorth()>=1e9)unlock('empire');
+ const m=S.mvps[S.year];if(m&&LEAGUES.every(l=>m[l]&&m[l].you)&&!S.ach.kingmaker){unlock('kingmaker');eventQueue.push({t:'FOUR-CROWN KINGMAKER',x:`Every MVP in all four leagues this year is a ${esc(S.agencyName)} client.`,c:[{l:'Keep building',f:()=>'The sports world bows.'}]})}}
+function legacy(){return Math.round(S.stats.peak+netWorth()/1e6+S.stats.mvps*50+S.stats.kept*10-S.stats.broken*10+S.stats.drafted*5+Object.keys(S.ach).length*25+(S.own?S.own.titles*100:0))}
+function retire(){showModal(`<h3>Retire?</h3><p>Hang up the phone and see your legacy.</p><div class="choices"><button class="gold" onclick="gameOver('retired')">Retire for good</button><button onclick="closeModal()">Not yet</button></div>`)}
+function gameOver(why){S.over=why;save();closeModal();eventQueue=[];render()}
+
+/* ================= RENDER ================= */
+function showModal(h){document.getElementById('modalBox').innerHTML=h;document.getElementById('modal').classList.remove('hidden');document.getElementById('modalBox').scrollTop=0}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+const lgTag=l=>`<span class="lg" style="background:var(--${l})">${l}</span>`;
+const ovrTag=o=>`<span class="ovr ${o>=90?'o90':o>=80?'o80':o>=70?'o70':''}">${o}</span>`;
+function potKnown(p){return p.agent==='you'||S.staff.scout>0||(p.sc&&p.sc.watch)}
+function potTxt(p){if(potKnown(p))return`Pot ${p.pot}`;const lo=clamp(p.pot-2-p.id%4,40,99),hi=clamp(p.pot+2+(p.id*7)%4,40,99);return`Pot ${lo}–${hi}`}
+const potPill=p=>`<span class="pill ${p.pot>=90?'gd':''}" title="${potKnown(p)?'Exact':'Estimated. Watch him play or hire a scout for the exact number'}">${potTxt(p)}${potKnown(p)?'':'?'}</span>`;
+function projTxt(p){const r=S.staff.scout?roundFor(p.league,p.ovr+Math.round(p.stock)):p.proj;if(!r)return'UDFA';return p.league==='NBA'?(r===1?'1st Rd':'2nd Rd'):'Rd '+r}
+function setTab(t){S.ui.tab=t;render();try{window.scrollTo(0,0)}catch(e){}}
+function render(){const app=document.getElementById('app');if(!S){app.innerHTML=titleScreen();return}if(S.over){app.innerHTML=overScreen();return}
+ const inb=S.inbox.length;const tabs=[['hq','HQ'],['clients',`Clients ${clients().length}/${cap()}`],['recruit','Recruiting'+(S.players.some(p=>p.college&&!p.agent&&p.newY&&absW()-p.newY<6)?'<span class="badge" style="background:var(--green)">NEW</span>':'')],['inbox','Inbox'+(inb?`<span class="badge">${inb}</span>`:'')],['life','Life'],['rivals','Rivals'],['own',S.own?'🏟️ '+S.own.team:'Own a Team'],['news','News']];
+ app.innerHTML=`<header><div class="topbar"><div class="brand">The <span>Agency</span></div>
+ <div class="stat"><small>Month</small><b>${MONTHS[monthOf(S.week)]} ${S.year}</b></div><div class="stat"><small>Cash</small><b class="${S.cash<0?'r':'g'}">${money(S.cash)}</b></div>
+ <div class="stat"><small>Rep</small><b class="gd">${S.rep} · ${tier(S.rep)}</b></div><div class="stat st-x"><small>Stress</small><b class="${S.stress>75?'r':''}">${S.stress}%</b></div>
+ <div class="grow"></div><div class="stat st-x"><small>Actions</small><b>${S.actions}/${maxActions()}</b></div><button class="gold adv" onclick="advanceMonth()">Next Month ▶</button></div>
+ <nav class="tabs">${tabs.map(([k,l])=>`<button class="tab ${S.ui.tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</nav></header>
+ <div class="mbar"><div class="stat"><small>Actions</small><b>${S.actions}/${maxActions()}</b></div><div class="stat"><small>Stress</small><b class="${S.stress>75?'r':''}">${S.stress}%</b></div><button class="gold" onclick="advanceMonth()">Next Month ▶</button></div>
+ <main>${({hq:hqTab,clients:clientsTab,recruit:recruitTab,inbox:inboxTab,life:lifeTab,rivals:rivalsTab,own:ownTab,news:newsTab})[S.ui.tab]()}</main>`}
+function titleScreen(){const sv=load();return`<div class="title-screen"><div style="text-align:left;margin-bottom:18px"><a href="/games/" style="color:var(--dim);text-decoration:none;font-size:13px">← All games</a></div><h1><small>Sports Agent Life Sim</small>THE AGENCY</h1><p class="dim" style="margin-top:14px">NFL · NBA · MLB · NHL<br>Scout college prospects. Win them over face to face. Keep your promises.</p>
+ <div class="card">${sv&&!sv.over?`<button class="gold" style="width:100%;padding:12px" onclick="S=load();render()">Continue: ${esc(sv.agencyName)} (${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][[1,5,9,14,18,22,27,31,35,40,44,48].filter(x=>x<=sv.week).length-1]} ${sv.year})</button><p class="dim" style="text-align:center;margin:12px 0 0">or start over</p>`:''}
+ <label>Your name</label><input id="nmA" value="Michael" maxlength="24"><label>Agency name</label><input id="nmB" value="Alright Sports Management" maxlength="32"><label>Your franchise prospect plays in</label><select id="nmL" style="width:100%"><option value="RANDOM">Surprise me</option><option>NFL</option><option>NBA</option><option>MLB</option><option>NHL</option></select>
+ <button class="${sv&&!sv.over?'':'gold'}" style="width:100%;margin-top:14px;padding:12px" onclick="newGame(document.getElementById('nmA').value||'Agent',document.getElementById('nmB').value||'The Agency',document.getElementById('nmL').value);render()">New Career</button></div><p class="dim" style="font-size:12px;margin-top:22px">A <a href="/" style="color:var(--gold);text-decoration:none">Project Replay</a> game · Saves stay in this browser</p></div>`}
+function overScreen(){return`<div class="title-screen"><h1><small>Career Over</small>${S.over==='retired'?'LEGACY':'BUSTED'}</h1><p style="margin-top:12px">${S.over==='retired'?'You retired a legend.':'Bankrupt. The bank padlocked the office.'}</p><div class="card">
+ <div class="kv"><span>Legacy Score</span><b class="gd">${legacy()}</b></div><div class="kv"><span>Years in business</span><b>${S.year-2026}</b></div><div class="kv"><span>Peak Rep</span><b>${S.stats.peak} (${tier(S.stats.peak)})</b></div><div class="kv"><span>Net Worth</span><b>${money(netWorth())}</b></div>
+ <div class="kv"><span>Clients drafted</span><b>${S.stats.drafted}</b></div><div class="kv"><span>Promises kept / broken</span><b>${S.stats.kept} / ${S.stats.broken}</b></div><div class="kv"><span>MVP clients</span><b>${S.stats.mvps}</b></div><div class="kv"><span>Contract value negotiated</span><b>${money(S.stats.total)}</b></div>
+ <div style="margin-top:10px">${Object.keys(S.ach).map(k=>`<span class="ach on">🏅 ${ACH[k]}</span>`).join('')}</div>
+ <button class="gold" style="width:100%;margin-top:14px;padding:12px" onclick="try{localStorage.removeItem(SAVE)}catch(e){};S=null;render()">New Career</button></div></div>`}
+function hqTab(){const nt=nextTier(S.rep),pt=tierRow(S.rep)[0];const prog=nt?(S.rep-pt)/(nt[0]-pt)*100:100;const cs=clients();const m=S.mvps[S.year]||{};const net=commissionWk()+endorseWk()+rentWk()+stakeWk()+ownWk()-expensesWk();
+ const drafts=LEAGUES.map(l=>[l,monthsTo(LG[l].draft)]).sort((a,b)=>a[1]-b[1]);
+ return`${cs.length===0?`<div class="card" style="border-color:var(--gold);margin-bottom:14px"><h3 class="gd">How this works</h3><p class="dim">You can only carry <b>${cap()}</b> clients right now, so choose carefully. Open <b>Recruiting</b> and scout a college prospect: watch him play, talk to his coach, or meet his family to learn what he values. Then sit him down for an <b>interview</b>. Every player is different. Read him, say the right things, and don't make promises you can't keep.</p></div>`:''}
+ <div class="grid g4"><div class="card"><div class="dim">Cash</div><div class="big ${S.cash<0?'r':'g'}">${money(S.cash)}</div><div class="dim">Last month <span class="${(S.last.net||0)>=0?'g':'r'}">${(S.last.net||0)>=0?'+':''}${money(S.last.net||0)}</span></div></div>
+ <div class="card"><div class="dim">Reputation</div><div class="big gd">${S.rep} <span style="font-size:14px">${tier(S.rep)}</span></div><div class="bar"><i style="width:${prog}%"></i></div><div class="dim" style="font-size:12px;margin-top:4px">${nt?`${nt[0]-S.rep} to ${nt[1]} (roster → ${nt[2]})`:'Top of the mountain'}</div></div>
+ <div class="card"><div class="dim">Roster</div><div class="big">${cs.length}<span class="dim" style="font-size:16px"> / ${cap()}</span></div><div class="dim">Promises: <span class="g">${S.stats.kept} kept</span> · <span class="r">${S.stats.broken} broken</span></div></div>
+ <div class="card"><div class="dim">Next draft</div><div class="big">${lgTag(drafts[0][0])} ${drafts[0][1]===0?'This month':MONTHS[monthOf(LG[drafts[0][0]].draft)]}</div><div class="dim" style="font-size:12px">${drafts.slice(1).map(([l,w])=>`${l} ${MONTHS[monthOf(LG[l].draft)]}`).join(' · ')}</div></div></div>
+ ${cs.length?`<div class="card section"><h2>Your People</h2>${cs.map(p=>`<div class="kv"><span>${lgTag(p.league)} <b>${esc(p.name)}</b> <span class="dim">${p.college?esc(p.school):p.team||'Free agent'}</span></span><span>${trustBar(p.happy)}</span></div>`).join('')}</div>`:''}
+ <div class="grid g2 section"><div class="card"><h2>Monthly Ledger</h2>
+ <div class="kv"><span>Contract commissions</span><b class="g">+${money(mo(commissionWk()))}</b></div><div class="kv"><span>Endorsement cuts (15%)</span><b class="g">+${money(mo(endorseWk()))}</b></div><div class="kv"><span>Property income</span><b class="g">+${money(mo(rentWk()))}</b></div>${S.own?`<div class="kv"><span>Team ownership (${S.own.stake}%)</span><b class="${ownWk()>=0?'g':'r'}">${ownWk()>=0?'+':''}${money(mo(ownWk()))}</b></div>`:''}${stakeWk()?`<div class="kv"><span>Agency stake dividends</span><b class="g">+${money(mo(stakeWk()))}</b></div>`:''}<div class="kv"><span>Expenses</span><b class="r">−${money(mo(expensesWk()))}</b></div>
+ <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Projected net / month</span><b class="${net>=0?'g':'r'}">${money(mo(net))}</b></div>
+ <h2 style="margin-top:16px">Personal</h2><div class="kv"><span>Stress</span><b>${S.stress}%${S.burnout?' · BURNED OUT':''}</b></div><div class="bar"><i style="width:${S.stress}%;background:${S.stress>75?'var(--red)':'var(--orange)'}"></i></div>
+ <div class="row" style="margin-top:10px"><button onclick="rest()">Take time off</button>${S.rel!=='single'?'<button onclick="familyTime()">Family time</button>':''}<button onclick="sideGig()">Run a clinic (~${money(Math.round((11500+S.rep*40)*Math.pow(.75,S.gigs||0)/1000)*1000)})</button><button onclick="gala()">Work a gala (${money(10000+S.rep*100)})</button></div></div>
+ <div class="card"><h2>League Calendar</h2>${LEAGUES.map(l=>{const[s,c]=lgStatus(l);return`<div class="kv"><span>${lgTag(l)} ${LG[l].rate*100}% cut · Draft in ${MONTHS[monthOf(LG[l].draft)]}</span><span class="pill ${c}">${s}</span></div>`}).join('')}
+ <h2 style="margin-top:16px">${S.year} MVPs</h2>${LEAGUES.map(l=>`<div class="kv"><span>${lgTag(l)}</span><span>${m[l]?`${esc(m[l].n)} ${m[l].you?'<span class="pill gd">YOURS</span>':''}`:'<span class="dim">TBD</span>'}</span></div>`).join('')}
+ <h2 style="margin-top:16px">Achievements</h2>${Object.entries(ACH).map(([k,n])=>`<span class="ach ${S.ach[k]?'on':''}">${S.ach[k]?'🏅':'🔒'} ${n}</span>`).join('')}</div></div>
+ <div class="card section"><h2>Latest</h2><div class="news">${S.log.slice(0,12).map(newsRow).join('')}</div></div>`}
+const trustBar=t=>`<span style="display:inline-flex;align-items:center;gap:6px"><span class="dim" style="font-size:11px">Trust</span><span class="bar" style="width:80px;margin:0"><i style="width:${t}%;background:${t<30?'var(--red)':t<60?'var(--orange)':'var(--green)'}"></i></span><b style="font-size:12px">${t}</b></span>`;
+const newsRow=l=>`<div class="n-${l.type}"><span class="w">W${l.w} '${String(l.y).slice(2)}</span>${esc(l.t)}</div>`;
+function newsTab(){return`<div class="card"><h2>News Wire</h2><div class="news" style="max-height:none">${S.log.map(newsRow).join('')}</div></div>`}
+function chips(p){return`${p.known.per?`<span class="pill gd">${PER[p.per].n}</span>`:'<span class="pill">Personality ?</span>'}${p.vals.map(v=>p.known.v.includes(v)?`<span class="pill g">${VALS[v]}</span>`:'<span class="pill">Value ?</span>').join('')}${p.known.con?`<span class="pill r">${CON[p.con]}</span>`:''}`}
+function clientsTab(){const cs=clients().sort((a,b)=>value(b)-value(a));const slots=Math.max(0,cap()-cs.length);
+ return`<p class="dim" style="margin-bottom:12px">${tier(S.rep)} agents can carry ${cap()} clients. Keep trust high: call them, answer when they reach out, and keep your word.</p><div class="grid g3">${cs.map(p=>{const en=S.endorse.filter(e=>e.pid===p.id);const cut=p.salary*LG[p.league].rate*p.rateMult+en.reduce((a,e)=>a+e.annual*.15,0);const open=p.promises.filter(x=>!x.done);
+ return`<div class="card ${p.franchise?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${p.franchise?'⭐ ':''}${esc(p.name)}</h3>${ovrTag(p.ovr)}</div><div class="dim" style="font-size:13px">${lgTag(p.league)} ${p.pos} · ${p.age} · ${esc(p.home)}</div>
+ <div style="margin:8px 0">${trustBar(p.happy)} ${potPill(p)}${p.trainer?` <span class="pill g">🏋️ ${TRAINERS[p.trainer].n}</span>`:''}</div><div class="row">${chips(p)}</div>
+ <div class="kv" style="margin-top:8px"><span>${p.college?'College':'Team'}</span><b>${p.college?esc(p.school)+' · '+projTxt(p):p.team?`${p.team} · ${money(p.salary)} × ${p.years}y`:'<span class="r">Free agent</span>'}</b></div>
+ <div class="kv"><span>Your cut / yr</span><b class="g">${money(cut)}</b></div>${en.length?`<div class="kv"><span>Sponsors</span><b>${en.map(e=>esc(e.brand)).join(', ')}</b></div>`:''}
+ ${open.length?`<div class="msg" style="font-size:12px">Promised: ${open.map(promTxt).join('; ')}</div>`:''}
+ <div class="row" style="margin-top:8px"><button class="sm" onclick="openProfile(${p.id})">Profile</button><button class="sm" onclick="callClient(${p.id})">Call</button><button class="sm" onclick="openTraining(${p.id})">Training</button>${p.team?`<button class="sm" onclick="openTeamTalk(${p.id})">Talk to team</button>`:''}${p.college?`<button class="sm gold" onclick="draftPrep(${p.id})">Pre-draft training ($8K)</button>`:!p.team?`<button class="sm gold" onclick="openFA(${p.id})">Free agency</button>`:p.years<=1?`<button class="sm gold" onclick="openExt(${p.id})">Extension</button>`:''}<button class="sm red" onclick="dropClient(${p.id})">Release</button></div></div>`}).join('')}
+ ${Array.from({length:slots}).map(()=>`<div class="slot" onclick="setTab('recruit')" style="cursor:pointer">Open roster spot<br>Go recruit someone worth it →</div>`).join('')}</div>
+ ${(S.alumni||[]).length?`<div class="card section"><h2>Retired Clients</h2>${S.alumni.map(a=>`<span class="pill">${a.lg} · ${esc(a.n)}</span>`).join('')}</div>`:''}`}
+function openProfile(id){const p=byId(id);const story=STORIES[p.story]||PRO_STORIES[p.story];
+ showModal(`<h3>${esc(p.name)}</h3><div class="dim">${p.league} ${p.pos} · Age ${p.age} · ${p.ovr} OVR · ${potTxt(p)} · From ${esc(p.home)}</div>
+ <div class="row" style="margin:8px 0">${chips(p)}</div><p>${story}</p><p class="dim">Family: ${FAM[p.fam][1]} raised him. Sibling: ${esc(p.sib)}.</p>
+ ${p.known.per?`<div class="msg"><b>${PER[p.per].n}</b>: ${PER[p.per].d}</div>`:''}
+ <div class="kv"><span>Marketability</span><b>${p.mkt}</b></div><div class="kv"><span>Career earnings (contracts)</span><b>${p.drafted?'Drafted '+p.drafted.y+', Rd '+p.drafted.rd+' #'+p.drafted.ov:'—'}</b></div>
+ ${p.promises.length?`<h2 style="margin-top:12px">Promises</h2>${p.promises.map(x=>`<div class="kv"><span>${promTxt(x)}</span><b class="${x.done==='kept'?'g':x.done==='broken'?'r':'gd'}">${x.done||'open'}</b></div>`).join('')}`:''}
+ <h2 style="margin-top:12px">Your history together</h2><div class="tl">${(p.tl||[]).map(t=>`<div>${esc(t)}</div>`).join('')||'<div class="dim">Nothing yet.</div>'}</div>
+ <div class="choices">${p.agent==='you'&&p.team?`<button class="gold" onclick="openTeamTalk(${p.id})">Talk to ${p.team}</button>`:''}${p.agent==='you'?`<button onclick="openTraining(${p.id})">Training${p.trainer?': '+TRAINERS[p.trainer].n:''}</button><button onclick="renameClient(${p.id})">Rename</button>`:''}<button onclick="closeModal()">Close</button></div>`)}
+function setUI(k,v){S.ui[k]=v;render()}
+function recruitTab(){const full=clients().length>=cap();const lgF=S.ui.lg;
+ let cs=S.players.filter(p=>p.college&&(lgF==='ALL'||p.league===lgF));if(S.ui.show==='OPEN')cs=cs.filter(p=>!p.agent||p.agent==='you');if(S.ui.show==='SCOUTED')cs=cs.filter(p=>p.sc.watch||p.sc.coach||p.sc.family);
+ cs.sort((a,b)=>(a.proj||99)-(b.proj||99)||b.ovr-a.ovr);
+ const pros=S.players.filter(p=>!p.college&&p.agent!=='you'&&(lgF==='ALL'||p.league===lgF)&&reqRep(p)<=S.rep&&(!p.team||p.agent)).sort((a,b)=>b.ovr-a.ovr).slice(0,14);
+ const sel=(k,o)=>`<select onchange="setUI('${k}',this.value)">${o.map(([v,l])=>`<option value="${v}" ${S.ui[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+ return`${full?`<div class="msg">Your roster is full (${cap()}/${cap()}). You can still scout, but you'll need to grow your rep or release someone to sign anyone new.</div>`:''}
+ <div class="filters">${sel('lg',[['ALL','All leagues'],...LEAGUES.map(l=>[l,l])])}${sel('show',[['OPEN','Available prospects'],['SCOUTED','Ones I\'ve scouted'],['ALL','Everyone']])}<span class="dim">Actions left: <b>${S.actions}</b></span></div>
+ <h2>College Prospects</h2><div class="grid g3">${cs.map(p=>{const why=canRecruit(p);const taken=p.agent&&p.agent!=='you';const wk=monthsTo(LG[p.league].draft);
+ return`<div class="card ${taken?'taken':''} ${p.agent==='you'?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${esc(p.name)}</h3><span>${lgTag(p.league)} ${S.staff.scout||p.sc.watch?ovrTag(p.ovr):'<span class="ovr">?</span>'}</span></div>
+ <div class="dim" style="font-size:13px">${p.pos} · ${esc(p.school)} · ${esc(p.home)}</div>
+ <div class="row" style="margin:6px 0"><span class="pill gd">Proj. ${projTxt(p)}</span>${p.stock>2?'<span class="pill g">Rising</span>':p.stock<-2?'<span class="pill r">Falling</span>':''}${p.courted&&!taken?`<span class="pill r">Courted by ${esc(rival(p.courted)?.n||'rival')}</span>`:''}${p.referral?`<span class="pill g">Referred by ${esc(p.referral.split(' ')[0])}</span>`:''}${potPill(p)}${p.newY&&absW()-p.newY<13?'<span class="pill g">NEW</span>':''}</div>
+ <p style="font-size:13px">${STORIES[p.story]}</p><div class="row" style="margin:6px 0">${chips(p)}</div>
+ <div class="dim" style="font-size:12px">Draft ${whenTxt(wk)} · Needs ${reqRep(p)} rep</div>
+ ${taken?`<div class="msg" style="font-size:12px">Signed with ${esc(rival(p.agent)?.n||'another agency')}.</div>`:p.agent==='you'?'<div class="msg" style="font-size:12px">Your client.</div>':`<div class="row" style="margin-top:8px"><button class="sm" ${p.sc.watch?'disabled':''} onclick="scout(${p.id},'watch')">Watch him play</button><button class="sm" ${p.sc.coach?'disabled':''} onclick="scout(${p.id},'coach')">Talk to coach</button><button class="sm" ${p.sc.family?'disabled':''} onclick="scout(${p.id},'family')">Meet family</button></div>
+ <button class="sm ${why?'':'gold'}" style="margin-top:6px;width:100%" ${why?'disabled':''} onclick="startInterview(${p.id})">${why||(p.maybe?'Follow-up interview':'Interview')}</button>`}</div>`}).join('')||'<p class="dim">No prospects match.</p>'}</div>
+ <h2 class="section">Pro Players Open to Talk</h2><p class="dim" style="margin-bottom:8px">Unsigned free agents and rival clients who'll take your meeting at your rep level.</p>
+ <div class="pros">${pros.map(p=>{const why=canRecruit(p);return`<div class="card ${p.franchise?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${p.franchise?'⭐ ':''}${esc(p.name)}</h3>${ovrTag(p.ovr)}</div>
+ <div class="dim" style="font-size:13px">${lgTag(p.league)} ${p.pos} · Age ${p.age} · ${p.team?`${p.team}, ${money(p.salary)} × ${p.years}y`:'<span class="r">Free agent</span>'}</div>
+ <div class="dim" style="font-size:12px;margin-top:2px">Agent: ${p.agent?esc(rival(p.agent)?.n||''):'<span class="g">none</span>'}</div>
+ <div class="row" style="margin:6px 0">${potPill(p)}${chips(p)}</div>
+ <div class="row"><button class="sm" ${p.sc.watch?'disabled':''} onclick="scout(${p.id},'watch')">Watch</button><button class="sm" ${p.sc.coach?'disabled':''} onclick="scout(${p.id},'coach')">Ask around</button><button class="sm ${why?'':'gold'}" ${why?'disabled':''} onclick="startInterview(${p.id})">${why||'Interview'}</button></div></div>`}).join('')||'<p class="dim">Nobody at your level right now.</p>'}</div>`}
+function inboxTab(){if(!S.inbox.length)return`<div class="card"><h2>Inbox</h2><p class="dim">All caught up. Clients will reach out when something's on their mind. Don't leave them hanging.</p></div>`;
+ return`<div class="grid g3">${S.inbox.map(i=>{const p=byId(i.pid);if(!p)return'';const left=i.exp-absW();
+  if(i.type==='moment')return`<div class="card" style="border-color:var(--orange)"><div class="dim" style="font-size:11px">CLIENT NEEDS YOU · respond this month</div><h3>${esc(p.name)}</h3><p class="dim" style="font-size:13px">${esc(fill(MOMENTS[i.k].q[i.qi],p)).slice(0,110)}…</p><button class="gold sm" onclick="openMoment(${i.id})">Talk to him</button></div>`;
+  if(i.type==='decision')return`<div class="card"><div class="dim" style="font-size:11px">RECRUIT DECIDING · this month</div><h3>${esc(p.name)}</h3><p class="dim" style="font-size:13px">He's weighing your pitch against the others.</p><div class="row"><button class="gold sm" onclick="decisionCall(${i.id})">Call to close (1 action)</button><button class="sm" onclick="decisionWait(${i.id})">Let him decide</button></div></div>`;
+  return`<div class="card"><div class="dim" style="font-size:11px">ENDORSEMENT · respond this month</div><h3 class="gd">${esc(i.brand)}</h3>${i.cat?`<div class="dim" style="font-size:12px">${esc(i.cat)}</div>`:''}<p>${esc(p.name)} ${lgTag(p.league)}</p><div class="kv"><span>Annual</span><b>${money(i.annual)}</b></div><div class="kv"><span>Length</span><b>${i.years} yr</b></div><div class="kv"><span>Your 15% / yr</span><b class="g">${money(i.annual*.15)}</b></div>
+  <div class="row" style="margin-top:10px"><button class="gold sm" onclick="startENeg(${i.id})">Negotiate</button><button class="sm" onclick="endorseAccept(${i.id})">Accept as offered</button><button class="sm red" onclick="endorseDecline(${i.id})">Decline</button></div></div>`}).join('')}</div>`}
+function lifeTab(){const ls=lifestyle();const M=x=>money(mo(x));
+ return`<div class="card" style="margin-bottom:14px"><div class="kv"><span>Lifestyle score</span><b class="gd">${ls}</b></div><p class="dim" style="font-size:13px">Lifestyle from your home, toys and lifestyle properties lowers your stress every month (−${Math.floor(ls/20)*4}/mo now) and earns more rep at galas. Your office gives every recruit a better first impression.</p></div>
+ <h2>Home</h2><div class="grid g3">${HOMES.map(h=>{const own=S.home===h.id;const cost=h.price-home().price*.9;return`<div class="card ${own?'owned':''}"><h3>${h.n}</h3><p class="dim">${h.d}</p><div class="kv"><span>${h.price?'Price':'Rent'}</span><b>${h.price?money(h.price):M(h.wk)+'/mo'}</b></div>${h.price?`<div class="kv"><span>Upkeep</span><b>${M(h.wk)}/mo</b></div>`:''}<div class="kv"><span>Lifestyle</span><b>+${h.ls}</b></div>${own?'<span class="pill gd">You live here</span>':`<button class="sm ${cost<=S.cash?'gold':''}" onclick="buyHome('${h.id}')">${cost>0?'Move in ('+money(cost)+' after selling)':'Downsize (+'+money(-cost)+')'}</button>`}</div>`}).join('')}</div>
+ <h2 class="section">Garage & Toys</h2><div class="grid g3">${Object.entries(VEH).map(([k,v])=>{const own=S.vehicles.includes(k);return`<div class="card ${own?'owned':''}"><h3>${v.n}</h3>${v.d?`<p class="gd">${v.d}</p>`:''}<div class="kv"><span>Price</span><b>${money(v.price)}</b></div><div class="kv"><span>Upkeep</span><b>${M(v.wk)}/mo</b></div><div class="kv"><span>Lifestyle</span><b>+${v.ls}</b></div>${own?(k==='sedan'?'<span class="pill gd">Owned</span>':`<button class="sm" onclick="sellVeh('${k}')">Sell (${money(v.price*.6)})</button>`):`<button class="sm ${v.price<=S.cash?'gold':''}" onclick="buyVeh('${k}')">Buy</button>`}</div>`}).join('')}</div>
+ <h2 class="section">Properties</h2><p class="dim" style="margin:-4px 0 10px;font-size:13px">Bigger investments pay a better return. Lifestyle properties earn less, but raise your lifestyle.</p><div class="grid g3">${Object.entries(PROPS).map(([k,v])=>{const n=S.props.filter(x=>x.t===k);const y=v.m*12/v.price*100;return`<div class="card ${n.length?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${v.n} ${n.length?`<span class="pill gd">×${n.length}</span>`:''}</h3><span class="pill ${v.ls?'gd':'g'}">${v.t}</span></div><p class="dim" style="font-size:13px">${v.d}</p><div class="kv"><span>Price</span><b>${money(v.price)}</b></div><div class="kv"><span>Income</span><b class="g">${money(v.m)}/mo</b></div><div class="kv"><span>Return</span><b>${y.toFixed(1)}% a year</b></div>${v.ls?`<div class="kv"><span>Lifestyle</span><b>+${v.ls}</b></div>`:''}<div class="dim" style="font-size:12px">Pays for itself in ~${Math.round(v.price/v.m/12*10)/10} years</div><div class="row" style="margin-top:8px"><button class="sm ${v.price<=S.cash?'gold':''}" onclick="buyProp('${k}')">Buy</button>${n.length?`<button class="sm" onclick="sellProp(${n[0].u})">Sell one (${money(v.price*.9)})</button>`:''}</div></div>`}).join('')}</div>
+ <h2 class="section">Office</h2><div class="grid g3">${OFFICES.map(o=>{const own=S.office===o.id;return`<div class="card ${own?'owned':''}"><h3>${o.n}</h3><p class="dim" style="font-size:13px">${o.d}</p>${o.price?`<div class="kv"><span>Price</span><b>${money(o.price)}</b></div>`:''}<div class="kv"><span>${o.price?'Upkeep':'Rent'}</span><b>${M(o.wk)}/mo</b></div><div class="kv"><span>Recruit first impression</span><b class="g">+${o.imp}</b></div><div class="kv"><span>Meet recruits here</span><b>${o.imp>=4?'Yes, impressive':'Not a good look'}</b></div>${own?'<span class="pill gd">Current HQ</span>':`<button class="sm" onclick="setOffice('${o.id}')">Move${o.price?' ('+money(o.price-office().price*.9)+')':''}</button>`}</div>`}).join('')}</div>
+ <h2 class="section">Staff</h2><div class="grid g3">${Object.entries(STAFF).map(([k,v])=>`<div class="card ${S.staff[k]?'owned':''}"><h3>${v.n} <span class="pill">${S.staff[k]}/${v.max}</span></h3><p class="dim">${v.d}</p><div class="kv"><span>Salary</span><b>${M(v.wk)}/mo each</b></div><div class="row" style="margin-top:8px"><button class="sm gold" ${S.staff[k]>=v.max?'disabled':''} onclick="hire('${k}',1)">Hire</button><button class="sm" ${S.staff[k]?'':'disabled'} onclick="hire('${k}',-1)">Let go</button></div></div>`).join('')}</div>
+ <h2 class="section">Personal Life</h2><div class="card"><div class="kv"><span>Relationship</span><b>${S.rel==='single'?'Single':S.rel==='dating'?'Dating':'Married'}${S.kids?` · ${S.kids} kid${S.kids>1?'s':''}`:''}</b></div>${S.rel!=='single'?`<div class="kv"><span>Family happiness</span><b>${S.family}%</b></div><div class="bar"><i style="width:${S.family}%;background:var(--green)"></i></div><p class="dim" style="font-size:12px;margin-top:4px">Drops about 13% a month.</p>`:''}
+ <div class="row" style="margin-top:10px"><button onclick="rest()">Take time off</button>${S.rel!=='single'?'<button onclick="familyTime()">Family time</button>':''}${S.rel==='dating'?`<button class="gold" onclick="propose()">Propose (${money(Math.max(60e3,lifestyle()*8e3))})</button>`:''}<div class="grow"></div><button class="red" onclick="retire()">Retire & see legacy</button></div></div>`}
+function rivalsTab(){return`<p class="dim" style="margin-bottom:12px">Buy rival agencies whole, or a 25% stake at a time. Stakes pay you a share of their commissions every month. Owning 50% or more slows their growth, and poaching their clients cuts their rep (and their price).</p><div class="grid g3">${S.rivals.map(r=>{const ps=S.players.filter(p=>p.agent===r.id).sort((a,b)=>b.ovr-a.ovr);const st=r.stake||0,full=remainCost(r),sc=stakeCost(r),nr=needRep(r),sr=stakeRep(r);const div=st/100*rivalProfit(r);
+ return`<div class="card ${st?'owned':''}"><h3 class="gd">${esc(r.n)}</h3><p class="dim">Run by ${esc(r.boss)}</p><div class="kv"><span>Rep</span><b>${Math.round(r.rep)} · ${tier(r.rep)}</b></div><div class="kv"><span>Clients</span><b>${ps.length}</b></div><div class="kv"><span>Full value</span><b>${money(buyoutCost(r))}</b></div>
+ <div class="kv"><span>Your stake</span><b class="${st?'gd':''}">${st}%${st?` · ${money(div)}/yr`:''}</b></div>${st?`<div class="bar"><i style="width:${st}%"></i></div>`:''}
+ <div style="margin:8px 0">${ps.slice(0,4).map(p=>`<div class="kv" style="font-size:12px"><span>${lgTag(p.league)} ${esc(p.name)}</span>${ovrTag(p.ovr)}</div>`).join('')}</div>
+ <div class="row">${st<75?`<button class="sm ${S.rep>=sr&&S.cash>=sc?'gold':''}" onclick="buyStake('${r.id}')">Buy 25% (${money(sc)})</button>`:''}<button class="sm ${S.rep>=nr&&S.cash>=full?'gold':''}" onclick="buyout('${r.id}')">${st?'Buy the rest':'Buy them out'} (${money(full)})</button></div>
+ <div class="dim" style="font-size:11px;margin-top:6px">Stake: needs ${sr} rep · Full control: needs ${nr} rep${S.rep>=nr?' ✓':''}</div></div>`}).join('')}</div>`}
+
+
+/* expose handlers */
+Object.assign(window,{newGame,render,load,setTab,setUI,advanceWeek,advanceMonth,scout,startInterview,chooseSetting,answer,decisionCall,decisionWait,callClient,draftPrep,dropClient,confirmDrop,openMoment,resolveMoment,openProfile,openShop,startNeg,openExt,negYears,negCounter,negLeak,negWalk,negAccept,endorseAccept,endorseCounter,endorseDecline,buyout,buyStake,renameClient,saveName,openTraining,setTrainer,startENeg,openTeamTalk,teamAct,openFA,faPush,faWar,faSign,buyTeamStake,sellTeam,confirmSellTeam,ownFacilities,ownCoach,ownSign,ownRelease,ownClientDeal,sideGig,showNextEvent,resolveEvent,gala,rest,familyTime,propose,retire,gameOver,buyHome,buyVeh,sellVeh,buyProp,sellProp,setOffice,hire,closeModal});
+Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v}});Object.defineProperty(window,'SAVE',{get:()=>SAVE});
+
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!curEvent&&!(S&&(S.ui.neg||S.ui.iv)))closeModal()});
+render();
+}
+</script>
 </body>
 </html>
