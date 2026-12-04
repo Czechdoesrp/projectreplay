@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Replay</title>
+<meta name="description" content="Project Replay: free browser games. Strategy, sports management, crime sims and party games.">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@600;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: loud, arcade-cabinet confidence
+     IDEA: a chrome-badged game cabinet, lit red from inside
+     PICTURE: the Project Replay logo itself, under a red light sweep
+     COLOUR/TYPE: black + gunmetal, chrome silver, one hot red; Russo One / Orbitron / Manrope
+     LAYOUT: centered logo hero, featured strip, game grid, community, footer */
+  :root{
+    --bg:#08080a;
+    --bg-2:#101114;
+    --panel:#15161a;
+    --panel-2:#1c1d22;
+    --line:#2a2c33;
+    --text:#f1f2f4;
+    --muted:#9a9ea8;
+    --red:#e3121b;
+    --red-hot:#ff2a2a;
+    --silver:#c9cdd3;
+    --radius:14px;
+    --chrome:linear-gradient(180deg,#ffffff 0%,#e4e6ea 30%,#8c929b 50%,#f2f3f5 66%,#a9aeb6 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a0608) drop-shadow(0 0 10px rgba(227,18,27,.35))}
+  .h-display{font-family:'Russo One',sans-serif;font-weight:400;letter-spacing:.3px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<script src="config.js"></script>
+
+<!-- ---------- NAV ---------- -->
+<style>
+  nav{position:sticky;top:0;z-index:50;background:rgba(8,8,10,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--red) 50%,transparent);opacity:.7}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .nav-logo img{height:44px;width:auto;display:block}
+  .nav-links{display:flex;gap:30px;font-family:'Orbitron',sans-serif;font-weight:600;font-size:13px;letter-spacing:1.5px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 22px;border-radius:8px;font-family:'Orbitron',sans-serif;font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+  .btn-red{background:linear-gradient(180deg,#ff3a3a,#c40d15);color:#fff;box-shadow:0 0 0 1px #ff5252 inset,0 8px 28px -8px rgba(227,18,27,.9)}
+  .btn-red:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #ff7070 inset,0 10px 34px -6px rgba(255,42,42,1)}
+  .btn-chrome{background:linear-gradient(180deg,#f4f5f7,#a3a8b0 55%,#d9dce0);color:#16171a;box-shadow:0 0 0 1px #fff inset}
+  .btn-chrome:hover{transform:translateY(-2px)}
+  .btn-sm{padding:9px 16px;min-height:40px;font-size:12px}
+  @media (max-width:900px){.nav-links{display:none}}
+</style>
+<nav>
+  <div class="wrap">
+    <a href="#" class="nav-logo" aria-label="Project Replay home"><img src="logo.webp" alt="Project Replay"></a>
+    <div class="nav-links">
+      <a href="#games">GAMES</a><a href="#about">ABOUT</a><a href="#community" id="navCom">COMMUNITY</a>
+    </div>
+    <a class="btn btn-red btn-sm" href="#games">Play free</a>
+  </div>
+</nav>
+
+<!-- ---------- HERO ---------- -->
+<style>
+  .hero{position:relative;overflow:hidden;padding:56px 0 72px;text-align:center;border-bottom:1px solid var(--line)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(700px 340px at 50% 42%,rgba(227,18,27,.28),transparent 70%),
+               radial-gradient(1200px 500px at 50% 110%,rgba(201,205,211,.07),transparent 70%)}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(#1a1b20 1px,transparent 1px),linear-gradient(90deg,#1a1b20 1px,transparent 1px);background-size:48px 48px;
+    mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
+  .hero .wrap{position:relative;z-index:1}
+  .hero-logo{position:relative;max-width:880px;margin:0 auto}
+  .hero-logo img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 40px rgba(0,0,0,.8))}
+  .sweep{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+    -webkit-mask:url(logo.webp) center/contain no-repeat;mask:url(logo.webp) center/contain no-repeat}
+  .sweep::before{content:"";position:absolute;top:0;bottom:0;width:22%;left:-30%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:sweep 5.5s ease-in-out 1s infinite}
+  @keyframes sweep{0%{left:-30%}35%,100%{left:120%}}
+  .tagline{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(13px,1.6vw,16px);letter-spacing:6px;color:var(--silver);margin:6px 0 18px}
+  .tagline b{color:var(--red-hot)}
+  .lead{font-size:18px;color:var(--muted);max-width:560px;margin:0 auto 30px}
+  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .stats{display:flex;justify-content:center;gap:clamp(24px,6vw,72px);margin-top:44px;flex-wrap:wrap}
+  .stat b{display:block;font-family:'Russo One',sans-serif;font-size:34px;font-weight:400;line-height:1.1}
+  .stat span{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;color:var(--muted)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-logo">
+      <img src="logo.webp" alt="Project Replay" width="1400" height="467">
+      <div class="sweep"></div>
+    </div>
+    <div class="tagline" id="tTagline"></div>
+    <p class="lead" id="tLead"></p>
+    <div class="ctas">
+      <a class="btn btn-red" href="#games" id="tCta1"></a>
+      <a class="btn btn-chrome" href="#community" id="tCta2"></a>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b class="chrome" id="statGames">0</b><span>GAMES</span></div>
+      <div class="stat"><b class="chrome" id="statLive">0</b><span>PLAYABLE NOW</span></div>
+      <div class="stat"><b class="chrome">$0</b><span>ALWAYS FREE</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ---------- FEATURED + LIBRARY ---------- -->
+<style>
+  section{padding:80px 0}
+  .head{margin-bottom:30px}
+  .head h2{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;text-transform:uppercase}
+  .head p{color:var(--muted);max-width:480px;margin-top:8px}
+
+  .cover{position:relative;overflow:hidden;display:grid;place-items:center;background:var(--c1)}
+  .cover::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 210deg at 60% 40%,var(--c1),var(--c2),var(--c1))}
+  .cover::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+  .cover .glyph{position:absolute;z-index:1;right:-14px;bottom:-22px;width:150px;height:150px;opacity:.2;color:#fff}
+  .cover .mono{position:relative;z-index:2;font-family:'Russo One',sans-serif;font-size:58px;line-height:1;letter-spacing:2px;
+    background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 #3a0507) drop-shadow(0 0 12px rgba(227,18,27,.55))}
+
+  .featured{display:grid;grid-template-columns:1.1fr 1fr;border-radius:18px;overflow:hidden;background:var(--panel);
+    border:1px solid var(--line);box-shadow:0 0 0 1px rgba(227,18,27,.25),0 30px 80px -30px rgba(227,18,27,.35);margin-bottom:56px}
+  .featured .cover{min-height:300px}
+  .featured .cover .mono{font-size:96px}
+  .featured .body{padding:36px;display:flex;flex-direction:column;justify-content:center}
+  .ribbon{display:inline-block;align-self:flex-start;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;color:#fff;background:var(--red);padding:6px 12px;border-radius:4px;margin-bottom:16px;box-shadow:0 0 18px rgba(227,18,27,.6)}
+  .featured h3{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(32px,4vw,46px);line-height:1.05;margin-bottom:12px;text-transform:uppercase}
+  .featured p{color:var(--muted);font-size:16.5px;margin-bottom:22px;max-width:440px}
+
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);color:var(--muted);font-family:'Orbitron',sans-serif;font-weight:600;font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .15s}
+  .chip:hover{color:var(--text);border-color:#4a4d57}
+  .chip.active{background:var(--red);border-color:var(--red-hot);color:#fff;box-shadow:0 0 16px -2px rgba(227,18,27,.7)}
+  .search{margin-left:auto;position:relative}
+  .search input{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:inherit;font-size:16px;font-weight:600;padding:9px 16px 9px 40px;width:250px;min-height:44px;outline:none;transition:border-color .15s}
+  .search input:focus{border-color:var(--red)}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+
+  .recent{display:none;margin-bottom:30px}
+  .recent h4{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);margin-bottom:12px}
+  .recent-row{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px 6px 6px;font-weight:700;font-size:14px;transition:border-color .15s}
+  .pill:hover{border-color:var(--red)}
+  .pill .mini{width:32px;height:32px;border-radius:7px;font-family:'Russo One',sans-serif;font-size:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+  .card{position:relative;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:3;background:linear-gradient(90deg,#6b7078,#f4f5f7,#6b7078)}
+  .card:hover{transform:translateY(-5px);border-color:rgba(227,18,27,.6);box-shadow:0 18px 50px -20px rgba(227,18,27,.55)}
+  .card .cover{height:164px}
+  .card .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .card h3{font-family:'Russo One',sans-serif;font-weight:400;font-size:20px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:14.5px;margin-bottom:16px;flex:1}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tag{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:5px;background:#0d0e11;color:var(--silver);border:1px solid var(--line)}
+  .status{font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .status.live{color:var(--red-hot)}.status.live::before{box-shadow:0 0 10px var(--red-hot)}
+  .status.beta{color:var(--silver)}
+  .status.soon{color:#62666f}
+  .play{min-height:40px;display:inline-flex;align-items:center;padding:8px 18px;border-radius:7px;font-family:'Orbitron',sans-serif;font-weight:800;font-size:12px;letter-spacing:1.2px;background:linear-gradient(180deg,#f4f5f7,#a3a8b0 55%,#d9dce0);color:#16171a;transition:background .15s,color .15s}
+  .play:hover{background:linear-gradient(180deg,#ff3a3a,#c40d15);color:#fff}
+  .play.off{background:#0d0e11;color:#62666f;border:1px solid var(--line);pointer-events:none}
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 0;font-weight:600}
+
+  .cover .logo-img{position:relative;z-index:2;max-width:78%;max-height:76%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) drop-shadow(0 0 18px color-mix(in srgb,var(--accent) 45%,transparent))}
+  .cover.has-logo::after{background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+  .card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent)!important;box-shadow:0 18px 50px -20px color-mix(in srgb,var(--accent) 65%,transparent)!important}
+  .featured{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent,#e3121b) 30%,transparent),0 30px 80px -30px color-mix(in srgb,var(--accent,#e3121b) 45%,transparent)!important}
+  .soon-box{display:none;text-align:center;padding:64px 24px;border:1px dashed var(--line);border-radius:16px;background:var(--bg-2)}
+  .soon-box h3{font-family:'Russo One',sans-serif;font-weight:400;font-size:28px;margin-bottom:8px;text-transform:uppercase}
+  .soon-box p{color:var(--muted);max-width:420px;margin:0 auto}
+  @media (max-width:820px){.featured{grid-template-columns:1fr}.featured .cover{min-height:200px}.featured .body{padding:26px}}
+  @media (max-width:600px){.search{margin-left:0;width:100%}.search input{width:100%}section{padding:60px 0}}
+</style>
+<section id="games">
+  <div class="wrap">
+    <div id="featuredSlot"></div>
+
+    <div class="head">
+      <h2 class="chrome" id="tLibTitle"></h2>
+      <p id="tLibSub"></p>
+    </div>
+
+    <div class="recent" id="recent">
+      <h4>JUMP BACK IN</h4>
+      <div class="recent-row" id="recentRow"></div>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="chips" id="chips"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="text" placeholder="Search games" autocomplete="off" aria-label="Search games">
+      </label>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">No games match that. Try another filter.</div>
+    <div class="soon-box" id="soonBox"><h3 class="chrome">Games loading in</h3><p>New games are on the way. Check back soon.</p></div>
+  </div>
+</section>
+
+<!-- ---------- ABOUT ---------- -->
+<style>
+  .about{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .pillar{padding:26px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  .pillar .ic{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;margin-bottom:16px;background:rgba(227,18,27,.12);color:var(--red-hot);box-shadow:0 0 0 1px rgba(227,18,27,.35) inset}
+  .pillar .ic svg{width:22px;height:22px}
+  .pillar h3{font-family:'Russo One',sans-serif;font-weight:400;font-size:19px;margin-bottom:6px}
+  .pillar p{color:var(--muted);font-size:15px}
+  @media (max-width:900px){.pillars{grid-template-columns:1fr}}
+</style>
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="chrome" id="tAboutTitle"></h2>
+      <p id="tAboutSub"></p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></div>
+        <h3 id="tP0t"></h3>
+        <p id="tP0x"></p>
+      </div>
+      <div class="pillar">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h3 id="tP1t"></h3>
+        <p id="tP1x"></p>
+      </div>
+      <div class="pillar">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/></svg></div>
+        <h3 id="tP2t"></h3>
+        <p id="tP2x"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- COMMUNITY ---------- -->
+<style>
+  .cbox{position:relative;overflow:hidden;border-radius:20px;padding:52px;display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center;
+    background:linear-gradient(135deg,#1d0607 0%,#111216 65%);border:1px solid #3a1214;box-shadow:0 0 0 1px rgba(227,18,27,.15) inset}
+  .cbox::after{content:"";position:absolute;right:-100px;top:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(227,18,27,.35),transparent 70%);pointer-events:none}
+  .cbox h2{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin-bottom:14px;text-transform:uppercase}
+  .cbox p{color:#c2b9ba;font-size:17px;margin-bottom:26px;max-width:520px}
+  .btn-discord{background:#5865F2;color:#fff}.btn-discord:hover{background:#6d78f5;transform:translateY(-2px)}
+  .socials{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+  .social{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:12px 18px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:15px;transition:background .15s,border-color .15s}
+  .social:hover{background:rgba(227,18,27,.12);border-color:rgba(227,18,27,.5)}
+  .social span{color:var(--muted);font-weight:600;font-size:14px}
+  @media (max-width:900px){.cbox{grid-template-columns:1fr;padding:32px}}
+</style>
+<section id="community">
+  <div class="wrap">
+    <div class="cbox">
+      <div style="position:relative;z-index:1">
+        <h2 class="chrome" id="tComTitle"></h2>
+        <p id="tComText"></p>
+        <a class="btn btn-discord" id="discordBtn" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 11.8 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.4-13.7ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z"/></svg>
+          <span id="tDiscord"></span>
+        </a>
+      </div>
+      <div class="socials" id="socials"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- FOOTER ---------- -->
+<style>
+  footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  footer img{height:40px;width:auto;display:block}
+</style>
+<footer>
+  <div class="wrap">
+    <a href="#"><img src="logo.webp" alt="Project Replay"></a>
+    <div>© <span id="yr"></span> Project Replay. <span id="tFooter"></span></div>
+  </div>
+</footer>
+
+<script>
+{
+const R = window.REPLAY, esc = R.esc.bind(R);
+const LABEL = { live:"Play now", beta:"Early access", soon:"Coming soon" };
+let CFG, GAMES, SITE, filter = "all", query = "";
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { const el = $(id); if (el) el.textContent = v ?? ""; };
+const tags = g => `<div class="tags">${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+const href = g => esc(R.href(g));
+const playBtn = g => g.status==="soon" ? `<span class="play off">SOON</span>` : `<a class="play" href="${href(g)}" data-slug="${esc(g.slug)}">PLAY</a>`;
+
+function getRecent(){ try{ return JSON.parse(localStorage.getItem("replay_recent")||"[]"); }catch(e){ return []; } }
+function pushRecent(s){ try{ const r=getRecent().filter(x=>x!==s); r.unshift(s); localStorage.setItem("replay_recent",JSON.stringify(r.slice(0,4))); }catch(e){} }
+
+function renderText(){
+  // tagline: any ▶ is lit red
+  $("tTagline").innerHTML = esc(SITE.tagline).replace(/▶/g, "<b>▶</b>");
+  setText("tLead", SITE.lead); setText("tCta1", SITE.ctaPrimary); setText("tCta2", SITE.ctaSecondary);
+  setText("tLibTitle", SITE.libraryTitle); setText("tLibSub", SITE.librarySub);
+  setText("tAboutTitle", SITE.aboutTitle); setText("tAboutSub", SITE.aboutSub);
+  (SITE.pillars||[]).slice(0,3).forEach((p,i)=>{ setText(`tP${i}t`, p.title); setText(`tP${i}x`, p.text); });
+  setText("tComTitle", SITE.communityTitle); setText("tComText", SITE.communityText);
+  setText("tDiscord", SITE.discordLabel); setText("tFooter", SITE.footerText);
+  $("discordBtn").href = R.safeUrl(SITE.discord);
+  $("discordBtn").style.display = SITE.discord ? "" : "none";
+  $("socials").innerHTML = [["TikTok",SITE.tiktok],["Instagram",SITE.instagram],["Twitch",SITE.twitch]]
+    .filter(([,u]) => u)
+    .map(([n,u])=>`<a class="social" href="${esc(R.safeUrl(u))}" target="_blank" rel="noopener">${n}<span>${esc(SITE.socialHandle)} →</span></a>`).join("");
+  $("socials").style.display = $("socials").innerHTML ? "" : "none";
+  const hasCom = !!(SITE.discord || $("socials").innerHTML);
+  $("community").style.display = hasCom ? "" : "none";
+  $("navCom").style.display = hasCom ? "" : "none";
+  $("tCta2").style.display = hasCom && SITE.ctaSecondary ? "" : "none";
+  $("yr").textContent = new Date().getFullYear();
+}
+function renderStats(){
+  $("stats").style.display = GAMES.length ? "" : "none";
+  $("statGames").textContent = GAMES.length;
+  $("statLive").textContent = GAMES.filter(g=>g.status!=="soon").length;
+}
+function renderRecent(){
+  const r = getRecent().map(s=>GAMES.find(g=>g.slug===s)).filter(Boolean);
+  $("recent").style.display = r.length ? "block" : "none";
+  $("recentRow").innerHTML = r.map(g=>`<a class="pill" href="${href(g)}" data-slug="${esc(g.slug)}"><span class="mini" style="--c1:${R.color(g.colors?.[0],"#222")};--c2:${R.color(g.colors?.[1],"#555")}"><img src="${R.safeImg(g.logo)}" alt="" style="width:100%;height:100%;object-fit:contain;padding:3px"></span>${esc(g.title)}</a>`).join("");
+}
+function renderFeatured(){
+  const g = GAMES.find(x=>x.slug===CFG.featured);
+  const slot = $("featuredSlot");
+  if (!g) { slot.innerHTML = ""; return; }
+  slot.innerHTML = `
+    <div class="featured" style="--accent:${R.accent(g)}">
+      ${R.cover(g)}
+      <div class="body">
+        <span class="ribbon">FEATURED</span>
+        ${tags(g)}
+        <h3 class="chrome">${esc(g.title)}</h3>
+        <p>${esc(g.desc)}</p>
+        ${g.status==="soon" ? "" : `<a class="btn btn-red" style="align-self:flex-start" href="${href(g)}" data-slug="${esc(g.slug)}">Play ${esc(g.title)}</a>`}
+      </div>
+    </div>`;
+}
+function renderChips(){
+  const genres = [...new Set(GAMES.map(g=>g.genre).filter(Boolean))];
+  if (filter!=="all" && !genres.includes(filter)) filter = "all";
+  $("chips").innerHTML = ["all", ...genres].map(x =>
+    `<button class="chip${x===filter?" active":""}" data-f="${esc(x)}">${esc(x==="all"?"ALL":x.toUpperCase())}</button>`).join("");
+}
+function renderGrid(){
+  const order={live:0,beta:1,soon:2};
+  const list = GAMES.filter(g=>filter==="all"||g.genre===filter)
+    .filter(g=>!query||(g.title+" "+g.desc+" "+(g.tags||[]).join(" ")).toLowerCase().includes(query))
+    .sort((a,b)=>(order[a.status]??3)-(order[b.status]??3));
+  const none = GAMES.length === 0;
+  $("soonBox").style.display = none ? "block" : "none";
+  $("toolbar").style.display = none ? "none" : "";
+  $("grid").innerHTML = list.map(g=>`
+    <article class="card" style="--accent:${R.accent(g)}">
+      ${R.cover(g)}
+      <div class="body">
+        ${tags(g)}
+        <h3>${esc(g.title)}</h3>
+        <p>${esc(g.desc)}</p>
+        <div class="foot"><span class="status ${esc(g.status)}">${LABEL[g.status]||""}</span>${playBtn(g)}</div>
+      </div>
+    </article>`).join("");
+  $("empty").style.display = (list.length || none) ? "none" : "block";
+}
+function renderAll(){ renderText(); renderStats(); renderFeatured(); renderRecent(); renderChips(); renderGrid(); }
+
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  filter=b.dataset.f; renderChips(); renderGrid();
+});
+$("q").addEventListener("input",e=>{ query=e.target.value.trim().toLowerCase(); renderGrid(); });
+document.addEventListener("click",e=>{ const a=e.target.closest("[data-slug]"); if(a) pushRecent(a.dataset.slug); });
+
+function apply(cfg){ CFG = cfg; SITE = cfg.site; GAMES = cfg.games.filter(g => R.ready(g)); renderAll(); }
+apply(structuredClone(DEFAULT_CONFIG));          // instant paint
+R.load().then(({cfg, source}) => { if (source !== "default") apply(cfg); });
+}
+</script>
+</body>
+</html>
