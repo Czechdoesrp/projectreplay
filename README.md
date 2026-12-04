@@ -1,12 +1,12 @@
-# Project Replay
+# Project Replays
 
-Game hub site for Project Replay, hosted on Netlify.
+Game hub site for Project Replays, hosted on Netlify.
 
 ## Files
 - `index.html` - the public site
 - `admin.html` - admin panel (edit games, featured game, all text and links)
 - `config.js` - default content and shared code (games only show once they have a logo and link set in the admin panel)
-- `logo.webp` - Project Replay logo
+- `logo.webp` - Project Replays logo
 - `netlify/functions/config.mjs` - saves admin changes to Netlify Blobs
 - `netlify.toml`, `package.json` - Netlify setup
 

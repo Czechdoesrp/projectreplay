@@ -1,4 +1,4 @@
-/* Project Replay: default site content.
+/* Project Replays: default site content.
    The live site uses whatever you save in admin.html; this file is the
    starting point and the fallback if the saved version can't load. */
 window.DEFAULT_CONFIG = {
