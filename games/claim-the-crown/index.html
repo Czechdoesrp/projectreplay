@@ -1,28 +1,1920 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claim the Crown | Project Replay</title>
-<link rel="icon" href="/logo.webp">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<meta name="description" content="The throne stands empty. Win your faction, make a powerful match, turn the duchies to your banner, then rule until death or rebellion passes the crown to your heir. A free medieval strategy game.">
+<link rel="canonical" href="https://www.projectreplay.net/games/claim-the-crown/">
+<meta name="theme-color" content="#17141A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Replay">
+<meta property="og:title" content="Claim the Crown">
+<meta property="og:description" content="Fight for an empty throne, rule month by month, and build a dynasty. A free medieval strategy game from Project Replay.">
+<meta property="og:url" content="https://www.projectreplay.net/games/claim-the-crown/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317141A'/%3E%3Cpath d='M12 46L15 18L25 30L32 14L39 30L49 18L52 46Z' fill='%23D4AF37' stroke='%238a6d1c' stroke-width='2'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%23B23A48'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  /* Placeholder: replace this whole file with the game's own index.html */
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(600px 300px at 50% 40%,rgba(227,18,27,.22),transparent 70%),#08080a;color:#f1f2f4;font-family:Manrope,system-ui,sans-serif}
-  img{width:min(420px,80vw);height:auto}
-  h1{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(28px,5vw,44px);margin:18px 0 8px;text-transform:uppercase}
-  p{color:#9a9ea8;margin-bottom:26px}
-  a{display:inline-block;padding:12px 22px;border-radius:8px;background:linear-gradient(180deg,#ff3a3a,#c40d15);color:#fff;font-weight:700;text-decoration:none}
+:root{
+  --bg:#F1EBDD; --panel:#FBF8F1; --line:#D8CDB8; --text:#2A2118; --muted:#6E604E;
+  --tile:#E4DAC6; --toss:#C8BBA2;
+  --liberty:#7D4C9E; --commons:#2F6FAD; --frontier:#C9A23A; --alert:#A83A32; --good:#4E8A57;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17141A; --panel:#221D27; --line:#3A3242; --text:#EFE8DA; --muted:#A99E8C;
+    --tile:#2E2734; --toss:#4A4154;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17141A; --panel:#221D27; --line:#3A3242; --text:#EFE8DA; --muted:#A99E8C;
+    --tile:#2E2734; --toss:#4A4154;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font:17px/1.5 "EB Garamond",Georgia,"Times New Roman",serif}
+.disp{font-family:"Cinzel",Georgia,serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+h1,h2,h3{margin:0}
+
+.bar{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding:14px 20px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.brand{font:900 26px/1 "Cinzel",Georgia,serif;text-transform:uppercase;letter-spacing:.01em}
+.when{color:var(--muted);font-size:15.5px}
+.spacer{flex:1}
+.link{background:none;border:0;color:var(--muted);font-size:15.5px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+
+.game{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:32px;max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+@media (max-width:880px){.game{grid-template-columns:1fr;gap:24px}}
+
+.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;margin-bottom:16px}
+.cand .nm{font:700 clamp(20px,3.2vw,34px)/1.05 "Cinzel",Georgia,serif}
+.cand .pt{color:var(--pc);font-weight:700;font-size:14.5px;margin-top:4px}
+.cand.r{text-align:right}
+.vs{color:var(--muted);font:700 18px "Cinzel",Georgia,serif;padding-bottom:6px}
+
+.map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.tile{aspect-ratio:1;border:0;border-radius:3px;background:var(--tile);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;transition:background-color .45s ease}
+.tile b{font:700 clamp(8.5px,1.35vw,14px)/1 "Cinzel",Georgia,serif}
+.tile i{font-style:normal;font-size:clamp(8px,.95vw,11px);opacity:.75;margin-top:2px}
+.tile.dk{color:#1E170F}
+.tile.lt{color:#F7F2E7}
+.tile.sel{outline:2px solid var(--text);outline-offset:1px}
+@media (max-width:520px){.tile i{display:none}}
+.statebox{min-height:22px;margin:10px 0 20px;color:var(--muted);font-size:15.5px}
+.statebox strong{color:var(--text)}
+
+.ev{margin-bottom:26px}
+.evnums{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.evnums .n{font:700 30px/1 "Cinzel",Georgia,serif}
+.evnums .mid{color:var(--muted);font-size:14.5px}
+.evtrack{position:relative;display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--toss)}
+.evtrack div{height:100%;transition:width .4s ease}
+.evmark{position:absolute;left:50.19%;top:-4px;bottom:-4px;width:2px;background:var(--text)}
+.evwrap{position:relative;padding:4px 0}
+
+.sec-h{font:800 20px/1.1 "Cinzel",Georgia,serif;margin:0 0 10px}
+.blocs{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:15.5px}
+.bb{display:flex;flex-direction:column;gap:3px}
+.bb span{display:block;height:6px;border-radius:2px}
+.bnote{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+
+.side{display:flex;flex-direction:column;gap:22px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.stat .k{color:var(--muted);font-size:14.5px}
+.stat .v{font:700 21px/1.15 "Cinzel",Georgia,serif}
+.pips{display:inline-flex;gap:5px;vertical-align:middle}
+.pips span{width:12px;height:12px;border-radius:50%;border:2px solid var(--text)}
+.pips span.on{background:var(--text)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left}
+.act small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.act:not(:disabled):hover{border-color:var(--text)}
+.primary{background:var(--text);color:var(--bg);border:0;border-radius:6px;padding:13px 18px;font-weight:700;width:100%}
+.secondary{background:none;border:1px solid var(--text);border-radius:6px;padding:12px 18px;font-weight:700;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notice{border-left:3px solid var(--text);padding:6px 0 6px 12px;font-size:15.5px}
+.log{list-style:none;margin:0;padding:0;font-size:15.5px}
+.log li{padding:8px 0;border-top:1px solid var(--line)}
+.log li .w{color:var(--muted);font-size:13.5px;display:block}
+
+.scrim{position:fixed;inset:0;background:rgb(6 10 22 / .62);display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.scrim.on{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:660px;width:100%;max-height:100%;overflow:auto;padding:24px}
+.dialog h2{font:800 30px/1.05 "Cinzel",Georgia,serif;margin-bottom:8px}
+.dialog p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.tab{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14.5px}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left}
+.opt:not(:disabled):hover{border-color:var(--text)}
+.opt .t{font-weight:700;display:block}
+.opt .d{font-size:14.5px;color:var(--muted);display:block;margin-top:3px}
+.opt .warn{font-size:14.5px;color:var(--alert);display:block;margin-top:3px}
+.opt.cur{border-color:var(--text)}
+
+.create{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+.create h1{font:700 clamp(32px,5.5vw,56px)/1.05 "Cinzel",Georgia,serif}
+.create h2{font:800 22px/1 "Cinzel",Georgia,serif;margin:30px 0 10px}
+.field{width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--pc);border-radius:6px;padding:14px;text-align:left}
+.pcard.on{border-color:var(--text);border-top-color:var(--pc);box-shadow:inset 0 0 0 1px var(--text)}
+.pcard .t{font:800 22px/1 "Cinzel",Georgia,serif;display:block;margin-bottom:6px}
+.pcard .d{font-size:14.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;text-align:left;max-width:260px}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.on small{color:inherit;opacity:.8}
+.chip small{display:block;font-size:13.5px;color:var(--muted)}
+.namerow{display:flex;gap:8px}
+.namerow .secondary{width:auto;white-space:nowrap}
+
+.title{max-width:1240px;margin:0 auto;padding:40px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+@media (max-width:880px){.title{grid-template-columns:1fr}}
+.big{font:900 clamp(52px,9vw,124px)/.9 "Cinzel",Georgia,serif;text-transform:uppercase;margin:0 0 22px}
+.title p{max-width:44ch;font-size:17px}
+.title .btns{display:flex;flex-direction:column;gap:10px;max-width:320px;margin-top:22px}
+.hist{margin-top:26px;font-size:15.5px}
+.hist div{padding:6px 0;border-top:1px solid var(--line)}
+
+.world{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px 14px;align-items:center;font-size:15.5px;margin-top:26px}
+.world .nk{color:var(--muted);font-size:13.5px;display:block}
+.relb{position:relative;height:8px;background:var(--tile);border-radius:2px}
+.relb span{position:absolute;top:0;bottom:0;border-radius:2px}
+.relb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.gtabs{display:flex;gap:6px;margin-bottom:10px}
+.nuke{border-top:4px solid var(--alert)}
+.nuke h2{color:var(--alert)}
+.result{margin:4px 0 26px;padding:16px 0;border-top:3px solid var(--text)}
+.result h2{font:700 clamp(28px,4.5vw,46px)/1.05 "Cinzel",Georgia,serif;margin-bottom:8px}
+@media (prefers-reduced-motion: reduce){.tile,.evtrack div{transition:none}}
+.pt-img{display:block;flex:none}
+.who{display:flex;gap:12px;align-items:flex-end}
+.cand.r .who{flex-direction:row-reverse}
+.mate{color:var(--muted);font-size:13.5px;margin-top:3px}
+.ticker{position:fixed;left:0;right:0;bottom:0;z-index:15;display:none;background:var(--text);color:var(--bg);font-size:15.5px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ticker.on{display:flex}
+.ticker .lbl{background:var(--alert);color:#fff;font-weight:700;padding:8px 12px;flex:none}
+.ticker .crawl{overflow:hidden;flex:1;white-space:nowrap}
+.ticker .crawl span{display:inline-block;padding:8px 0 8px 100%;animation:crawl var(--dur,40s) linear infinite}
+@keyframes crawl{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion: reduce){.ticker .crawl span{animation:none;padding-left:12px}}
+body.hasticker{padding-bottom:40px}
+.stars{letter-spacing:1px;font-size:14.5px}
+.cab{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:15.5px}
+.cab .role{color:var(--muted);font-size:13.5px;display:block}
+.cab>div{padding:6px 0;border-top:1px solid var(--line)}
+.look{display:grid;grid-template-columns:140px 1fr;gap:22px;align-items:start}
+@media (max-width:560px){.look{grid-template-columns:1fr}}
+.look .lab{font-size:14.5px;color:var(--muted);margin:10px 0 6px}
+.look .lab:first-child{margin-top:0}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw.on{border-color:var(--text);box-shadow:inset 0 0 0 3px var(--panel)}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow.out{opacity:.45}
+.prow .nm{font-weight:700}
+.prow .sub{font-size:13.5px;color:var(--muted)}
+.prow .dl{font:800 24px/1 "Cinzel",Georgia,serif;text-align:right}
+.prow .dl small{display:block;font:400 11px "EB Garamond",Georgia,serif;color:var(--muted)}
+.lg{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-bottom:14px}
+.grade{font:900 84px/.9 "Cinzel",Georgia,serif}
+.lgbars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:15.5px;margin:14px 0}
+.lgbars .bar2{height:8px;background:var(--tile);border-radius:2px;overflow:hidden}
+.lgbars .bar2 span{display:block;height:100%;background:var(--text)}
+.mrow{display:flex;gap:12px;align-items:center}
+.adv{border-left:3px solid var(--commons);padding:6px 0 6px 12px;font-size:15.5px}
+.advh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:700;font-size:15.5px;z-index:40;transition:transform .35s ease;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.slot .sub{display:block;color:var(--muted);font-size:14.5px}
+.slot .row{display:flex;gap:10px;align-items:center;flex:none}
+.sm{width:auto;padding:9px 14px}
+.proj{padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.ach{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.ach.off{opacity:.45}
+.tlist{list-style:none;margin:0 0 14px;padding:0;font-size:15.5px;max-height:340px;overflow:auto}
+.tlist li{padding:7px 0;border-top:1px solid var(--line)}
+.tlist .w{color:var(--muted);font-size:13.5px;display:block}
+.warb{position:relative;height:10px;background:var(--tile);border-radius:2px;overflow:hidden;margin-top:8px}
+.warb span{position:absolute;left:0;top:0;bottom:0}
+.court{display:flex;gap:6px;flex-wrap:wrap}
+.court span{width:22px;height:22px;border-radius:50%}
 </style>
 </head>
 <body>
-  <main>
-    <img src="/logo.webp" alt="Project Replay">
-    <h1>Claim the Crown</h1>
-    <p>This game is on its way. Check back soon.</p>
-    <a href="/">Back to all games</a>
-  </main>
+<div id="app"></div>
+<div class="scrim" id="scrim"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ticker" id="ticker" aria-hidden="true"><div class="lbl">Hear ye</div><div class="crawl"><span id="tickText"></span></div></div>
+<script>
+
+const STATES=[
+ ["FRM","Frostmark",3,0,0,"W"],["GRW","Greywatch",4,10,0,"NE"],
+ ["PIN","Pinecrest",3,9,1,"NE"],["HIM","Highmoor",4,10,1,"NE"],
+ ["WES","Westerhold",12,0,2,"W"],["STF","Stonefell",4,1,2,"W"],["WOL","Wolfden",4,2,2,"W"],["BAR","Barrowmere",3,3,2,"MW"],["LAK","Lakeholme",10,4,2,"MW"],["KNG","Kingsbridge",19,5,2,"MW"],["ELM","Elmshire",10,6,2,"MW"],["IRV","Ironvale",15,7,2,"MW"],["CRH","Crownhaven",28,8,2,"NE"],["SAL","Saltmere",4,9,2,"NE"],["HAR","Harrowgate",11,10,2,"NE"],
+ ["MIS","Mistvale",8,0,3,"W"],["DUS","Dustmarch",6,1,3,"W"],["HAW","Hawkspire",3,2,3,"W"],["THF","Thornfield",3,3,3,"MW"],["OAK","Oakmere",6,4,3,"MW"],["MIL","Millbrook",11,5,3,"MW"],["RAV","Ravensford",17,6,3,"MW"],["BLK","Blackwater",19,7,3,"NE"],["DOV","Dovershire",14,8,3,"NE"],["WEX","Wexford",7,9,3,"NE"],
+ ["SUN","Sunreach",54,0,4,"W"],["RED","Redrock",6,1,4,"W"],["HPK","Highpeak",10,2,4,"W"],["WHF","Wheatfold",5,3,4,"MW"],["RIV","Riverholt",10,4,4,"MW"],["ASH","Ashbourne",8,5,4,"S"],["COA","Coalridge",4,6,4,"S"],["VAL","Valemont",13,7,4,"S"],["MAR","Marlowe",10,8,4,"NE"],["TID","Tidewick",3,9,4,"NE"],
+ ["EMB","Emberfall",11,1,5,"W"],["SND","Sandmoor",5,2,5,"W"],["PLA","Plainsreach",6,3,5,"MW"],["BRI","Briarwood",6,4,5,"S"],["FER","Fernhallow",11,5,5,"S"],["SOU","Southmark",16,6,5,"S"],["PAL","Palmerston",9,7,5,"S"],["ROY","The Royal City",3,8,5,"NE"],
+ ["RGS","Redgrass",7,3,6,"S"],["MSH","Marshfen",8,4,6,"S"],["WIL","Willowfen",6,5,6,"S"],["HOL","Hollowdale",9,6,6,"S"],["AMB","Amberly",16,7,6,"S"],
+ ["ISL","Isle of Brine",4,0,7,"W"],["LNG","Longreach",40,3,7,"S"],["SMR","Sunmarch",30,8,7,"S"]
+];
+const CAPITAL="ROY";
+const REGIONS={NE:"North",S:"South",MW:"Heartlands",W:"Western Marches"};
+const REGION_U={NE:.68,MW:.45,S:.42,W:.56};
+const RORDER={NE:0,S:1,MW:2,W:3};
+
+const ISSUES=[
+ {id:"econ",name:"Taxes",st:["Tax the great lords to fund the realm","Spread modest levies fairly","Cut the crown's taxes"]},
+ {id:"health",name:"The Church",st:["Curb the Church's lands and power","Respect the Church as it stands","Give the Church more land and say"]},
+ {id:"imm",name:"Serfdom",st:["Free the serfs and grant them rights","Ease the burdens on serfs","Bind the serfs to the land"]},
+ {id:"def",name:"War",st:["Make peace and disband the levies","Keep the levies ready for defense","Raise great armies for conquest"]},
+ {id:"env",name:"Trade",st:["Grant charters to the guilds and towns","Balance the guilds and the lords","Protect the lords' market rights"]},
+ {id:"edu",name:"Justice",st:["Royal courts for every subject","Share justice with the lords","Let each lord judge his own lands"]}
+];
+const ISS=Object.fromEntries(ISSUES.map(i=>[i.id,i]));
+
+const BLOCS=[
+ {id:"urban",name:"Townsfolk",pref:{econ:-.4,health:-.3,imm:-.6,def:-.4,env:-.8,edu:-.6},imp:{econ:.7,health:.4,imm:.5,def:.5,env:.9,edu:.6}},
+ {id:"suburb",name:"Knights",pref:{econ:.3,health:.3,imm:.4,def:.8,env:.3,edu:.2},imp:{econ:.5,health:.4,imm:.4,def:.9,env:.3,edu:.5}},
+ {id:"rural",name:"Peasants",pref:{econ:-.7,health:.4,imm:-.9,def:-.6,env:.1,edu:-.5},imp:{econ:.9,health:.6,imm:1,def:.6,env:.2,edu:.5}},
+ {id:"young",name:"Guildsmen",pref:{econ:-.2,health:-.4,imm:-.3,def:-.5,env:-.9,edu:-.4},imp:{econ:.6,health:.3,imm:.3,def:.3,env:1,edu:.5}},
+ {id:"seniors",name:"Clergy",pref:{econ:.2,health:.95,imm:.3,def:-.2,env:.2,edu:.3},imp:{econ:.4,health:1,imm:.4,def:.4,env:.2,edu:.5}},
+ {id:"workers",name:"Nobles",pref:{econ:.9,health:.1,imm:.9,def:.5,env:.8,edu:.9},imp:{econ:.9,health:.3,imm:.8,def:.6,env:.6,edu:.9}},
+ {id:"business",name:"Merchants",pref:{econ:.3,health:-.5,imm:-.4,def:-.6,env:-.7,edu:-.3},imp:{econ:.9,health:.3,imm:.3,def:.5,env:.9,edu:.4}}
+];
+
+const PARTIES={
+ liberty:{name:"the Old Blood",color:"var(--liberty)",pitch:"The great lords and ancient houses. Low taxes, firm lordship, and a strong sword arm.",pos:{econ:1,health:.5,imm:1,def:.8,env:1,edu:1}},
+ commons:{name:"the Commons League",color:"var(--commons)",pitch:"The towns, guilds, and common folk. Royal courts, free charters, and lighter burdens on the poor.",pos:{econ:-1,health:-.5,imm:-1,def:-.5,env:-1,edu:-1}},
+ frontier:{name:"the Faithful",color:"var(--frontier)",pitch:"The Church and the pious. A realm guided by faith, with a middle road on everything else.",pos:{econ:0,health:1,imm:.3,def:.2,env:0,edu:0}}
+};
+const TRAITS={
+ charismatic:{name:"Silver-tongued",d:"Proclamations land 25% harder. Bonus before the lords."},
+ wonk:{name:"Learned",d:"Big bonus in audiences before the lords. Progresses 20% weaker."},
+ rainmaker:{name:"Wealthy",d:"Raising gold brings in 50% more."},
+ grassroots:{name:"Beloved of the people",d:"Progresses and visits are 50% stronger."},
+ fighter:{name:"Ruthless",d:"Spreading rumors works more often and backfires less."},
+ steady:{name:"Steady hand",d:"Bad news hits you 30% softer."}
+};
+const BGS={
+ governor:{name:"Duke",d:"Extra pull across your home region."},
+ senator:{name:"Courtier",d:"Bonus every time you stand before the lords."},
+ general:{name:"Knight commander",d:"Words about war count 50% more."},
+ founder:{name:"Merchant prince",d:"Start each struggle with 10,000 more crowns."},
+ organizer:{name:"Friend of the commons",d:"Start with fiercer supporters."}
+};
+const PERSONAS={
+ wonk:{label:"a schemer",w:{speech:.6,rally:.18,ads:.14,oppo:.08}},
+ showman:{label:"a crowd-pleaser",w:{speech:.3,rally:.45,ads:.18,oppo:.07}},
+ attack:{label:"ruthless",w:{speech:.35,rally:.22,ads:.15,oppo:.28}}
+};
+const FIRST_M=["Aldric","Edmund","Godfrey","Oswin","Cedric","Leofric","Baldwin","Roderick","Tristan","Alaric","Geoffrey","Osric"];
+const FIRST_F=["Rowena","Isolde","Matilda","Eleanor","Adela","Beatrix","Sibyl","Gwendolyn","Ysolde","Mirabel","Rosamund","Elfreda"];
+const FIRST=[...FIRST_M,...FIRST_F];
+const LAST=["Vane","Ashcombe","Thorne","Blackwood","Harrow","Stormont","Lisle","Wyvern","Dunmore","Corbet","Ravenhurst","Greymantle","Holloway","Marchbank","Redcliffe","Sable","Whitlock","Crane"];
+const DEBATE_WEEKS=[5,10,15];
+const DIFF={
+ easy:{name:"Squire",d:"A clumsy rival claimant and a forgiving realm. You start ahead with a fuller purse, the council is friendly, and the people are patient with you on the throne.",
+  aiActs:2,aiMult:.75,aiNoise:.35,aiWander:.4,aiDebate:-1.5,start:4,cash:10,
+  bill:.1,gevents:.18,fatigue:.15,econVol:2,midPen:-2,challenger:2,change:0,nukeReal:0},
+ normal:{name:"Lord",d:"A capable rival and an even struggle. Once crowned, the realm slowly tires of you, and the lords grow restless.",
+  aiActs:2,aiMult:1,aiNoise:.2,aiWander:.12,aiDebate:0,start:3.5,cash:3,
+  bill:0,gevents:.25,fatigue:.55,econVol:2.5,midPen:-5,challenger:17,change:2.5,nukeReal:.05},
+ hard:{name:"Warlord",d:"A cunning rival who rarely wastes a move. Winning the crown is only the start: the people sour fast, harvests swing wildly, and enemies are everywhere.",
+  aiActs:2,aiMult:1,aiNoise:.08,aiWander:.05,aiDebate:.5,start:1,cash:0,
+  bill:-.1,gevents:.33,fatigue:.75,econVol:3.2,midPen:-8,challenger:24,change:4.5,nukeReal:.12}
+};
+const D=()=>DIFF[(G&&G.diff)||"normal"];
+const NATIONS=[
+ {id:"aurelia",name:"Valoria",kind:"An empire and your oldest ally, a great power",nuclear:true,start:60,trade:.8},
+ {id:"varkos",name:"Drakmor",kind:"A rival kingdom and great power",nuclear:true,start:-30,trade:.5},
+ {id:"tessaly",name:"Ashkar",kind:"A khanate of raiders with a vast army",nuclear:true,start:-55,trade:0},
+ {id:"marenzo",name:"Serrano",kind:"A rich merchant republic",nuclear:false,start:0,trade:1},
+ {id:"kesh",name:"Qarim",kind:"A sultanate of spice and gold traders",nuclear:false,start:10,trade:.7},
+ {id:"solavi",name:"Lirien",kind:"Free islands of sailors and traders",nuclear:false,start:20,trade:.3}
+];
+const NAT=Object.fromEntries(NATIONS.map(n=>[n.id,n]));
+const relLabel=r=>r>=60?"Close ally":r>=25?"Friendly":r>-25?"Neutral":r>-60?"Tense":"Hostile";
+const POW={aurelia:60,varkos:80,tessaly:50,marenzo:55,kesh:40,solavi:30};
+function initNations(){G.nations={};for(const n of NATIONS)G.nations[n.id]=n.start}
+function rel(id,d){G.nations[id]=clamp(G.nations[id]+d,-100,100)}
+function standing(){let t=0;for(const n of NATIONS)t+=G.nations[n.id];return t/NATIONS.length}
+
+const CONTESTS=[
+ {n:"Oakmere moot",st:["OAK"],del:40},
+ {n:"Highmoor council",st:["HIM"],del:40},
+ {n:"Palmerston assembly",st:["PAL"],del:60},
+ {n:"Grand Moot",st:["LNG","SUN","SOU","VAL","HAR","HPK","LAK","FER","HOL","RGS","BRI","RED","PIN","GRW"],del:360}
+];
+const LANES={hardliner:{label:"Zealot",base:24,drift:()=>1.5+rand(-1,1)},moderate:{label:"Moderate",base:22,drift:()=>.5+rand(-1,1.5)},outsider:{label:"Upstart",base:16,drift:()=>rand(-2,4)}};
+const ROLES={state:"Lord Chancellor",treasury:"Lord Treasurer",defense:"Lord Marshal"};
+const ARCH=[{tag:"Seasoned expert",sk:[4,5],lo:[1,3]},{tag:"Loyal friend",sk:[2,3],lo:[4,5]},{tag:"Powerful lord",sk:[3,4],lo:[2,4],congress:3}];
+const DEBTFX={econ:{"-1":-1.5,"0":.5,"1":3},health:{"-1":-1,"0":1,"1":2},imm:{"-1":1,"0":.5,"1":0},def:{"-1":-1.5,"0":.5,"1":3},env:{"-1":1,"0":.5,"1":0},edu:{"-1":3,"0":1,"1":.5}};
+const SKINS=["#F3D5B5","#E6B48A","#C98E62","#A0673F","#744526","#4E2E1A"];
+const HAIRC=["#1E1A18","#4A3122","#8A5A2B","#C9A15A","#9A9A9A","#E4E4E4"];
+const HAIRS=["Shaved","Cropped","Swept","Long","Curled","Braided"];
+const RISKS={0:"Their house has a clean name",.15:"A few whispers about their family",.3:"Some worrying rumors at court",.45:"Their family is tangled in serious scandal"};
+
+const CEVENTS=[
+ {t:"Floods in the South",x:"The rivers have burst their banks across the South. Villages are underwater, and every lord is watching what you do.",o:[
+  ["Ride south and help the flooded villages",m=>bump(m,{pres:{S:6},money:-2,all:.5}),"You spent days among the flooded villages. The South will remember."],
+  ["Send alms and stay on course",m=>{bump(m,{pres:{S:-3}});G.ap+=1},"You gained an extra action this week, but the South felt forgotten."]]},
+ {t:"A careless jest",x:"At a feast, you mocked a rival lord's home. Someone wrote it down, and it is spreading through every hall.",o:[
+  ["Send a public apology",m=>bump(m,{all:-1}),"The apology cost you a little, but the story died fast."],
+  ["Laugh it off",m=>{bump(m,{enth:5,blocs:{suburb:-4,seniors:-3}});follow("secondTape",null,3,5)},"Your supporters roared. Knights and clergy did not."]]},
+ {t:"The guilds offer their backing",x:"The great guilds of the realm offer to declare for you.",o:[
+  ["Accept them before the court",m=>bump(m,{blocs:{young:6,workers:-4}}),"The guildsmen rallied to you. The nobles grew wary."],
+  ["Thank them but keep your distance",m=>bump(m,{blocs:{workers:2,young:-2}}),"You kept your distance, and the nobles took note."]]},
+ {t:"A banker's offer",x:"A wealthy banking house offers to fund your cause in exchange for future favors.",o:[
+  ["Take the gold",m=>{bump(m,{money:10,blocs:{rural:-3,young:-2}});follow("pacAd",null,3,6)},"Ten thousand crowns richer, with grumbling about bought favors."],
+  ["Refuse it",m=>bump(m,{enth:4}),"Your supporters cheered the refusal."]]},
+ {t:"A poor harvest",x:"The harvest has come in thin, and bread prices are climbing. Everyone wants to know what you'll do.",o:[
+  ["Promise to open the granaries",m=>bump(m,{money:-1,blocs:{rural:3,urban:1}}),"The promise played well with peasants and townsfolk."],
+  ["Say the next harvest will be better",m=>bump(m,{blocs:{workers:1,rural:-3}}),"The peasants felt brushed off."]]},
+ {t:"Your betrothed speaks out of turn",x:"Your betrothed made sweeping promises about the serfs before a crowd.",o:[
+  ["Stand behind them",m=>bump(m,{enth:3,blocs:{suburb:-3}}),"Your supporters liked the unity. The knights flinched."],
+  ["Walk it back",m=>bump(m,{enth:-4,blocs:{suburb:2}}),"Moderates were reassured, but your supporters felt let down."]]},
+ {t:"The dowager queen calls",x:"The old king's widow, still beloved, offers to ride beside you through the realm.",o:[
+  ["Ride together",m=>bump(m,{pres:{NE:2,MW:2,S:2,W:2},blocs:{young:-1}}),"Great crowds came out everywhere you rode together."],
+  ["Keep the focus on you",m=>bump(m,{enth:2}),"You kept the focus on your own claim."]]},
+ {t:"Your rival's secret debts",x:"Letters show your rival claimant owes fortunes to foreign bankers.",o:[
+  ["Proclaim it everywhere",m=>{bump(G.opp,{all:-3});bump(m,{blocs:{suburb:-1}});follow("ownFinances",null,2,4)},"The charge landed, though some found it petty."],
+  ["Stay above it",m=>bump(m,{blocs:{suburb:2,seniors:2}}),"The realm appreciated your restraint."]]},
+ {t:"An old land seizure resurfaces",x:"A family claims you took their land unlawfully fifteen years ago.",o:[
+  ["Return the land and apologize",m=>bump(m,{all:-1}),"It was humbling, but the story faded."],
+  ["Deny everything",m=>{if(Math.random()<.6)follow("newEvidence",null,3,5)},"For now, the denial is holding."]]}
+];
+const GEVENTS=[
+ {t:"Famine looms",x:"Two bad harvests in a row have emptied the barns. Hunger is spreading through the countryside.",o:[
+  ["Open the royal granaries",m=>{G.econ+=6;G.debt+=4;bump(m,{blocs:{workers:-2,rural:3}})},"The granaries fed the realm. The treasury is thinner."],
+  ["Keep the stores for the army",m=>{G.econ-=4;bump(m,{blocs:{workers:2,rural:-4}})},"The army is fed. The villages are not."]]},
+ {t:"Valoria's border forts besieged",x:"The empire of Valoria, your oldest ally, is under attack and begs for your aid.",o:[
+  ["Send knights to their aid",m=>{bump(m,{blocs:{suburb:3,workers:2,rural:-3}});rel("aurelia",8);G.debt+=1},"Your knights rode to Valoria's defense."],
+  ["Send envoys instead",m=>{bump(m,{blocs:{rural:2,suburb:-2}});rel("aurelia",-4)},"Valoria wanted swords, not words."]]},
+ {t:"Plague in the towns",x:"A sickness is spreading through the crowded towns of the realm.",o:[
+  ["Seal the towns and send physicians",m=>{bump(m,{all:1});G.econ-=2;G.debt+=1},"Your physicians slowed the sickness. Trade suffered."],
+  ["Let the towns fend for themselves",m=>bump(m,{blocs:{workers:1,urban:-4}}),"The townsfolk will not forget being abandoned."]]},
+ {t:"The steward's theft",x:"Your royal steward is accused of skimming the crown's taxes.",o:[
+  ["Dismiss him",m=>bump(m,{all:-1}),"Quick action limited the damage."],
+  ["Stand by him",m=>{bump(m,{enth:3,blocs:{suburb:-4}});G.congress-=5;addScandal(15);follow("investigation",null,2,4)},"Loyalty cost you on the council and among the knights."]]},
+ {t:"The weavers walk out",x:"The weavers' guild has stopped work across the realm, demanding better terms.",o:[
+  ["Side with the weavers",m=>bump(m,{blocs:{young:5,workers:-4}}),"The guilds won better terms with your backing."],
+  ["Order them back to their looms",m=>{bump(m,{blocs:{workers:3,young:-4}});G.econ+=2},"The looms are running. The guilds are seething."]]},
+ {t:"A trade pact with Serrano",x:"The merchant republic of Serrano offers a sweeping trade pact.",o:[
+  ["Seal the pact",m=>{bump(m,{blocs:{business:4,workers:-3}});G.econ+=3;rel("marenzo",6);G.pres.deals++},"Merchants cheered. The nobles grumbled about foreign goods."],
+  ["Turn it down",m=>{bump(m,{blocs:{workers:3,business:-2}});rel("marenzo",-6)},"You protected the lords' markets."]]},
+ {t:"Salt prices soar",x:"The price of salt has doubled in a season, and no one can preserve their food.",o:[
+  ["Open the royal salt stores",m=>{bump(m,{all:1});G.econ+=1},"Prices eased within weeks."],
+  ["Let the market sort it out",m=>bump(m,{all:-1.5,blocs:{business:1}}),"The common folk were not happy with that answer."]]}
+];
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stanceText=(iss,v)=>ISS[iss].st[v+1];
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const newName=t=>pick(t==="Queen"?FIRST_F:t==="King"?FIRST_M:FIRST)+" "+pick(LAST);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let SLOT=1;
+const SKEY=n=>"claim-the-crown-slot"+n;
+let G=null;
+function save(){try{if(G)localStorage.setItem(SKEY(SLOT),JSON.stringify(G))}catch(e){}}
+function load(n){try{const s=localStorage.getItem(SKEY(n||SLOT));return s?JSON.parse(s):null}catch(e){return null}}
+function wipe(n){try{localStorage.removeItem(SKEY(n||SLOT))}catch(e){}}
+let BYC=null,BYK=null;
+function SBY(){if(BYK!==G.states){BYK=G.states;BYC=Object.fromEntries(G.states.map(s=>[s.id,s]))}return BYC}
+const pref=(b,i)=>G.prefs[b][i];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/* ============ SOUND ============ */
+let AC=null,MUTED=false;
+try{MUTED=localStorage.getItem("ctc-mute")==="1"}catch(e){}
+function tone(f,t0,dur,type="sine",vol=.06,f2){
+  if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,AC.currentTime+t0);
+  if(f2)o.frequency.linearRampToValueAtTime(f2,AC.currentTime+t0+dur);
+  g.gain.setValueAtTime(vol,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.02);
+}
+function sfx(n){
+  if(MUTED)return;
+  try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){return}
+  if(n==="click")tone(700,0,.05,"square",.02);
+  else if(n==="callA")tone(620,0,.09,"sine",.05);
+  else if(n==="callB")tone(410,0,.09,"sine",.05);
+  else if(n==="win")[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,"triangle",.07));
+  else if(n==="lose")[392,330,262].forEach((f,i)=>tone(f,i*.22,.45,"triangle",.06));
+  else if(n==="event"){tone(440,0,.12,"sine",.05);tone(660,.13,.18,"sine",.05)}
+  else if(n==="alarm")for(let i=0;i<4;i++)tone(600,i*.5,.48,"sawtooth",.035,950);
+}
+
+/* ============ PORTRAITS ============ */
+function randLook(){return{skin:ri(0,5),hair:ri(0,5),hc:ri(0,5),glasses:Math.random()<.3}}
+function portrait(L,color,size,crowned){
+  L=L||{skin:1,hair:1,hc:0,glasses:false};
+  const s=SKINS[L.skin],h=HAIRC[L.hc];let back="",top="";
+  if(L.hair===1)top=`<path d="M29 42Q29 18 50 17Q71 18 71 42Q66 29 50 28Q34 29 29 42Z" fill="${h}"/>`;
+  else if(L.hair===2)top=`<path d="M29 44Q28 17 50 16Q72 17 71 44Q69 30 58 27Q46 33 31 34Q30 38 29 44Z" fill="${h}"/>`;
+  else if(L.hair===3){back=`<path d="M27 46Q25 15 50 14Q75 15 73 46L76 74Q67 70 64 62L36 62Q33 70 24 74Z" fill="${h}"/>`;top=`<path d="M29 40Q30 18 50 17Q70 18 71 40Q62 27 50 27Q38 27 29 40Z" fill="${h}"/>`}
+  else if(L.hair===4)top=[[34,30],[42,23],[50,21],[58,23],[66,30],[30,39],[70,39],[38,26],[62,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${h}"/>`).join("");
+  else if(L.hair===5){back=`<circle cx="50" cy="14" r="9" fill="${h}"/>`;top=`<path d="M29 42Q29 18 50 18Q71 18 71 42Q64 28 50 28Q36 28 29 42Z" fill="${h}"/>`}
+  const gl=L.glasses?`<g fill="none" stroke="#1b1b1b" stroke-width="1.6"><circle cx="42" cy="46" r="5.5"/><circle cx="58" cy="46" r="5.5"/><path d="M47.5 46h5"/></g>`:"";
+  const brow=L.hair===0||L.hc>=4?"#5a4030":h;
+  return `<svg class="pt-img" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="pclip"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#pclip)"><rect width="100" height="100" fill="var(--tile)"/>${back}
+  <path d="M10 100Q13 76 38 71L50 80L62 71Q87 76 90 100Z" fill="${color}"/><path d="M33 74Q50 90 67 74L62 70Q50 80 38 70Z" fill="#EDE6D8"/><circle cx="34" cy="78" r="1.6" fill="#2a2a2a"/><circle cx="66" cy="78" r="1.6" fill="#2a2a2a"/><rect x="44" y="60" width="12" height="13" fill="${s}"/>
+  <circle cx="50" cy="88" r="4" fill="#D4AF37" stroke="#8a6d1c" stroke-width="1"/>
+  <ellipse cx="30" cy="48" rx="3.5" ry="5" fill="${s}"/><ellipse cx="70" cy="48" rx="3.5" ry="5" fill="${s}"/>
+  <ellipse cx="50" cy="45" rx="20" ry="23" fill="${s}"/>${top}
+  <circle cx="42" cy="46" r="2" fill="#1b1b1b"/><circle cx="58" cy="46" r="2" fill="#1b1b1b"/>
+  <path d="M38 40h7M55 40h7" stroke="${brow}" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M44 57Q50 61 56 57" stroke="#6b3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>${gl}${crowned?`<path d="M31 26L33 11L41 19L50 8L59 19L67 11L69 26Z" fill="#D4AF37" stroke="#8a6d1c" stroke-width="1.2"/><circle cx="50" cy="20" r="2.2" fill="#B23A48"/>`:""}</g></svg>`;
+}
+const pcol=c=>PARTIES[c.party].color;
+
+/* ============ WORLD ============ */
+function newWorld(){
+  G={phase:"create",diff:"normal",year:1312,cycle:"new",log:[],history:[],legacies:[],used:[],gused:[],follows:[],
+     rules:{},amend:null,flags:{},scandal:0,media:0,projects:[],doneProjects:[],advisors:true,third:null,sotu:null,approval:50,oppApproval:50,econ:50,debt:100,congress:50,coattails:0,shift:0,draft:null,dyn:null,cabinet:null,appoint:[]};
+  G.prefs={};
+  for(const b of BLOCS){G.prefs[b.id]={};for(const i of ISSUES)G.prefs[b.id][i.id]=clamp(b.pref[i.id]+rand(-.2,.2),-1,1)}
+  initNations();G.hostile={};G.cstage={};G.defeated={};G.military=60;G.war=null;G.cd={};G.once={};G.lawsList=[];G.court=initCourt();
+  G.states=STATES.map(([id,name,ev,x,y,r])=>{
+    const u=id===CAPITAL?.97:clamp(REGION_U[r]+rand(-.25,.25)+(ev>=19?.1:0)-(ev<=4?.08:0),.08,.95);
+    const raw={urban:.30*u,suburb:.25,rural:.30*(1-u),young:.08+.06*u,seniors:.12,workers:.14,business:.08};
+    const tot=Object.values(raw).reduce((a,b)=>a+b,0);const mix={};for(const k in raw)mix[k]=raw[k]/tot;
+    return {id,name,ev,x,y,r,u,mix,lean:gauss()*2.5};
+  });
+  newDraft();
+}
+function initCourt(){return shuffle(["liberty","liberty","liberty","liberty","commons","commons","commons","commons","swing"]).map(l=>({name:newName(),lean:l,age:ri(52,84)}))}
+function newDraft(lockParty){
+  const taken=G.cycle==="afterLoss"?G.opp.party:null;
+  let party=lockParty||"liberty";if(party===taken)party="commons";
+  G.draft={name:"",party,bg:"governor",traits:[],home:"RAV",title:"King",age:33,lockName:false,lock:lockParty||null,taken,look:randLook()};
+}
+function baseline(p){
+  const out={};
+  for(const b of BLOCS){let s=0,w=0;for(const i of ISSUES){const imp=b.imp[i.id];s+=imp*(1-Math.abs(PARTIES[p].pos[i.id]-pref(b.id,i.id))/2);w+=imp}out[b.id]=25+50*(s/w)}
+  return out;
+}
+function makeCand(o){
+  return {title:o.title||pick(["King","Queen"]),age:o.age||ri(24,38),heir:null,name:o.name,party:o.party,bg:o.bg,traits:o.traits,home:o.home,ai:!!o.ai,persona:o.persona||null,look:o.look||randLook(),
+    fav:baseline(o.party),stated:{},said:{},enth:60+(o.bg==="organizer"?10:0),money:20+(o.bg==="founder"?10:0),
+    pres:{NE:0,MW:0,S:0,W:0},spres:{},incumbent:false,terms:0,mate:null};
+}
+function genOpponent(myParty,force){
+  const party=force||(myParty==="liberty"?"commons":myParty==="commons"?"liberty":pick(["liberty","commons"]));
+  const big=G.states.filter(s=>s.ev>=8&&s.id!==(G.me&&G.me.home));
+  const tt=pick(["King","Queen"]);
+  const c=makeCand({title:tt,name:newName(tt),party,bg:pick(Object.keys(BGS)),traits:shuffle(Object.keys(TRAITS)).slice(0,2),home:pick(big).id,ai:true,persona:pick(Object.keys(PERSONAS))});
+  const m=genMate([c.home,G.me?G.me.home:""]);const r=pick(Object.keys(REGIONS));m.perk={type:"region",r,label:`Popular across the ${REGIONS[r]}`};m.risk=0;c.mate=m;
+  return c;
+}
+function shadowCand(){
+  const p=G.me.party==="commons"?"liberty":"commons";
+  return {name:"A rival claimant of "+PARTIES[p].name,party:p,fav:baseline(p),enth:60,pres:{NE:0,MW:0,S:0,W:0},spres:{},home:null,bg:null,incumbent:false,mate:null};
+}
+const PERKS=[
+ ()=>{const r=pick(Object.keys(REGIONS));return{type:"region",r,label:`Popular across the ${REGIONS[r]}`}},
+ ()=>{const b=pick(BLOCS);return{type:"bloc",b:b.id,label:`Beloved by ${b.name.toLowerCase()}`}},
+ ()=>({type:"debater",label:"Their house champion should win the tourney"}),
+ ()=>({type:"money",label:"Brings a rich dowry of 8,000 crowns"})
+];
+function genMate(ex){const st=pick(G.states.filter(s=>s.ev>=5&&!ex.includes(s.id)));return{name:newName(),state:st.id,perk:pick(PERKS)(),risk:pick([.15,.3,.45]),look:randLook()}}
+function genMates(){const ex=[G.me.home],out=[];for(let i=0;i<3;i++){const m=genMate(ex);ex.push(m.state);out.push(m)}out[ri(0,2)].risk=0;return out}
+
+/* ============ MODEL ============ */
+function margin(s,a,b,noInc){
+  let m=0;for(const bl of BLOCS)m+=s.mix[bl.id]*(a.fav[bl.id]-b.fav[bl.id]);
+  m=m*.7+s.lean+G.shift;
+  m+=clamp((a.pres[s.r]-b.pres[s.r])*.45,-8,8);
+  m+=clamp(((a.spres&&a.spres[s.id])||0)-((b.spres&&b.spres[s.id])||0),-12,12)*.5;
+  const by=SBY();
+  if(a.home===s.id)m+=5; if(b.home===s.id)m-=5;
+  if(a.home&&by[a.home].r===s.r)m+=a.bg==="governor"?3:1.5;
+  if(b.home&&by[b.home].r===s.r)m-=b.bg==="governor"?3:1.5;
+  for(const [c,sg] of [[a,1],[b,-1]]){const mt=c.mate;if(!mt)continue;if(mt.state===s.id)m+=2*sg;if(mt.perk&&mt.perk.type==="region"&&mt.perk.r===s.r)m+=1.5*sg}
+  m+=(a.enth-b.enth)*.08;
+  if(G.third&&G.phase!=="govern")m+=G.third.share*(1-2*G.third.pullMe);
+  if(!noInc){
+    if(a.incumbent)m+=(G.approval-50)*.2;
+    if(b.incumbent)m-=(G.oppApproval-50)*.2;
+    m+=G.coattails||0;
+  }
+  return m;
+}
+const foe=()=>G.phase==="govern"?shadowCand():G.opp;
+function margins(){const b=foe(),o={};for(const s of G.states)o[s.id]=margin(s,G.me,b);return o}
+function natMargin(M){let t=0;for(const s of G.states)t+=s.ev*M[s.id];return t/538}
+function calcApproval(){
+  let t=0;for(const s of G.states){let f=0;for(const b of BLOCS)f+=s.mix[b.id]*G.me.fav[b.id];t+=f*s.ev}
+  const avg=t/538,honey=G.gweek<7?(7-G.gweek)/7*6:0;
+  G.approval=clamp(50+(avg-50)*1.4+(G.econ-50)*.35+honey+standing()*.04+(G.media||0)*.06,8,90);
+}
+function bump(c,f){
+  const md=G&&c===G.me?1-(G.media||0)/120:1;
+  const soft=v=>v<0?((c.traits&&c.traits.includes("steady"))?v*.7:v)*md:v;
+  if(f.all)for(const b of BLOCS)c.fav[b.id]=clamp(c.fav[b.id]+soft(f.all),5,95);
+  if(f.blocs)for(const k in f.blocs)c.fav[k]=clamp(c.fav[k]+soft(f.blocs[k]),5,95);
+  if(f.enth)c.enth=clamp(c.enth+soft(f.enth),10,100);
+  if(f.money)c.money=Math.max(0,c.money+f.money);
+  if(f.pres)for(const r in f.pres)c.pres[r]+=f.pres[r];
+}
+function speechEffect(iss,v){
+  const out={win:[],lose:[]};
+  for(const b of BLOCS){const d=b.imp[iss]*(1-Math.abs(v-pref(b.id,iss)));if(d>.2)out.win.push(b.name);else if(d<-.15)out.lose.push(b.name)}
+  return out;
+}
+function applySpeech(c,iss,v,mult){
+  const n=c.said[iss]||0;let k=mult/(1+.35*n);
+  if(c.traits.includes("charismatic"))k*=1.25;
+  if(c.bg==="general"&&iss==="def")k*=1.5;
+  for(const b of BLOCS){const f=c.fav[b.id];let d=b.imp[iss]*3.5*k*(1-Math.abs(v-pref(b.id,iss)));d*=d>0?(95-f)/45:(f-5)/45;c.fav[b.id]=clamp(f+d,5,95)}
+  const notes=[];
+  if(c.stated[iss]!==undefined&&c.stated[iss]!==v){bump(c,{all:-2,enth:-2});notes.push("flip")}
+  const dp=Math.abs(v-PARTIES[c.party].pos[iss]);
+  if(dp>=1.5){c.enth=clamp(c.enth-6,10,100);notes.push("break")}else if(dp<.5)c.enth=clamp(c.enth+2,10,100);
+  c.stated[iss]=v;c.said[iss]=n+1;
+  return notes;
+}
+function log(text){G.log.unshift({w:whenShort(),text});G.log=G.log.slice(0,40)}
+function whenShort(){
+  if(G.phase==="govern")return `Reign year ${Math.floor((G.gweek-1)/12)+1}, ${MONTHS[(G.gweek-1)%12]}`;
+  if(G.phase==="primary")return `Faction council, week ${G.primary.week}`;
+  if(G.phase==="campaign"||G.phase==="eday")return `Struggle for the crown, week ${G.week}`;
+  return String(G.year);
+}
+function follow(k,arg,a,b){const g=G.phase==="govern";G.follows.push({at:(g?G.gweek:G.week)+ri(a,b),ph:g?"g":"c",k,arg})}
+function dueFollow(ph,now){const i=G.follows.findIndex(f=>f.ph===ph&&f.at<=now);if(i<0)return false;const f=G.follows.splice(i,1)[0];G.dyn={k:f.k,arg:f.arg};return true}
+const cm=r=>G.cabinet&&G.cabinet[r]?G.cabinet[r].skill-3:-1.5;
+
+/* ============ CAMPAIGN ACTIONS ============ */
+function doRally(c,r){let k=5;if(c.traits.includes("grassroots"))k*=1.5;if(c.traits.includes("wonk"))k*=.8;c.pres[r]+=k;bump(c,{enth:3})}
+function doVisit(c,id){let k=6;if(c.traits.includes("grassroots"))k*=1.5;c.spres[id]=(c.spres[id]||0)+k;c.money=Math.max(0,c.money-1);bump(c,{enth:1})}
+function doAds(c,r){c.money-=5;c.pres[r]+=4;bump(c,{blocs:{suburb:1,seniors:.5}})}
+function doFund(c){const amt=c.traits.includes("rainmaker")?9:6;c.money+=amt;bump(c,{blocs:{young:-1}});return amt}
+function doOppo(c,o){
+  c.money-=3;const f=c.traits.includes("fighter");const r=Math.random();
+  if(r<(f?.65:.5)){bump(o,{all:-3,enth:-2});return "hit"}
+  if(r>(f?.9:.8)){bump(c,{all:-2});return "backfire"}
+  return "miss";
+}
+
+/* ============ AI ============ */
+function swingWeights(){const M=margins(),w={};for(const s of G.states)w[s.id]=s.ev/(1+Math.abs(M[s.id])/3);return w}
+function aiScore(c,iss,v,W){
+  let sc=0,T=0;
+  for(const s of G.states){let x=0;for(const b of BLOCS)x+=s.mix[b.id]*b.imp[iss]*(1-Math.abs(v-pref(b.id,iss)));sc+=W[s.id]*x;T+=W[s.id]}
+  sc/=T;
+  if(c.stated[iss]!==undefined&&c.stated[iss]!==v)sc-=.3;
+  if(Math.abs(v-PARTIES[c.party].pos[iss])>=1.5)sc-=.25;
+  return sc/(1+.35*(c.said[iss]||0));
+}
+function aiBestStance(c,iss,W){W=W||swingWeights();let best=0,bs=-9;for(const v of[-1,0,1]){const s=aiScore(c,iss,v,W)+rand(0,.03);if(s>bs){bs=s;best=v}}return best}
+function aiRegion(c,W){if(Math.random()<D().aiWander)return pick(Object.keys(REGIONS));let best="MW",bs=-1;for(const r in REGIONS){let s=0;for(const st of G.states)if(st.r===r)s+=W[st.id];s*=1+(G.me.pres[r]-c.pres[r])/15;if(s>bs){bs=s;best=r}}return best}
+function aiState(W){let best=null,bs=-1;for(const s of G.states){const v=W[s.id]*(Math.random()<D().aiWander?Math.random():1);if(v>bs){bs=v;best=s.id}}return best}
+function aiTurn(){
+  const c=G.opp,o=G.me,by=SBY();
+  for(let k=0;k<D().aiActs;k++){
+    const W=swingWeights();let act;
+    if(c.money<5)act="fund";
+    else{const w=PERSONAS[c.persona].w;let r=Math.random();act="speech";for(const a in w){r-=w[a];if(r<=0){act=a;break}}
+      if(act==="ads"&&c.money<5)act="rally";if(act==="oppo"&&c.money<3)act="speech"}
+    if(act==="speech"){
+      let bi="econ",bv=0,bs=-9;
+      for(const i of ISSUES)for(const v of[-1,0,1]){const s=aiScore(c,i.id,v,W)+rand(0,.05+D().aiNoise);if(s>bs){bs=s;bi=i.id;bv=v}}
+      applySpeech(c,bi,bv,D().aiMult);log(`${c.name} proclaimed on ${ISS[bi].name.toLowerCase()}: “${stanceText(bi,bv)}.”`);
+    }else if(act==="rally"){
+      if(Math.random()<.5){const id=aiState(W);doVisit(c,id);log(`${c.name} rode through ${by[id].name} winning over its lords.`)}
+      else{const r=aiRegion(c,W);doRally(c,r);log(`${c.name} made a grand progress through the ${REGIONS[r]}.`)}
+    }else if(act==="ads"){const r=aiRegion(c,W);doAds(c,r);log(`${c.name} sent heralds across the ${REGIONS[r]}.`)}
+    else if(act==="fund"){doFund(c);log(`${c.name} spent a day raising gold.`)}
+    else{const res=doOppo(c,o);log(res==="hit"?`${c.name}'s agents spread a damaging rumor about you. It stung.`:res==="backfire"?`${c.name}'s slander against you backfired.`:`${c.name} spread a rumor that went nowhere.`)}
+  }
+}
+function perf(c,iss){let p=rand(0,10);if(c.traits.includes("charismatic"))p+=2.5;if(c.traits.includes("wonk"))p+=3;if(c.bg==="senator")p+=2;if(c.bg==="general"&&iss==="def")p+=2;return p}
+
+/* ============ CLAIM + FACTION COUNCIL ============ */
+function calibrate(){G.shift=0;let t=0;for(const s of G.states)t+=s.ev*margin(s,G.me,G.opp,true);G.shift=-t/538+gauss()*1.5+D().start}
+const houseOf=name=>name.split(" ").slice(-1)[0];
+function announce(){
+  const d=G.draft;
+  const me=makeCand({name:(d.name||"").trim()||newName(d.title),party:d.party,bg:d.bg,traits:d.traits.slice(),home:d.home,look:{...d.look},title:d.title,age:d.age});
+  G.media=0;G.scandal=0;G.third=null;
+  const prev=G.opp;G.me=me;
+  if(G.cycle==="heir"){
+    if(G.rules.noTermLimit){
+      G.opp=genOpponent(me.party);G.coattails=0;G.night={ev:[430,108]};
+      me.mate=genMate([me.home]);me.mate.perk=null;me.mate.risk=0;
+      log(`By the law of primogeniture, ${me.name} inherits the crown without challenge.`);
+      G.history.push({year:G.year,name:me.name,party:me.party,you:true,ev:[538,0],inherited:true});
+      takeOath();return;
+    }
+    G.opp=genOpponent(me.party);G.coattails=(G.lastApproval-50)*.12;
+    calibrate();resetForCampaign(me);G.phase="mate";G.mateOpts=genMates();save();render();return;
+  }
+  if(G.cycle==="afterLoss"&&prev){G.opp=genOpponent(me.party,prev.party!==me.party?prev.party:null);G.coattails=-(G.oppApproval-50)*.12}
+  else if(G.cycle==="open"&&G.sitting){G.opp=genOpponent(me.party);G.coattails=(me.party===G.sitting.party?1:-1)*(G.sitting.approval-50)*.12}
+  else{G.opp=genOpponent(me.party);G.coattails=0}
+  G.sitting=null;
+  calibrate();startPrimary();
+}
+function resetForCampaign(c){c.money=Math.max(5,20+(c.bg==="founder"?10:0)+(c.ai?0:D().cash));c.pres={NE:0,MW:0,S:0,W:0};c.spres={};c.said={}}
+function startPrimary(){
+  const me=G.me;me.money=6+(me.bg==="founder"?6:0);
+  const adj=G.diff==="easy"?-4:G.diff==="hard"?3:0;
+  G.primary={week:1,boost:0,me:{sup:24+(me.bg==="senator"||me.bg==="governor"?2:0),del:0},
+    rivals:shuffle(Object.keys(LANES)).map(l=>({name:newName(),lane:l,sup:LANES[l].base+rand(-3,3)+adj,del:0,out:false,look:randLook()})),results:[]};
+  G.phase="primary";G.ap=2;G.dyn=null;G.follows=[];G.sel=null;
+  log(`${me.name} seeks to become the champion of ${PARTIES[me.party].name}.`);
+  save();render();
+}
+const activeR=()=>G.primary.rivals.filter(r=>!r.out);
+const purity=(iss,v)=>1-Math.abs(v-PARTIES[G.me.party].pos[iss]);
+function primaryReact(iss,v){const p=purity(iss,v);return p>.9?"Your faction will love this.":p>.4?"Your faction is lukewarm on this.":"Your faction will hate this."}
+function primarySpeech(iss,v){applySpeech(G.me,iss,v,1);const d=(5*purity(iss,v)-2)*(G.me.traits.includes("charismatic")?1.2:1);G.primary.me.sup=Math.max(3,G.primary.me.sup+d);return d}
+function endPrimaryWeek(){
+  const P=G.primary,C=CONTESTS[P.week-1];
+  for(const r of activeR())r.sup=Math.max(4,r.sup+LANES[r.lane].drift());
+  const ent=[{ref:P.me,name:G.me.name,s:Math.max(1,P.me.sup+P.boost+gauss()*4)},...activeR().map(r=>({ref:r,name:r.name,s:Math.max(1,r.sup+gauss()*4)}))];
+  const tot=ent.reduce((a,e)=>a+e.s*e.s,0);
+  for(const e of ent)e.ref.del+=Math.round(C.del*e.s*e.s/tot);
+  const win=ent.reduce((a,b)=>b.s>a.s?b:a);win.ref.sup+=4;
+  const you=win.ref===P.me;P.results.push({c:C.n,winner:win.name,you,st:C.st});
+  log(you?`You carried the ${C.n}.`:`${win.name} carried the ${C.n}.`);sfx(you?"win":"lose");
+  if(P.week===2||P.week===3){const act=activeR();if(act.length>1){const lo=act.reduce((a,b)=>b.sup<a.sup?b:a);lo.out=true;P.me.sup+=lo.sup*.4;const rest=activeR();for(const r of rest)r.sup+=lo.sup*.6/rest.length;log(`${lo.name} withdrew from the contest.`)}}
+  P.boost=0;P.week++;G.ap=2;
+  if(P.week>4){const top=Math.max(...P.rivals.map(r=>r.del));G.dyn={k:"primaryResult",arg:{won:P.me.del>=top}}}
+  else if(P.week===2)G.dyn={k:"pdebate",arg:pick(ISSUES).id};
+  save();render();
+}
+function primaryLoss(){
+  const P=G.primary,nom=P.rivals.reduce((a,b)=>b.del>a.del?b:a);
+  let p=.5+(G.coattails||0)/30;
+  const pw=Math.random()<clamp(p,.15,.85),ev=ri(275,380),yrs=ri(6,20);
+  G.history.push({year:G.year,name:pw?nom.name:G.opp.name,party:pw?G.me.party:G.opp.party,you:false,ev:[ev,538-ev]});
+  G.lostPrimary={nominee:nom.name,pw,party:G.me.party,opp:G.opp.name,yrs};
+  G.year+=yrs;G.primary=null;
+  if(pw){G.sitting={name:nom.name,party:G.me.party,approval:clamp(50+gauss()*8,32,68)};G.cycle="open"}
+  else{G.opp.incumbent=true;G.oppApproval=clamp(47+gauss()*7,30,68);G.cycle="afterLoss";G.sitting=null;G.usurpYears=yrs}
+  G.phase="wilderness";
+}
+function pickMate(i){
+  const m=G.mateOpts[i],by=SBY();G.me.mate=m;
+  if(m.perk.type==="bloc")bump(G.me,{blocs:{[m.perk.b]:6}});
+  if(m.perk.type==="money")G.me.money+=8;
+  G.me.money=Math.max(5,G.me.money+16+D().cash);G.mateOpts=null;
+  log(`You are betrothed to ${m.name} of ${by[m.state].name}.`);
+  startCampaign();
+}
+
+/* ============ THE STRUGGLE FOR THE CROWN ============ */
+function startCampaign(){
+  G.phase="campaign";G.week=1;G.ap=2;G.debate=null;G.dyn=null;G.night=null;G.sel=null;G.used=[];G.follows=[];G.primary=null;
+  const mt=G.me.mate;if(mt&&mt.risk&&Math.random()<mt.risk)G.follows.push({at:ri(6,13),ph:"c",k:"mateScandal",arg:null});
+  maybeThird();
+  log(`The struggle for the crown begins: ${G.me.name} of ${PARTIES[G.me.party].name} against ${G.opp.name} of ${PARTIES[G.opp.party].name}.`);
+  save();render();
+}
+function endWeek(){
+  aiTurn();
+  for(const c of[G.me,G.opp]){for(const r in c.pres)c.pres[r]*=.85;for(const k in c.spres)c.spres[k]*=.85;c.enth+=(60-c.enth)*.03}
+  if(G.third)G.third.share=clamp(G.third.share+gauss()*.8-.15,2,20);
+  G.week++;
+  if(G.week>16){G.phase="eday";G.dyn=null;save();render();return}
+  G.ap=2;
+  if(DEBATE_WEEKS.includes(G.week))G.debate={n:DEBATE_WEEKS.indexOf(G.week)+1,topics:shuffle(ISSUES.map(i=>i.id)).slice(0,3),i:0,last:null};
+  else if(G.week===8){
+    const mp=G.me.mate&&G.me.mate.perk&&G.me.mate.perk.type==="debater"?.75:.5;
+    const win=Math.random()<mp;bump(win?G.me:G.opp,{all:1.5,enth:2});G.dyn={k:"vpdebate",arg:{win}};sfx("event");
+  }
+  else if(dueFollow("c",G.week))sfx("event");
+  else if(Math.random()<.35){const pool=CEVENTS.map((e,i)=>i).filter(i=>!G.used.includes(i));if(pool.length){const k=pick(pool);G.used.push(k);G.dyn={k:"cev",arg:k};sfx("event")}}
+  save();render();
+}
+
+/* ============ THE LORDS DECLARE ============ */
+function startNight(){
+  const sw=gauss()*2,res={};for(const s of G.states)res[s.id]=margin(s,G.me,G.opp)+sw+gauss()*2.5;
+  const order=[...G.states].sort((a,b)=>RORDER[a.r]-RORDER[b.r]||a.x-b.x||a.y-b.y).map(s=>s.id);
+  G.night={res,order,shown:0,done:false};G.phase="night";save();render();tick();
+}
+function tick(){
+  if(!G.night||G.night.done)return;
+  if(G.night.shown>=G.night.order.length){finishNight();return}
+  const id=G.night.order[G.night.shown];G.night.shown++;sfx(G.night.res[id]>0?"callA":"callB");
+  render();setTimeout(tick,reduced?15:130);
+}
+function nightTotals(){
+  const by=SBY();let a=0,b=0;
+  for(let k=0;k<G.night.shown;k++){const id=G.night.order[k];if(G.night.res[id]>0)a+=by[id].ev;else b+=by[id].ev}
+  return [a,b];
+}
+function finishNight(){
+  if(G.night.done)return;
+  G.night.shown=G.night.order.length;
+  const [a,b]=nightTotals(),pop=natMargin(G.night.res);
+  G.night.done=true;G.night.win=a>b||(a===b&&pop>0);G.night.ev=[a,b];G.night.pop=pop;
+  if(G.night.win&&G.third)G.flags.thirdWin=true;
+  const w=G.night.win?G.me:G.opp;
+  G.history.push({year:G.year,name:w.name,party:w.party,you:G.night.win,ev:G.night.win?[a,b]:[b,a]});
+  log(G.night.win?`The realm declared for you, ${a} banners to ${b}.`:`The realm declared for ${G.opp.name}, ${b} banners to ${a}.`);
+  sfx(G.night.win?"win":"lose");save();render();
+}
+
+/* ============ THE REIGN ============ */
+function genNominees(){return shuffle(ARCH).map(a=>({name:newName(),tag:a.tag,skill:ri(...a.sk),loyalty:ri(...a.lo),congress:a.congress||0,look:randLook()}))}
+function addAppoint(r){if(!G.appoint.includes(r))G.appoint.push(r);G.nominees=G.nominees||{};G.nominees[r]=genNominees()}
+function appoint(i){const r=G.appoint[0],n=G.nominees[r][i];G.cabinet[r]=n;if(n.congress)G.congress=clamp(G.congress+n.congress,15,85);G.appoint.shift();log(`${n.name} is your new ${ROLES[r]}.`)}
+const curAge=()=>G.me.age+Math.floor(((G.gweek||1)-1)/12);
+const reignYear=()=>G.year+Math.floor(((G.gweek||1)-1)/12)+1;
+const heirAge=()=>G.me.heir?reignYear()-G.me.heir.born:0;
+function newHeir(){const t=pick(["King","Queen"]);return{title:t,name:newName(t).split(" ")[0]+" "+houseOf(G.me.name),born:reignYear()-ri(0,6),look:randLook()}}
+function takeOath(){
+  G.me.incumbent=true;G.me.terms=1;G.opp.incumbent=false;G.coattails=0;
+  G.dynasty=G.cycle==="heir"?(G.dynasty||1)+1:1;
+  const [a]=G.night.ev;
+  Object.assign(G,{cd:{},once:{},nextCase:ri(6,10),monthly:true,phase:"govern",gweek:1,ap:3,dyn:null,notice:null,nextAddress:1,nextTour:1,spot:0,nextLeaders:1,nextPress:1,budgetYear:0,shook:false,midBoost:0,traded:[],armsDeal:false,nuke:null,nukeWeek:ri(18,60),follows:[]});
+  G.congress=clamp(46+(a-270)/7+gauss()*3,28,72);
+  G.cabinet={state:null,treasury:null,defense:null};G.appoint=[];for(const r in ROLES)addAppoint(r);
+  G.pres=newPres(G.me);G.lawsList=[];
+  if(!G.me.heir)G.me.heir=newHeir();
+  G.scandal=0;G.impeachedTerm=false;G.sotu=null;
+  tl(`Crowned with ${a} banners declaring for the new ${G.me.title.toLowerCase()}.`);
+  calcApproval();log(`${G.me.name} was crowned. Long live the ${G.me.title.toLowerCase()}!`);
+  save();render();
+}
+function concede(){
+  const yrs=ri(6,20);G.usurpYears=yrs;
+  G.opp.incumbent=true;G.me.incumbent=false;
+  G.oppApproval=clamp(47+gauss()*7,30,68);G.year+=yrs;G.cycle="afterLoss";G.phase="wilderness";save();render();
+}
+function deathChance(){const a=curAge();return (a<40?.0012:a<50?.0025:a<60?.005:a<70?.01:a<80?.02:.04)+(G.war?.002:0)}
+function monarchDies(how){
+  const me=G.me,yrs=Math.floor((G.gweek-1)/12)+1,age=curAge(),h=me.heir||newHeir();
+  resolveSotu();
+  if(G.war){const n=NAT[G.war.id];G.war=null;log(`The war with ${n.name} ended in a truce as the crown changed hands.`)}
+  if(G.amend)amendResolveAll();
+  G.lastApproval=G.approval;
+  if(G.pres)G.pres.died=how;
+  finalizeLegacy(how);
+  const ny=G.year+yrs;
+  G.heirInfo={name:h.name,title:h.title||"King",look:h.look,party:me.party,home:me.home,age:Math.max(16,ny-h.born)};
+  G.year=ny;
+  const lead=how==="abdicated"?`${me.title} ${me.name} has given up the throne after ${yrs} years.`:`${me.title} ${me.name} has died at ${age}, after ${yrs} years on the throne. The realm mourns.`;
+  G.notice={t:how==="abdicated"?"The crown passes":`The ${me.title.toLowerCase()} is dead`,x:`${lead} ${G.rules.noTermLimit?`By the law of primogeniture, ${h.name} inherits the crown.`:`Now ${h.name} must win the realm's support against a rival claimant.`}`,btn:"Prepare your heir",act:"heir"};
+  log(how==="abdicated"?`${me.name} abdicated.`:`${me.name} has died.`);sfx("lose");
+}
+function nextGovWeek(){
+  const tm=cm("treasury"),DF=D();
+  G.econ=clamp(G.econ+(50-G.econ)*.08+gauss()*DF.econVol+tm*.25,5,95);
+  G.debt=Math.max(40,G.debt+.11-.04*tm+(G.econ<40?.17:0)+(G.debt>130?.13:0));
+  if(G.debt>120)G.econ-=(G.debt-120)*.017;else if(G.debt<90)G.econ+=.2;
+  if(G.econ>55)G.debt=Math.max(40,G.debt-(G.econ-55)*.017);
+  G.military=clamp(G.military-.09+.04*cm("defense"),20,100);
+  const base=baseline(G.me.party);for(const b of BLOCS)G.me.fav[b.id]=clamp(G.me.fav[b.id]+(base[b.id]-G.me.fav[b.id])*.043-DF.fatigue,5,95);
+  G.scandal=Math.max(0,(G.scandal||0)-.6);
+  G.me.enth+=(60-G.me.enth)*.08;for(const r in G.me.pres)G.me.pres[r]*=.65;G.spot=Math.max(0,(G.spot||0)-.2);
+  let tr=0;
+  for(const n of NATIONS){const dz=G.defeated[n.id];tr+=(dz?.2:n.trade)*G.nations[n.id];G.nations[n.id]+=((dz?30:n.start)-G.nations[n.id])*.043;
+    if(!dz&&G.nations[n.id]<-60)G.hostile[n.id]=(G.hostile[n.id]||0)+1;
+    else{G.hostile[n.id]=Math.max(0,(G.hostile[n.id]||0)-1);if(!G.hostile[n.id])G.cstage[n.id]=0}}
+  G.econ=clamp(G.econ+tr/100*.35,5,95);
+  if(G.rules.congressLimit)G.congress+=((50+(G.approval-50)*.6)-G.congress)*.04;
+  G.congress=clamp(G.congress,15,85);
+  G.gweek++;G.ap=3;calcApproval();
+  const P=G.pres;P.weeks++;P.appSum+=G.approval;P.econSum+=G.econ;
+  if(G.gweek%48===1&&G.gweek>1){G.once={};G.shook=false;G.traded=[];G.impeachedTerm=false;G.armsDeal=false}
+  if(G.gweek>1&&(G.gweek-1)%12===0)for(const j of G.court)if(j){j.age++;j.served=(j.served||0)+1}
+  if(Math.random()<deathChance()){monarchDies("died");return true}
+  if(warTick())return true;
+  if(projectTick())return true;
+  if(amendTick())return true;
+  if(G.gweek===G.nukeWeek){G.nukeWeek=G.gweek+ri(48,96);if(startNuke()!==false)return true}
+  if(G.gweek%24===0){
+    const before=G.congress;G.congress=clamp(50+(G.approval-50)*(G.rules.congressLimit?1.2:.8)+gauss()*(G.rules.congressLimit?8:5)+DF.midPen+(G.midBoost||0),18,80);G.midBoost=0;
+    G.notice={t:"The Great Council meets",x:`The great lords gathered to weigh your rule. With ${Math.round(G.approval)}% of the realm behind you, your support on the royal council moved from ${Math.round(before)}% to ${Math.round(G.congress)}%. Decrees will be ${G.congress>before?"easier":"harder"} to pass.`,btn:"Back to ruling",act:"closeNotice"};
+    log(`The Great Council met. The royal council is now ${Math.round(G.congress)}% with you.`);tl(`The Great Council left the royal council ${Math.round(G.congress)}% on your side.`);return true;
+  }
+  if(dueFollow("g",G.gweek)){sfx("event");return true}
+  if(G.gweek>1&&(G.gweek-1)%12===0){resolveSotu();G.dyn={k:"sotu",arg:null};sfx("event");return true}
+  if(!G.impeachedTerm&&G.scandal>=50&&G.congress<55&&Math.random()<(G.scandal-40)/120){G.impeachedTerm=true;G.dyn={k:"impeach",arg:null};sfx("alarm");return true}
+  if(G.rules.courtLimit){const i=G.court.findIndex(j=>j&&(j.served||0)>=18);if(i>=0){const j=G.court[i];G.court[i]=null;log(`Bishop ${j.name} reached the 18-year limit and stepped down.`);G.dyn={k:"scvacancy",arg:i};sfx("event");return true}}
+  for(let i=0;i<G.court.length;i++){const j=G.court[i];if(!j)continue;const p=j.age>=80?.017:j.age>=72?.0065:.0017;if(Math.random()<p){G.court[i]=null;log(`Bishop ${j.name} has died, leaving a seat empty on the bishops' council.`);G.dyn={k:"scvacancy",arg:i};sfx("event");return true}}
+  if(G.lawsList.length&&G.gweek>=G.nextCase){G.nextCase=G.gweek+ri(5,8);const pool=[...G.lawsList,...G.lawsList.filter(l=>l.type==="order")];const law=pick(pool);const n=G.court.filter(Boolean).length;G.dyn={k:"sccase",arg:{...law,up:ruling(law.iss,law.v),n}};sfx("event");return true}
+  for(const n of NATIONS){const h=G.hostile[n.id]||0,st=G.cstage[n.id]||0,nx=[5,11,18][st];if(nx&&h>=nx){G.cstage[n.id]=st+1;G.dyn={k:"crisis",arg:{id:n.id,stage:st+1}};sfx("event");return true}}
+  if(((G.gweek-1)%12)+1===7){const hosts=NATIONS.filter(n=>G.nations[n.id]>-25);G.dyn={k:"summit",arg:(hosts.length?pick(hosts):NATIONS[0]).id};sfx("event");return true}
+  for(const r in ROLES){const c=G.cabinet[r];if(!c)continue;
+    if(G.approval<35&&c.loyalty<=2&&Math.random()<.05){G.dyn={k:"resign",arg:r};sfx("event");return true}
+    if(Math.random()<Math.max(0,3-c.loyalty)*.017){G.dyn={k:"leak",arg:r};sfx("event");return true}}
+  if(G.gweek>2&&Math.random()<.12){const iss=pick(ISSUES).id,other=G.me.party==="commons"?"liberty":"commons",pp=Math.random()<.6?other:G.me.party;G.dyn={k:"veto",arg:{iss,v:clamp(Math.round(PARTIES[pp].pos[iss]),-1,1)||0}};sfx("event");return true}
+  if(G.gweek>6&&Math.random()<.05){G.dyn={k:"pardon",arg:pick(["ally","star","rival","clemency"])};sfx("event");return true}
+  if(Math.random()<DF.gevents){const pool=GEVENTS.map((e,i)=>i).filter(i=>!G.gused.includes(i));if(!pool.length)G.gused=[];const k=pick(pool.length?pool:GEVENTS.map((e,i)=>i));G.gused.push(k);G.dyn={k:"gev",arg:k};sfx("event");return true}
+  return false;
+}
+function spotMult(){return 1/(1+.5*(G.spot||0))}
+function startReelect(){resetForCampaign(G.me);G.opp=genOpponent(G.me.party);startCampaign()}
+function billChance(iss,v){const dp=Math.abs(v-PARTIES[G.me.party].pos[iss]);return clamp(G.congress/100+(dp<.5?.08:-.04)+(G.approval-50)/150+D().bill,.1,.92)}
+
+/* ============ THE CHRONICLE ============ */
+const LNAMES={econ:"Prosperity",pop:"Love of the people",world:"Standing among kings",ach:"Great works",fiscal:"Treasury"};
+function finalizeLegacy(ending){
+  const P=G.pres;if(!P)return;
+  amendResolveAll();
+  const w=Math.max(1,P.weeks),avgA=P.appSum/w,avgE=P.econSum/w,st=standing(),ry=Math.max(1,Math.ceil(P.weeks/12));
+  const tn=Math.max(1,P.weeks/48),sc={econ:clamp(50+(avgE-50)*2.5,0,100),pop:clamp((avgA-35)*1.8,0,100),world:clamp(40+st*.6-(P.nuked?40:0)-P.crises*8+P.summits*4-(P.warsLost||0)*12,0,100),ach:clamp((P.laws*1.8+P.deals*3.5+(P.justices||0)*8+(P.projects||[]).length*15+(P.amendments||[]).length*20)/tn,0,100),fiscal:clamp(70-(G.debt-P.debt0)*1.4,0,100)};
+  for(const k in sc)sc[k]=Math.round(sc[k]);
+  let ov=sc.econ*.25+sc.pop*.25+sc.world*.2+sc.ach*.15+sc.fiscal*.15+(ry>=20?5:0)-(ending==="removed"||ending==="impeached"?25:ending==="resigned"?18:0);ov=Math.round(clamp(ov,0,100));
+  const grade=ov>=90?"A+":ov>=83?"A":ov>=77?"B+":ov>=70?"B":ov>=63?"C+":ov>=55?"C":ov>=45?"D":"F";
+  const good={econ:"brought years of plenty",pop:"was loved by the common folk",world:"was feared and respected by other kings",ach:"left great works behind",fiscal:"filled the royal treasury"};
+  const bad={econ:"the realm often went hungry",pop:"the people never warmed to the crown",world:"enemies grew bolder",ach:"little was built or decreed",fiscal:"the crown sank deep into debt"};
+  const ks=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]),best=ks[0],worst=ks[ks.length-1];
+  let epi;
+  if(ending==="removed"||ending==="impeached")epi="the Deposed";
+  else if(P.nuked)epi="the Cruel";
+  else if((P.warsWon||0)>=2)epi="the Conqueror";
+  else if(ov>=77)epi={econ:"the Prosperous",pop:"the Beloved",world:"the Great",ach:"the Builder",fiscal:"the Wise"}[best];
+  else if(ov<55)epi={econ:"the Unlucky",pop:"the Hated",world:"the Weak",ach:"the Idle",fiscal:"the Spendthrift"}[worst];
+  else if(P.warsWon)epi="the Victorious";
+  else epi=ry<3?"the Brief":"the Steady";
+  const first=P.name.split(" ")[0],full=`${P.title||"King"} ${first} ${epi}`;
+  let verdict;
+  if(ending==="removed")verdict=`${first} was cast down by the lords after the invasion scare.`;
+  else if(ending==="impeached")verdict=`${first} was deposed by rebellious lords.`;
+  else if(ending==="resigned")verdict=`${first} gave up the throne rather than face the rebel lords.`;
+  else if(P.nuked)verdict=`${first} will be remembered above all for putting a kingdom to the torch.`;
+  else if(sc[best]-sc[worst]<15)verdict=ov>=70?`${first} ruled wisely and well in every way.`:`${first}'s reign never found its footing.`;
+  else verdict=`${first} ${good[best]}, but ${bad[worst]}.`;
+  if(P.warsWon)verdict+=` Conquered ${P.enemies.join(" and ")}.`;
+  if(P.warsLost)verdict+=" Lost a war.";
+  if((P.projects||[]).length)verdict+=` Built ${P.projects.join(" and ")}.`;
+  if((P.amendments||[]).length)verdict+=` Proclaimed ${P.amendments.join(" and ")}.`;
+  if(P.justices)verdict+=` Appointed ${P.justices} bishop${P.justices>1?"s":""}.`;
+  verdict+=` Reigned ${ry} year${ry>1?"s":""}.`;
+  const rank=ov>=83?"Remembered among the greatest monarchs":ov>=70?"A good ruler":ov>=55?"A middling reign":ov>=45?"A forgettable reign":"Among the worst to wear the crown";
+  const end=P.start+ry-1;
+  G.legacies.push({name:P.name,title:P.title||"King",epithet:epi,full,party:P.party,look:P.look,years:`${P.start} to ${end}`,reign:ry,terms:P.terms,grade,ov,sc,verdict,rank,laws:P.laws,vetoes:P.vetoes,deals:P.deals,justices:P.justices||0,warsWon:P.warsWon||0,warsLost:P.warsLost||0,amendments:P.amendments||[],projects:P.projects||[],enemies:P.enemies||[],timeline:P.timeline||[],ending});
+  G.legacyShow=G.legacies.length-1;G.pres=null;
+  log(`The chronicles name ${P.name} as ${full}: ${grade}.`);
+}
+
+/* ============ THE INVASION SCARE ============ */
+function startNuke(force){
+  const pool=NATIONS.filter(q=>q.nuclear&&q.id!=="aurelia"&&!G.defeated[q.id]).sort((a,b)=>G.nations[a.id]-G.nations[b.id]);
+  if(!force&&!pool.length){log("A quiet season on the borders: no great powers remain to threaten you.");return false}
+  const n=force?NAT[force]:pool[0],r=G.nations[n.id];
+  const p=force?.85:clamp(.35+(r<-60?.25:0)-(G.armsDeal?.2:0)-r/400+D().nukeReal,.1,.85),real=Math.random()<p;
+  G.nuke={id:n.id,real,intel:Math.round(real?rand(55,92):rand(35,80)),result:null,town:pick(G.states.filter(s=>s.id!==CAPITAL)).name};
+  log(`Scouts warn of an invasion from ${n.name}.`);sfx("alarm");
+}
+function nukeChoice(k){
+  const N=G.nuke,n=NAT[N.id],me=G.me,before=G.approval,P=G.pres;let t,x,removed=false;
+  const others=NATIONS.filter(q=>q.id!==N.id);
+  if(k==="strike"){
+    if(N.real){
+      if(Math.random()>=(N.id==="varkos"?.35:.15)-.03*cm("defense")){t="You struck first";x=`Your knights crossed the border by night and burned ${n.name}'s siege camps before they could march. The realm is safe, but other kings call it treachery.`;
+        bump(me,{all:3,blocs:{seniors:-4}});G.econ-=4;rel(N.id,-60);for(const q of others)rel(q.id,-15)}
+      else{t="The raid failed";x=`Your raid failed to stop them. ${n.name}'s host crossed the border and sacked ${N.town}. The realm is grieving and the treasury is drained.`;
+        bump(me,{all:-12});G.econ-=20;G.debt+=10;P.crises+=2;rel(N.id,-80);for(const q of others)rel(q.id,-10)}
+    }else{t="There was no invasion";x=`${n.name} was only holding war games. You attacked a kingdom that meant you no harm. The Church condemns you, every court in the world is outraged, and your own lords are moving against you.`;
+      bump(me,{all:-22});G.econ-=12;rel(N.id,-100);for(const q of others)rel(q.id,-50);removed=true}
+  }else if(k==="force"){
+    if(N.real){if(Math.random()<clamp(.55+(me.bg==="general"?.15:0)+(G.nations[N.id]>-50?.1:0)+.05*cm("defense"),.2,.9)){t="They turned back";x=`Seeing your banners on every wall and your knights in the field, ${n.name} turned its army around. Your allies praised your resolve.`;bump(me,{all:3,enth:4});rel(N.id,-10);rel("aurelia",6)}
+      else{t="They came anyway";x=`${n.name} attacked despite your show of strength and burned ${N.town} before your knights drove them back.`;bump(me,{all:-5});G.econ-=8;P.crises++;rel(N.id,-25)}}
+    else{t="A false alarm";x=`It was only a show of strength. Calling the banners looked bold at home, but raised tensions with ${n.name}.`;bump(me,{all:1,blocs:{suburb:2,rural:-1}});rel(N.id,-12);G.econ-=2}
+  }else if(k==="talk"){
+    if(N.real){if(Math.random()<clamp(.35+(G.nations[N.id]+100)/400+(G.armsDeal?.15:0)+(me.traits.includes("charismatic")?.1:0)+.04*cm("state"),.1,.9)){t="Diplomacy prevailed";x=`Your envoys, and your gold, persuaded ${n.name} to stand down. The bards are already singing of your wisdom.`;bump(me,{all:4,enth:2});rel(N.id,20);for(const q of others)rel(q.id,5)}
+      else{t="They took the gold and came anyway";x=`${n.name} accepted your gifts, then marched anyway and burned ${N.town}. Critics say you were played for a fool.`;bump(me,{all:-6});G.econ-=8;P.crises++;rel(N.id,-20)}}
+    else{t="Cooler heads prevailed";x=`Your envoys learned it was only a show of strength. Relations with ${n.name} warmed a little.`;bump(me,{all:1});rel(N.id,10)}
+  }else{
+    if(N.real){t="You were warned";x=`${n.name} crossed the border and burned ${N.town}. The lords say you ignored your own spymaster.`;bump(me,{all:-8});G.econ-=10;P.crises++;rel(N.id,-20)}
+    else{t="Steady nerves";x=`It was only a show of strength, and your calm kept the realm out of a needless war. The people noticed.`;bump(me,{all:2})}
+  }
+  if(k!=="strike"&&!removed)G.flags.calm=true;
+  if(k==="strike"&&N.real&&G.war&&G.war.id===N.id&&!removed&&t==="You struck first")x+=" "+warVictory(false,true);
+  tl(`Invasion scare involving ${n.name}: ${t.toLowerCase()}.`);
+  G.econ=clamp(G.econ,5,95);calcApproval();
+  if(!removed&&G.approval<20)removed=true;
+  N.result={t,x:x+` Your support went from ${Math.round(before)}% to ${Math.round(G.approval)}%.`,removed};
+  log(`Invasion scare: ${t.toLowerCase()}.`);sfx(removed||/failed|came anyway|warned/i.test(t)?"lose":"event");
+}
+function removeFromOffice(){
+  const p=G.me.party==="commons"?"liberty":"commons",yrs=ri(6,20);
+  log(`${G.me.name} was cast down.`);
+  G.removed=G.me.name;G.me.incumbent=false;
+  G.opp=genOpponent(G.me.party,p);G.opp.incumbent=true;G.oppApproval=clamp(48+gauss()*6,35,62);
+  G.year+=yrs;G.usurpYears=yrs;G.nuke=null;G.cycle="afterLoss";G.phase="wilderness";
+}
+
+/* ============ DIPLOMACY ============ */
+function doForeign(id,a){
+  const n=NAT[id],me=G.me,k=1+.12*cm("state");let msg;
+  if(a==="visit"){rel(id,(me.traits.includes("charismatic")?12:8)*k);bump(me,{all:.3});msg=`You made a royal visit to ${n.name}.`}
+  else if(a==="trade"){rel(id,10*k);G.econ+=3*n.trade;bump(me,{blocs:{business:3,workers:-2}});G.traded.push(id);G.pres.deals++;msg=`You sealed a trade pact with ${n.name}.`}
+  else if(a==="aid"){rel(id,12*k);G.debt+=.5;bump(me,{blocs:{rural:-1.5,seniors:1}});msg=`You sent gifts of gold and grain to ${n.name}.`}
+  else if(a==="exercise"){G.military=Math.min(100,G.military+1);rel(id,8*k);for(const q of NATIONS)if(q.id!==id&&G.nations[q.id]<-25)rel(q.id,-8);bump(me,{blocs:{suburb:2}});msg=`You held a grand tourney with the knights of ${n.name}. Your rivals took notice.`}
+  else if(a==="arms"){if(Math.random()<clamp(.25+(G.nations[id]+100)/300+.04*cm("state"),.1,.85)){rel(id,15*k);G.armsDeal=true;G.pres.deals++;bump(me,{blocs:{rural:2,business:1}});msg=`You sealed a pact of non-aggression with ${n.name}. An invasion scare is now much less likely.`}
+    else{rel(id,-5);bump(me,{all:-.5});msg=`${n.name} refused your offer of a non-aggression pact.`}}
+  else if(a==="sanction"){rel(id,-20);G.econ-=3*n.trade;bump(me,{blocs:{suburb:2,workers:1,business:-1}});msg=`You placed an embargo on ${n.name}.`}
+  G.econ=clamp(G.econ,5,95);G.ap=Math.max(0,G.ap-1);calcApproval();log(msg);return msg;
+}
+const FOREIGN=[
+ {k:"visit",t:"Make a royal visit",d:"Improves relations. Works better if you're silver-tongued.",ok:r=>r>-60||"They won't receive you right now."},
+ {k:"trade",t:"Seal a trade pact",d:"Boosts relations and the treasury. Merchants love it; the old lords less so.",ok:(r,id)=>G.traded.includes(id)?"You already have a pact with them for now.":r>=0||"Relations need to be at least neutral."},
+ {k:"aid",t:"Send gifts of gold and grain",d:"A big boost to relations. Some at home grumble about it, and it costs the treasury a little.",ok:()=>true},
+ {k:"exercise",t:"Hold a grand tourney together",d:"Strengthens a friendship and warns your rivals.",ok:r=>r>=25||"Only with friendly realms."},
+ {k:"arms",t:"Offer a pact of non-aggression",d:"If they agree, an invasion scare becomes much less likely.",ok:(r,id)=>NAT[id].nuclear||"Only with great powers."},
+ {k:"sanction",t:"Impose an embargo",d:"Punishes them and pleases the warlike, but hurts trade.",ok:()=>true}
+];
+const BUDGETS=[
+ {k:"invest",t:"Build roads and bridges",d:"Helps trade and the common folk. Costs the treasury.",fx:()=>{G.econ+=4+cm("treasury");G.debt+=2.5;bump(G.me,{blocs:{urban:2,rural:2,workers:-1}})}},
+ {k:"balance",t:"Pay down the crown's debts",d:"Cuts spending and debt. Lords and merchants approve, but the realm grows a little slower.",fx:()=>{G.econ-=2;G.debt-=4+cm("treasury");bump(G.me,{blocs:{workers:2,business:2,rural:-2}})}},
+ {k:"defense",t:"Strengthen the army",d:"Military strength +6. Knights cheer, allies feel safer, rivals get nervous. Costs the treasury.",fx:()=>{G.debt+=2.5;G.military=Math.min(100,G.military+6);bump(G.me,{blocs:{suburb:3,rural:-2}});rel("aurelia",4);rel("varkos",-5);rel("tessaly",-5)}},
+ {k:"social",t:"Feed the poor",d:"Alms and bread for the hungry. Peasants and clergy love it. Costs the treasury.",fx:()=>{G.econ-=1;G.debt+=3;bump(G.me,{blocs:{rural:3,seniors:2,workers:-2}})}}
+];
+
+/* ============ THE CHURCH ============ */
+function courtTally(){let mine=0,sit=0;for(const j of G.court)if(j){sit++;if(j.lean===G.me.party)mine++}return{mine,sit}}
+function ruling(iss,v){let up=0;for(const j of G.court){if(!j)continue;const p=j.lean==="swing"?(v===0?.7:.45):(Math.abs(v-PARTIES[j.lean].pos[iss])<=1?.85:.15);if(Math.random()<p)up++}return up}
+function addLaw(iss,v,type){G.lawsList.push({iss,v,type});if(G.lawsList.length>12)G.lawsList.shift()}
+
+/* ============ WAR ============ */
+const tk=()=>1+.1*cm("treasury");
+function warPower(){return G.military+cm("defense")*4+(G.nations.aurelia>=60?5:0)}
+function outlook(id){const d=warPower()-POW[id];return d>=15?"Favorable":d>=0?"Even":d>=-15?"Unfavorable":"Hopeless"}
+function warTargets(){return NATIONS.filter(n=>!G.defeated[n.id]&&G.nations[n.id]<=-60)}
+function congressWarChance(id){return clamp(G.congress/100+((G.hostile[id]||0)>20?.15:0)+((G.cstage[id]||0)>=2?.15:0)-.1,.1,.95)}
+function startWar(id,bypass){
+  const n=NAT[id];G.war={id,prog:0,weeks:0,nukeScare:false};
+  rel(id,-40);for(const q of NATIONS)if(q.id!==id&&!G.defeated[q.id])rel(q.id,-3);
+  bump(G.me,{all:3,enth:4,blocs:{rural:-3}});
+  if(bypass){G.congress-=15;bump(G.me,{all:-3})}
+  log(`The crown declared war on ${n.name}.`);tl(`Declared war on ${n.name}${bypass?" without the council's consent":""}.`);if(bypass)addScandal(20);sfx("alarm");
+}
+function warTick(){
+  const W=G.war;if(!W)return false;const n=NAT[W.id];
+  W.weeks++;W.prog+=(warPower()-POW[W.id])*.78+gauss()*8;
+  G.debt+=2.2;G.econ-=.35;bump(G.me,{all:-(W.weeks>6?1.3:.5)});G.military=Math.max(20,G.military-.2);
+  if(W.prog>=100){warVictory(false);return true}
+  if(W.prog<=-60){warDefeat();return true}
+  if(n.nuclear&&W.prog>60&&!W.nukeScare&&Math.random()<.35){W.nukeScare=true;startNuke(W.id);return true}
+  if(W.weeks%2===0){G.dyn={k:"warroom",arg:null};sfx("event");return true}
+  return false;
+}
+function warVictory(torched,quiet){
+  const W=G.war,n=NAT[W.id];G.war=null;
+  G.defeated[W.id]=true;G.nations[W.id]=20;G.hostile[W.id]=0;G.cstage[W.id]=0;
+  G.pres.warsWon++;G.pres.enemies.push(n.name);G.military=Math.max(20,G.military-5);
+  for(const q of NATIONS)if(q.id!==W.id&&!G.defeated[q.id])rel(q.id,torched?-40:-8);
+  if(!torched)bump(G.me,{all:4,enth:5});
+  G.econ=clamp(G.econ,5,95);calcApproval();
+  const x=torched?`${n.name} has been put to the torch, its cities burned and its rulers dead. The war is over, but every kingdom now fears and hates you.`
+    :`${n.name}'s army has surrendered and its ruler has fallen. A regent loyal to you now governs there, and ${n.name} is no longer a threat.`;
+  if(!quiet)G.notice={t:"Victory",x,btn:"Continue",act:"closeNotice"};
+  log(`${n.name} was defeated.`);tl(`Conquered ${n.name}.`);markPri("mil");sfx("win");return x;
+}
+function warDefeat(){
+  const W=G.war,n=NAT[W.id];G.war=null;G.pres.warsLost++;G.pres.crises+=2;
+  bump(G.me,{all:-8,enth:-6});G.econ=clamp(G.econ-6,5,95);G.military=Math.max(20,G.military-15);rel(W.id,-10);calcApproval();
+  G.notice={t:"The war is lost",x:`After ${W.weeks} months, your army is retreating from ${n.name}. The realm is angry and demoralized.`,btn:"Continue",act:"closeNotice"};
+  log(`The war with ${n.name} was lost.`);tl(`Lost the war with ${n.name}.`);sfx("lose");
+}
+function makePeace(){
+  const W=G.war,n=NAT[W.id];G.war=null;let m;
+  if(W.prog>30){rel(W.id,10);bump(G.me,{all:2});G.econ+=1;m=`${n.name} accepted peace on your terms.`}
+  else if(W.prog>-20){rel(W.id,15);bump(G.me,{all:-1});m=`A truce with ${n.name} ended the war in a stalemate.`}
+  else{bump(G.me,{all:-4,enth:-3});G.pres.warsLost++;m=`You had to accept a humiliating peace with ${n.name}.`}
+  calcApproval();log(m);return m;
+}
+function nukeWar(){
+  const W=G.war,n=NAT[W.id];G.pres.nuked=true;G.flags.nuked=true;bump(G.me,{blocs:{seniors:-8,urban:-5}});let x="";tl(`Put ${n.name} to the torch.`);
+  if(n.nuclear&&Math.random()<.5-.03*cm("defense")){bump(G.me,{all:-14});G.econ-=25;G.debt+=12;G.pres.crises+=2;x=`${n.name}'s armies struck back before the end and sacked ${pick(G.states.filter(s=>s.id!==CAPITAL)).name}. `}
+  x+=warVictory(true,true);calcApproval();
+  if(G.approval<20)succeed("removed");
+  return x;
+}
+
+/* ============ TREASURY, ARMY, AND COURT ACTIONS ============ */
+const GACTS={
+ taxrich:{tab:"budget",t:"Tax the great lords",sub:"Big debt cut. Needs the council.",cd:6,vote:()=>G.congress/100+.05,fx:m=>{G.debt-=5*tk();G.econ-=1;bump(m,{blocs:{workers:-4,rural:1,urban:1}})},ok:"The council agreed to tax the great lords."},
+ loopholes:{tab:"budget",t:"Revoke noble tax exemptions",sub:"Cuts debt. Needs the council.",cd:6,vote:()=>G.congress/100+.12,fx:m=>{G.debt-=3*tk();bump(m,{blocs:{workers:-2,business:1}})},ok:"The council revoked a batch of ancient tax exemptions."},
+ waste:{tab:"budget",t:"Root out corrupt officials",sub:"Small debt cut, the people like it",cd:3,fx:m=>{G.debt-=1.5*tk();bump(m,{all:.3})},ok:"You caught officials skimming the taxes and recovered the gold."},
+ freeze:{tab:"budget",t:"Trim the royal household",sub:"Cuts debt, the court grumbles",cd:6,fx:m=>{G.debt-=2*tk();bump(m,{blocs:{suburb:-1,workers:-1}})},ok:"You dismissed half the royal household."},
+ sell:{tab:"budget",t:"Sell titles and royal lands",sub:"One-time debt cut, once every four years",once:1,fx:m=>{G.debt-=3*tk();bump(m,{blocs:{workers:-1.5,business:1}})},ok:"Merchants paid a fortune for titles and royal lands."},
+ entitle:{tab:"budget",t:"Seize the monasteries' treasures",sub:"Huge debt cut. The clergy will hate it.",once:1,vote:()=>G.congress/100-.1,fx:m=>{G.debt-=8*tk();bump(m,{blocs:{seniors:-8,rural:-1,workers:2}})},ok:"The council approved seizing the monasteries' gold. The clergy are furious."},
+ modernize:{tab:"military",t:"Forge arms and armor",sub:"Military +5, costs the treasury",cd:2,fx:m=>{G.military=Math.min(100,G.military+5);G.debt+=2},ok:"Smiths across the realm are forging new arms and armor."},
+ recruit:{tab:"military",t:"Raise new levies",sub:"Military +3",cd:3,fx:m=>{G.military=Math.min(100,G.military+3);bump(m,{blocs:{rural:-1.5}})},ok:"New levies are drilling in every shire."},
+ interview:{tab:"politics",t:"Commission songs from the bards",sub:"Improves the talk in the taverns",cd:2,fx:m=>{if(Math.random()<.2){G.media=clamp(G.media-3,-50,50);bump(m,{all:-1});return "The bards mocked you instead, and the song is sung in every tavern."}G.media=clamp(G.media+(m.traits.includes("charismatic")?10:8),-50,50);return "The bards are singing your praises across the realm."},ok:""},
+ attackpress:{tab:"politics",t:"Silence the heralds",sub:"Fires up your loyalists, sours tavern talk",cd:2,fx:m=>{G.media=clamp(G.media-12,-50,50);bump(m,{enth:5,blocs:{urban:-2,young:-1}})},ok:"Your loyalists cheered. The taverns grew bitter."},
+ cutmil:{tab:"military",t:"Disband levies",sub:"Debt -3, military -8",cd:6,cond:()=>!G.war,fx:m=>{G.military=Math.max(20,G.military-8);G.debt-=3*tk();bump(m,{blocs:{rural:2,suburb:-2}})},ok:"You sent the levies home to their fields. The knights are unhappy."}
+};
+
+/* ============ EVENTS ============ */
+const DYN={
+ cev:i=>CEVENTS[i],
+ gev:i=>GEVENTS[i],
+ secondTape:()=>({t:"Another careless jest",x:"A second remark of yours is making the rounds, and this one is worse than the first.",o:[
+  ["Finally apologize",m=>bump(m,{all:-2,blocs:{suburb:1}}),"The apology came late, but it stopped the bleeding."],
+  ["Call it a lie spread by your enemies",m=>{if(Math.random()<.5){bump(m,{enth:2});return "No one could prove you said it, and the tale died."}bump(m,{all:-5});return "Three lords swore they heard you say it. Calling it a lie made things much worse."}]]}),
+ ownFinances:()=>({t:"Questions about your own debts",x:"After you exposed your rival's debts, everyone wants to see your own ledgers.",o:[
+  ["Open your ledgers",m=>{if(Math.random()<.7){bump(m,{all:1});return "Your accounts were clean. The realm respected the openness."}bump(m,{all:-3});return "A few unpaid debts to moneylenders became the talk of every hall."}],
+  ["Refuse",m=>bump(m,{blocs:{suburb:-3,seniors:-2}}),"The charge of hypocrisy stuck with some."]]}),
+ pacAd:()=>({t:"The banker's men go too far",x:"Men paid by the banking house backing you have been threatening your rival's supporters.",o:[
+  ["Denounce them",m=>bump(m,{enth:-2,blocs:{suburb:2}}),"Moderates appreciated it. Your bankers did not."],
+  ["Say nothing",m=>{bump(m,{blocs:{rural:-2,suburb:-2}});bump(G.opp,{all:-1})},"It hurt your rival a little, and you a little more."]]}),
+ newEvidence:()=>({t:"New witnesses to the land seizure",x:"Witnesses have come forward who contradict your denial.",o:[
+  ["Admit it and make amends",m=>bump(m,{all:-3}),"It hurt, but the matter is closed."],
+  ["Keep denying",m=>{if(Math.random()<.4)return "The witnesses lost their nerve, and the story faded.";bump(m,{all:-6});return "More witnesses came forward. The denial is now impossible to defend."}]]}),
+ mateScandal:()=>{const mt=G.me.mate;return{t:"Rumors about your betrothed",x:`Ugly stories about the family of ${mt?mt.name:"your betrothed"} are spreading through every court.`,o:[
+  ["Stand by them",m=>bump(m,{all:-3,enth:1}),"Your supporters respected the loyalty. Everyone else winced."],
+  ["Break the betrothal",m=>{const old=m.mate;m.mate={name:newName(),state:old?old.state:m.home,perk:null,risk:0,look:randLook(),replacement:true};bump(m,{all:-1.5,enth:-3});return `You are now betrothed to ${m.mate.name}. The hasty switch looked chaotic.`}]]}},
+ investigation:()=>({t:"The council demands an inquiry",x:"The steward's theft you overlooked has grown into a full inquiry by the royal council.",o:[
+  ["Open the royal books to them",m=>{bump(m,{all:-2});G.congress+=2},"A painful inquiry, but the matter wound down."],
+  ["Declare it the crown's private business",m=>{bump(m,{enth:2,blocs:{suburb:-3}});G.congress-=6;addScandal(20)},"Your loyalists rallied. The council is furious."]]}),
+ vpdebate:({win})=>{const mt=G.me.mate,on=G.opp.mate;return{t:"The tourney of champions",x:win?`The champion of ${mt?mt.name+"'s house":"your betrothed's house"} unhorsed the champion of ${on?on.name+"'s":"your rival's"} house before a roaring crowd. The realm takes it as a good omen for your claim.`:`The champion of ${on?on.name+"'s":"your rival's"} house won the tourney. The crowd takes it as an omen for your rival.`,o:[["Continue",()=>{},""]]}},
+ pdebate:iss=>({t:"Debate before the faction elders",x:`The elders of your faction ask every claimant about ${ISS[iss].name.toLowerCase()}. They want to hear the faction's line, but the whole realm is listening.`,o:[-1,0,1].map(v=>[stanceText(iss,v),m=>{const win=perf(m,iss)>rand(0,10)+2;primarySpeech(iss,v);G.primary.me.sup=Math.max(3,G.primary.me.sup+(win?5:-2));return win?"The elders say you had the best of the debate.":"Your rivals got the better of you tonight."},"",primaryReact(iss,v)])}),
+ primaryResult:({won})=>{const P=G.primary,top=P.rivals.reduce((a,b)=>b.del>a.del?b:a);
+  return won?{t:"You are the faction's champion",x:`You won ${P.me.del} pledges and the backing of ${PARTIES[G.me.party].name}. Now choose a marriage to strengthen your claim.`,o:[["Choose a betrothal",()=>{G.phase="mate";G.mateOpts=genMates()},""]]}
+  :{t:"Your faction chose another",x:`${top.name} won ${top.del} pledges to your ${P.me.del}. Your claim must wait.`,o:[["See who takes the crown",()=>primaryLoss(),""]]}},
+ veto:({iss,v})=>({t:"The council sends you a decree",x:`The royal council has drafted a decree to “${stanceText(iss,v).toLowerCase()}” and asks for your seal. ${G.congress<34?"Your support on the council is thin enough that they could force it through anyway.":"You have enough friends on the council to make a refusal stick."}`,o:[
+  ["Seal it",m=>{applySpeech(m,iss,v,1);G.congress+=2;G.pres.laws++;addLaw(iss,v,"law");G.debt+=DEBTFX[iss][String(v)]*.6;return `You sealed it. ${speechEffect(iss,v).win.length?"Some of the realm cheered.":""}`.trim()},"",""],
+  ["Refuse it",m=>{G.pres.vetoes++;if(G.congress<34){bump(m,{all:-1.5});G.debt+=DEBTFX[iss][String(v)]*.6;return "The council forced it through over your refusal, and you looked weak."}
+    G.congress-=3;bump(m,{enth:Math.abs(v-PARTIES[m.party].pos[iss])>=1?2:-2});return "Your refusal stood."},"",""]]}),
+ summit:id=>{const sd=standing(),n=NAT[id],p=clamp(.45+sd/150+.05*cm("state"),.1,.9);
+  const mood=sd>=20?"Other rulers are eager to hear you.":sd>-20?"You'll have to win them over.":"Several rulers plan to snub you.";
+  const ch=`About a ${Math.round(p*100)}% chance of success.`;
+  return{t:`A gathering of kings in ${n.name}`,x:`Rulers from across the known world are gathering. ${mood}`,o:[
+  ["Forge a grand alliance",m=>{if(Math.random()<p){for(const q of NATIONS)rel(q.id,6);bump(m,{all:1.5});G.pres.summits++;markPri("world");tl(`Forged a grand alliance at the gathering in ${n.name}.`);return "The alliance was sworn with you at the head of the table."}bump(m,{all:-1});return "The other rulers brushed off your proposal. You looked sidelined."},"",ch],
+  ["Arrange a great royal marriage",m=>{if(Math.random()<p){for(const q of NATIONS)rel(q.id,5);bump(m,{blocs:{workers:3,seniors:2}});G.pres.summits++;markPri("world");tl(`Arranged a great royal marriage at the gathering in ${n.name}.`);return "A marriage between royal houses now binds the realms together."}bump(m,{all:-1});return "The marriage talks collapsed on the final night."},"",ch],
+  ["Focus on trade",m=>{G.econ+=2;bump(m,{blocs:{business:2}});for(const q of NATIONS)if(q.trade>=.7)rel(q.id,5);return "You came home with a handful of trade agreements."},"","Safe. Helps the treasury and your trading partners."],
+  ["Insult your rival before everyone",m=>{const lo=NATIONS.reduce((a,b)=>G.nations[b.id]<G.nations[a.id]?b:a);rel(lo.id,-15);rel("aurelia",3);bump(m,{blocs:{suburb:2,workers:1}});return `Your insult to ${lo.name} thrilled the warlike at home.`},"","Popular with knights. Makes an enemy angrier."],
+  ["Stay home",m=>{for(const q of NATIONS)rel(q.id,-4);bump(m,{enth:1});return "Your allies noticed your empty seat."},"","Every court notices."]]}},
+ crisis:({id,stage})=>{const n=NAT[id];
+  if(stage===1)return{t:`Border skirmish with ${n.name}`,x:`Soldiers of ${n.name} clashed with Valorian forces along a disputed border. Tensions have been building for months.`,o:[
+   ["Send knights and demand they withdraw",m=>{if(Math.random()<.5+.05*cm("defense")){rel(id,-5);bump(m,{all:1,blocs:{suburb:2}});return `${n.name} withdrew. Your firm stand worked.`}G.pres.crises++;bump(m,{all:-2});G.econ-=1;return `${n.name} held its ground and the standoff dragged on.`}],
+   ["Offer to mediate",m=>{rel(id,12);bump(m,{blocs:{suburb:-1.5,seniors:1}});return "Talks cooled things down, though the knights called it weak."}]]};
+  if(stage===2)return{t:`Trade war with ${n.name}`,x:`${n.name} has closed its ports and markets to your merchants after months of bad blood.`,o:[
+   ["Close our markets to them too",m=>{G.econ-=3;rel(id,-10);bump(m,{blocs:{workers:2,business:-3}});return "The lords cheered. Prices went up."}],
+   ["Negotiate a truce",m=>{G.econ+=1;rel(id,15);bump(m,{blocs:{suburb:-2}});return "A truce is in place. Some called it surrender."}]]};
+  if(G.flags.grid)return{t:"Raiders turned back",x:`Raiders from ${n.name} came for the border villages, but your new walls and watchtowers held.`,o:[["Proclaim the victory",m=>{rel(id,-8);bump(m,{all:1.5})},"The realm saw what they tried and how it failed."],["Quietly warn them off",m=>{rel(id,5)},"The raids stopped."]]};
+  return{t:"Raiders burn the border villages",x:`Raiders from ${n.name} have burned villages along the border. Hundreds of families have fled.`,o:[
+   ["Raid their lands in return",m=>{rel(id,-15);bump(m,{all:2});if(Math.random()<.3-.03*cm("defense")){G.econ-=4;G.pres.crises++;return "They struck back harder. Two more towns burned."}return "Your riders burned their camps. The raids stopped."}],
+   ["Build defenses and close the border",m=>{G.debt+=2;G.econ-=2;rel(id,-5);bump(m,{blocs:{rural:1}});return "The border is safer, at a price."}],
+   ["Pay them tribute to stop",m=>{rel(id,20);bump(m,{all:-2});return "The raids stopped, but many say you paid off thieves."}]]}},
+ scvacancy:i=>{const base=clamp(G.congress/100+(G.approval-50)/200,.05,.95),t=courtTally();
+  const opts=[["Name a loyal royal chaplain",()=>({lean:G.me.party,age:ri(52,58)}),base-.05,m=>bump(m,{enth:5,blocs:{seniors:-2}}),"Will side with your faction for decades."],
+   ["Name a young zealot",()=>({lean:G.me.party,age:ri(42,47)}),base-.18,m=>bump(m,{enth:7,blocs:{seniors:-3}}),"Could serve 35 years. Expect a bitter fight over the appointment."],
+   ["Name a respected moderate",()=>({lean:"swing",age:ri(58,64)}),.88,m=>bump(m,{enth:-3,blocs:{seniors:2,suburb:1}}),"Easily accepted. Your loyalists will be disappointed."]];
+  return{t:"A bishop's seat is empty",x:`A seat on the bishops' council is vacant. ${t.mine} of the ${t.sit} sitting bishops favor your faction. Whether your choice is accepted depends on your support on the royal council.`,
+   o:opts.map(([lab,mk,p,fx,d])=>{const pc=clamp(p,.05,.95);return[lab,m=>{if(Math.random()<pc){G.court[i]={name:newName(),...mk()};fx(m);G.pres.justices++;tl(`Named ${G.court[i].name} a bishop.`);return `${G.court[i].name} was consecrated as bishop.`}bump(m,{all:-1});follow("scvacancy",i,1,2);return "The council and clergy rejected your choice. The seat stays empty, and you'll get another chance soon."},"",`${d} Chance of acceptance: about ${Math.round(pc*100)}%.`]})}},
+ sccase:({iss,v,type,up,n})=>{const topic=`your ${type==="order"?"edict":"decree"} to “${stanceText(iss,v).toLowerCase()}”`;
+  if(up>n/2)return{t:"The bishops bless your decree",x:`The bishops' council voted ${up} to ${n-up} to bless ${topic}.`,o:[["Give thanks",m=>bump(m,{all:1,enth:2}),"The Church's blessing strengthened your hand."]]};
+  const pk=clamp((G.congress-40)/40,.05,.8);
+  return{t:"The bishops condemn your decree",x:`The bishops' council voted ${n-up} to ${up} to condemn ${topic}.`,o:[
+   ["Bow to the Church",m=>{bump(m,{all:-1});G.lawsList=G.lawsList.filter(l=>!(l.iss===iss&&l.v===v))},"You respected the Church's judgment. Some of your supporters were disappointed."],
+   ["Denounce the bishops publicly",m=>{bump(m,{enth:4,blocs:{seniors:-4,suburb:-1}});G.congress-=2;addScandal(5)},"Your loyalists cheered. The clergy were outraged."],
+   ["Create new bishoprics",m=>{if(G.court.length>=13)return "There are already 13 seats. The Church won't allow more.";
+     if(Math.random()<pk){G.court.push({name:newName(),lean:m.party,age:ri(45,55)},{name:newName(),lean:m.party,age:ri(45,55)});bump(m,{enth:5,blocs:{seniors:-5,suburb:-2}});G.pres.justices+=2;return "You created two new bishoprics and filled both with your own people. The clergy call it a scandal."}
+     bump(m,{all:-2,enth:2});G.congress-=4;return "The council refused to create new bishoprics. The fight cost you."},"",`Chance the council goes along: about ${Math.round(pk*100)}%. Hugely controversial.`]]}},
+ warroom:()=>{const W=G.war,n=NAT[W.id],st=W.prog>=60?"Victory is in sight.":W.prog>=20?"Your army is gaining ground.":W.prog>-20?"The war has become a grinding stalemate.":"Your army is being pushed back.";
+  return{t:`Council of war: ${n.name}`,x:`Month ${W.weeks} of the war. ${st} Your military strength is ${Math.round(warPower())} against their ${POW[W.id]}.`,o:[
+   ["Order a great assault",m=>{const g=12+(warPower()-POW[W.id])*.3+gauss()*8;W.prog+=g;bump(m,{all:-2});G.military=Math.max(20,G.military-2);return g>10?"The assault broke through their lines.":g>0?"The assault gained a little ground at a heavy cost.":"The assault failed with heavy losses."},"","Big gains if your army is strong. Costly either way."],
+   ["Lay siege and starve them out",m=>{W.prog+=4;G.debt+=1},"Steady pressure with fewer losses, but sieges are expensive.","Steady and safer."],
+   ["Offer a truce",m=>makePeace(),"",W.prog>30?"You're winning, so you can set the terms.":W.prog>-20?"Probably ends in a stalemate.":"You'd be bargaining from weakness."],
+   ["Put their lands to the torch",m=>nukeWar(),"",n.nuclear?"Ends the war, but their vast armies may strike back first. The world will never forgive it.":"Ends the war at once. The world will never forgive it."]]}},
+ sotu:()=>({t:"The New Year's proclamation",x:"The court has gathered for the new year, and heralds will carry your words to every corner of the realm. Promise one thing for the year ahead. Keep the promise and the people will love you for it. Break it and they'll remember.",
+  o:Object.entries(SOTU).map(([k,S])=>[`Promise to focus on ${S.t}`,m=>{G.sotu={k,kept:false};bump(m,{all:1.5,enth:2});tl(`New Year's proclamation: promised to focus on ${S.t}.`)},`You promised a year focused on ${S.t}.`,S.hint])}),
+ impeach:()=>{const p=convictChance();const h=G.me.heir;return{t:"The lords rise against you",x:`After months of discontent, a league of great lords has raised their banners against you. They will fight to depose you.${h?` If you fall, your heir ${h.name} will take the throne.`:""}`,o:[
+  ["Crush the rebellion",m=>{if(Math.random()<p){tl("Deposed by rebellious lords.");succeed("impeached");return "The rebels won. You have been deposed."}
+    G.flags.acquitted=true;G.scandal=Math.max(0,G.scandal-25);bump(m,{enth:5,blocs:{suburb:-2}});tl("Crushed a rebellion of the great lords.");return "You crushed the rebellion. You still hold the throne, but the fighting left scars."},"",`Chance the rebels win: about ${Math.round(p*100)}%.`],
+  ["Abdicate in favor of your heir",m=>{tl("Abdicated under pressure from the rebel lords.");succeed("resigned");return "You gave up the throne to end the rebellion."},"","Your heir takes the throne, and the realm is spared a war."]]}},
+ setback:k=>{const P=PROJECTS[k];return{t:`Costs mount on ${P.t}`,x:"The master builders say the work is running over budget and they need more gold to stay on schedule.",o:[
+  ["Pay what they ask",m=>{G.debt+=3},"The work stays on schedule. The treasury is lighter."],
+  ["Scale it back",m=>{const p=G.projects.find(q=>q.k===k);if(p)p.prog=Math.max(0,p.prog-4)},"The work will take a few months longer."]]}},
+ pardon:t=>{const P={
+  ally:{x:"Your old steward was convicted of stealing from the royal treasury and begs you for a pardon.",y:["Pardon him",m=>{bump(m,{enth:2,blocs:{suburb:-3,seniors:-2}});addScandal(15);tl("Pardoned a thieving steward.");return "The pardon caused an uproar. Many say you are protecting your own."}],n:["Let the sentence stand",m=>{bump(m,{enth:-2});G.media=clamp(G.media+4,-50,50);return "Your old steward goes to the dungeon. The taverns praised your justice."}]},
+  star:{x:"A famed tourney champion is in a dungeon for smuggling. Crowds across the realm are begging you to free him.",y:["Free him",m=>{if(Math.random()<.35){bump(m,{all:-2});G.media=clamp(G.media-4,-50,50);return "It backfired. People asked why a famous knight gets special treatment."}bump(m,{all:1,blocs:{urban:2,rural:2}});return "Crowds cheered his release, and the tale was mostly merry."}],n:["Decline",m=>"The story faded quickly."]},
+  rival:{x:"A rival lord who backed your enemy in the struggle for the crown kneels before you and begs for mercy.",y:["Show mercy",m=>{bump(m,{enth:-4,blocs:{workers:3,seniors:2}});tl("Showed mercy to a defeated rival lord.");return "The other lords praised your mercy. Your loyalists are furious."}],n:["Strip him of his lands",m=>{bump(m,{enth:2,blocs:{workers:-2}});return "Your loyalists approved. The other lords are uneasy."}]},
+  clemency:{x:"The royal prisons are full of debtors who owe small sums. Their families beg you to forgive the debts and set them free.",y:["Forgive the debts and free them",m=>{bump(m,{blocs:{rural:4,urban:3,business:-3,workers:-2}});tl("Freed thousands of imprisoned debtors.");return "Families were reunited. The moneylenders are outraged."}],n:["Keep them in prison",m=>{bump(m,{blocs:{business:1,rural:-2}});return "The moneylenders were pleased. The common folk were not."}]}}[t];
+  return{t:"A plea for mercy",x:P.x,o:[[P.y[0],P.y[1],""],[P.n[0],P.n[1],""]]}},
+ leak:r=>{const c=G.cabinet[r];return{t:"A traitor on your council",x:`Your ${ROLES[r]}, ${c.name}, has been whispering your secrets to rival lords.`,o:[
+  ["Dismiss them",m=>{G.cabinet[r]=null;addAppoint(r);bump(m,{all:-.5})},"Out they go. You'll need a replacement."],
+  ["Keep them close",m=>{c.loyalty=Math.min(5,c.loyalty+1);bump(m,{all:-2});addScandal(5)},"You kept the peace, but the whispers went on for a while."]]}},
+ resign:r=>{const c=G.cabinet[r];return{t:"A great officer quits in protest",x:`${c.name} has resigned as ${ROLES[r]}, saying they can no longer serve your crown.`,o:[
+  ["Find a replacement",m=>{G.cabinet[r]=null;addAppoint(r);bump(m,{all:-1.5})},"Their parting words are the talk of every hall."]]}}
+};
+
+/* ============ PRESIDENCY RECORD + TIMELINE ============ */
+function newPres(me){return{title:me.title,name:me.name,party:me.party,look:me.look,start:G.year+1,weeks:0,appSum:0,econSum:0,debt0:G.debt,laws:0,vetoes:0,deals:0,summits:0,crises:0,nuked:false,terms:me.terms,justices:0,warsWon:0,warsLost:0,enemies:[],projects:[],timeline:[]}}
+function tl(text){
+  if(!G.pres)return;G.pres.timeline=G.pres.timeline||[];
+  const g=G.gweek||1,yr=G.year+Math.floor((g-1)/12)+1;
+  G.pres.timeline.push({w:`${MONTHS[(g-1)%12]} ${yr}`,t:text});
+  if(G.pres.timeline.length>60)G.pres.timeline.shift();
+}
+
+/* ============ SCANDAL, MEDIA, IMPEACHMENT, SUCCESSION ============ */
+function addScandal(n){G.scandal=clamp((G.scandal||0)+n,0,100);G.media=clamp((G.media||0)-n/3,-50,50)}
+const mediaLabel=v=>v>=15?"Admiring":v<=-15?"Bitter":"Mixed";
+function convictChance(){return clamp((60-G.congress)/100+G.scandal/250+(G.approval<35?.1:0)-.05,.03,.75)}
+function succeed(ending){
+  const old=G.me,h=old.heir||newHeir();
+  finalizeLegacy(ending);
+  const age=Math.max(16,reignYear()-h.born);
+  const me=makeCand({name:h.name,party:old.party,bg:pick(Object.keys(BGS)),traits:shuffle(Object.keys(TRAITS)).slice(0,2),home:old.home,look:h.look,title:h.title||"King",age});
+  me.fav={...old.fav};for(const b of BLOCS)me.fav[b.id]=clamp(me.fav[b.id]-2,5,95);
+  me.stated={...old.stated};me.incumbent=true;me.terms=1;me.enth=old.enth;
+  me.mate=genMate([me.home]);me.mate.perk=null;me.mate.risk=0;
+  const yrsIn=Math.floor((G.gweek-1)/12);
+  G.year+=yrsIn;G.gweek=1+((G.gweek-1)%12);
+  me.age=age;G.me=me;me.heir=newHeir();
+  G.flags.vp=true;G.scandal=0;G.media=0;G.nuke=null;G.impeachedTerm=true;G.dynasty=(G.dynasty||1)+1;
+  G.pres=newPres(me);G.pres.start=reignYear();
+  const how=ending==="resigned"?"abdicated":"was deposed";
+  tl(`Took the throne after ${old.name} ${how}.`);
+  log(`${me.name} now wears the crown.`);
+  G.notice={t:`${me.title} ${me.name}`,x:`${old.name} ${how}. You are now ${me.title} ${me.name}, aged ${age}. Your consort is ${me.mate.name}, and your heir is ${me.heir.name}.`,btn:"Take up the crown",act:"closeNotice"};
+  calcApproval();
+}
+
+/* ============ LEGACY PROJECTS ============ */
+const PROJECTS={
+ moon:{t:"A great cathedral",d:"A soaring cathedral in the Royal City. The clergy rejoice, and pilgrims come from every land.",months:30,cost:.35,fx:m=>{bump(m,{all:3,blocs:{seniors:4}});for(const q of NATIONS)rel(q.id,4)}},
+ rail:{t:"The King's Road",d:"Paved roads linking every duchy. A lasting boost to trade.",months:36,cost:.45,fx:m=>{G.econ+=5;bump(m,{blocs:{business:3,urban:3}})}},
+ cancer:{t:"Royal hospitals",d:"Houses of healing in every city. Beloved by the poor and the faithful.",months:30,cost:.3,fx:m=>bump(m,{all:3,blocs:{rural:3,seniors:2}})},
+ grid:{t:"Walls and watchtowers",d:"Stone walls and watchtowers along every border. Keeps raiders out and lets trade flow.",months:24,cost:.35,fx:m=>{G.econ+=3;G.flags.grid=true;bump(m,{blocs:{rural:2,suburb:2}})}},
+ water:{t:"Wells and aqueducts",d:"Clean water for every town and village. Quietly popular everywhere.",months:20,cost:.25,fx:m=>bump(m,{all:2,blocs:{rural:2,urban:2}})},
+ service:{t:"A royal university",d:"A great center of learning. Guildsmen and clergy prize it.",months:18,cost:.2,fx:m=>bump(m,{all:1,blocs:{young:4,seniors:2}})}
+};
+function projAvail(){return Object.keys(PROJECTS).filter(k=>!G.projects.some(p=>p.k===k)&&!(G.doneProjects||[]).includes(k))}
+function launchProject(k){const P=PROJECTS[k];G.projects.push({k,prog:0,by:G.me.name});bump(G.me,{all:.5,enth:2});tl(`Launched ${P.t}.`);log(`You began a great work: ${P.t}.`)}
+function projectTick(){
+  for(const p of [...G.projects]){
+    const P=PROJECTS[p.k];p.prog++;G.debt+=P.cost;
+    if(p.prog>=P.months){
+      G.projects=G.projects.filter(q=>q!==p);G.doneProjects=G.doneProjects||[];G.doneProjects.push(p.k);
+      P.fx(G.me);G.econ=clamp(G.econ,5,95);calcApproval();G.flags.project=true;
+      if(G.pres)G.pres.projects.push(P.t);tl(`Completed ${P.t}.`);log(`${P.t} is complete!`);sfx("win");
+      if(!G.notice)G.notice={t:`${P.t} is complete`,x:`${P.d} ${p.by===G.me.name?"You began it and you finished it.":`${p.by} began it, and you finished it.`} Your support is now ${Math.round(G.approval)}%.`,btn:"Hold a feast",act:"closeNotice"};
+      return true;
+    }
+    if(Math.random()<.03&&!G.dyn){G.dyn={k:"setback",arg:p.k};return true}
+  }
+  return false;
+}
+
+/* ============ STATE OF THE UNION ============ */
+const SOTU={econ:{t:"taxes",hint:"Issue a decree or edict on taxes."},health:{t:"the Church",hint:"Issue a decree or edict on the Church."},edu:{t:"justice",hint:"Issue a decree or edict on justice."},
+ debt:{t:"the royal treasury",hint:"Use a debt cut from the Treasury tab, or pay down the crown's debts."},mil:{t:"a stronger army",hint:"Forge arms, raise levies, or strengthen the army."},world:{t:"the realm's standing abroad",hint:"Take any action in the Realms tab."}};
+function markPri(tag){if(G.sotu&&!G.sotu.kept&&G.sotu.k===tag){G.sotu.kept=true;log("You kept your New Year's promise.")}}
+function resolveSotu(){
+  if(!G.sotu)return;const S=SOTU[G.sotu.k];
+  if(G.sotu.kept){bump(G.me,{all:3});G.flags.kept=(G.flags.kept||0)+1;log(`The realm saw you keep your promise on ${S.t}.`)}
+  else{bump(G.me,{all:-3});G.media=clamp(G.media-4,-50,50);log(`You broke your New Year's promise on ${S.t}. The realm noticed.`)}
+  G.sotu=null;
+}
+
+/* ============ THIRD PARTY ============ */
+function maybeThird(){
+  G.third=null;if(Math.random()>=.3)return;
+  const inRace=[G.me.party,G.opp.party],p=Object.keys(PARTIES).find(q=>!inRace.includes(q));if(!p)return;
+  const sim=q=>1-ISSUES.reduce((a,i)=>a+Math.abs(PARTIES[p].pos[i.id]-PARTIES[q].pos[i.id]),0)/(2*ISSUES.length);
+  const sm=sim(G.me.party),so=sim(G.opp.party);
+  G.third={name:newName(),party:p,share:rand(5,13),pullMe:sm/(sm+so),look:randLook()};
+  log(`${G.third.name}, a pretender backed by ${PARTIES[p].name}, has raised a banner of their own.`);
+}
+
+/* ============ ADVISORS ============ */
+function advisorTip(){
+  if(!G.advisors)return "";
+  try{
+    const W=swingWeights();
+    const best=(party)=>{let bi="econ",bv=0,bs=-9;for(const i of ISSUES)for(const v of party?[Math.round(PARTIES[G.me.party].pos[i.id])||0]:[-1,0,1]){const s=aiScore(G.me,i.id,v,W);if(s>bs){bs=s;bi=i.id;bv=v}}return[bi,bv]};
+    if(G.phase==="primary"){
+      if(G.me.money<2)return "Our coffers are empty. Raise gold before anything else.";
+      const[i,v]=best(true),C=CONTESTS[Math.min(G.primary.week,4)-1];
+      return `Speak on ${ISS[i].name.toLowerCase()}: “${stanceText(i,v)}.” The faction elders love it, and it won't hurt us much with the wider realm. Then win friends before the ${C.n}.`;
+    }
+    if(G.phase==="campaign"){
+      if(G.me.money<2)return "Our coffers are empty. Raise gold this week.";
+      const[i,v]=best(false),e=speechEffect(i,v),M=margins();
+      const st=G.states.filter(s=>Math.abs(M[s.id])<4).sort((a,b)=>b.ev-a.ev)[0];
+      return `Proclaim on ${ISS[i].name.toLowerCase()}: “${stanceText(i,v)}.” It will sway ${e.win.slice(0,2).join(" and ").toLowerCase()||"the undecided"} in the duchies that matter.${st?` Then ride to ${st.name}: it's within ${Math.abs(M[st.id]).toFixed(1)} points and brings ${st.ev} banners.`:""}`;
+    }
+    if(G.phase==="govern"){
+      if(G.scandal>=40)return "There is talk of rebellion among the great lords. Avoid new outrages and keep the council on our side.";
+      if(G.approval<45&&(G.nextAddress||0)<=G.gweek&&spotMult()>.7)return `Only ${Math.round(G.approval)}% of the realm stands behind you. Address the realm this month.`;
+      if(G.sotu&&!G.sotu.kept)return `You promised the realm a focus on ${SOTU[G.sotu.k].t}. ${SOTU[G.sotu.k].hint}`;
+      if(G.congress<40&&(G.nextLeaders||0)<=G.gweek)return "The royal council is against us. Feast with the great lords before issuing decrees.";
+      if(G.debt>115)return `The crown's debt is at ${Math.round(G.debt)}% of a year's revenue and choking the realm. The Treasury tab has ways to cut it.`;
+      if(G.media<=-15)return "The taverns have turned against you. Commission some songs from the bards.";
+      if(G.me.heir&&curAge()>=60)return `You are ${curAge()}. Make sure the realm is ready for ${G.me.heir.name}.`;
+      const tg=warTargets().filter(n=>POW[n.id]>warPower());
+      if(tg.length&&!G.war)return `${tg[0].name} is hostile, and their armies outmatch ours. Build up before any confrontation.`;
+      const lo=BLOCS.reduce((a,b)=>G.me.fav[b.id]<G.me.fav[a.id]?b:a);let bi="econ",bv=0,bs=-9;
+      for(const i of ISSUES)for(const v of[-1,0,1]){const s=lo.imp[i.id]*(1-Math.abs(v-pref(lo.id,i.id)));if(s>bs){bs=s;bi=i.id;bv=v}}
+      return `The ${lo.name.toLowerCase()} are growing cold toward the crown. A decree on ${ISS[bi].name.toLowerCase()}, “${stanceText(bi,bv)},” would win them back.`;
+    }
+  }catch(e){}
+  return "";
+}
+function advisorHTML(){
+  const t=advisorTip();const who=G.phase==="govern"?"Your royal advisor":"Your counselor";
+  return `<div class="adv"><div class="advh"><strong>${who}</strong><button class="link" data-act="advtoggle">${G.advisors?"Hide advice":"Show advice"}</button></div>${G.advisors&&t?`<div>${esc(t)}</div>`:""}</div>`;
+}
+
+/* ============ ACHIEVEMENTS ============ */
+const ACH=[
+ {k:"win",t:"Long live the crown",d:"Win the throne.",ok:()=>G.history.some(h=>h.you)},
+ {k:"land",t:"The realm rejoices",d:"Win the throne with 400 or more banners.",ok:()=>G.history.some(h=>h.you&&!h.inherited&&h.ev[0]>=400)},
+ {k:"sweep",t:"Every banner",d:"Win the throne with all 538 banners.",ok:()=>G.history.some(h=>h.you&&!h.inherited&&h.ev[0]===538)},
+ {k:"reelect",t:"A long reign",d:"Reign for 20 years.",ok:()=>(G.pres&&G.pres.weeks>=240)||G.legacies.some(l=>(l.reign||0)>=20)},
+ {k:"comeback",t:"Return from exile",d:"Win the throne after losing a struggle for it.",ok:()=>{let l=false;for(const h of G.history){if(!h.you)l=true;else if(l)return true}return false}},
+ {k:"jugg",t:"Against all odds",d:"Win the throne on Warlord.",ok:()=>G.diff==="hard"&&G.history.some(h=>h.you)},
+ {k:"gradeA",t:"Remembered as great",d:"Earn an A or A+ in the chronicles.",ok:()=>G.legacies.some(l=>l.grade[0]==="A")},
+ {k:"gradeF",t:"Cursed by the chroniclers",d:"Earn an F in the chronicles.",ok:()=>G.legacies.some(l=>l.grade==="F")},
+ {k:"court",t:"Prince of the Church",d:"Name three bishops in one reign.",ok:()=>(G.pres&&G.pres.justices>=3)||G.legacies.some(l=>(l.justices||0)>=3)},
+ {k:"war",t:"Conqueror",d:"Win a war.",ok:()=>Object.keys(G.defeated||{}).length>0},
+ {k:"calm",t:"Steady nerves",d:"Face down an invasion scare without striking first.",ok:()=>!!G.flags.calm},
+ {k:"nuke",t:"Scorched earth",d:"Put an enemy kingdom to the torch.",ok:()=>!!G.flags.nuked},
+ {k:"debt",t:"Full coffers",d:"Bring the crown's debt below 80%.",ok:()=>G.debt<80},
+ {k:"acquit",t:"Rebellion crushed",d:"Defeat a rising of the great lords.",ok:()=>!!G.flags.acquitted},
+ {k:"project",t:"Master builder",d:"Complete a great work.",ok:()=>!!G.flags.project},
+ {k:"spoiler",t:"Pretender's bane",d:"Win the throne with a pretender in the struggle.",ok:()=>!!G.flags.thirdWin},
+ {k:"vp",t:"Sudden heir",d:"Take the throne after your predecessor is deposed or abdicates.",ok:()=>!!G.flags.vp},
+ {k:"amend",t:"Lawgiver",d:"Have a great charter sworn by the realm.",ok:()=>!!G.flags.amended},
+ {k:"third",t:"A dynasty",d:"Put three generations of your house on the throne.",ok:()=>(G.dynasty||0)>=3},
+ {k:"promise",t:"True to your word",d:"Keep three New Year's promises.",ok:()=>(G.flags.kept||0)>=3}
+];
+let ACHS={};try{ACHS=JSON.parse(localStorage.getItem("ctc-achievements")||"{}")}catch(e){}
+function checkAch(){
+  if(!G||!G.flags)return;
+  for(const a of ACH){if(ACHS[a.k])continue;let ok=false;try{ok=a.ok()}catch(e){}
+    if(ok){ACHS[a.k]=Date.now();try{localStorage.setItem("ctc-achievements",JSON.stringify(ACHS))}catch(e){}toast(`Achievement unlocked: ${a.t}`)}}
+}
+function toast(t){const el=$("#toast");if(!el)return;el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),3800)}
+
+/* ============ SAVE SLOTS + MIGRATION ============ */
+function migrate(g){
+  G=g;
+  if(!G.court)G.court=initCourt();if(G.military==null)G.military=60;G.defeated=G.defeated||{};G.cd=G.cd||{};G.once=G.once||{};G.lawsList=G.lawsList||[];if(G.war===undefined)G.war=null;if(G.nextCase==null)G.nextCase=(G.gweek||0)+6;
+  if(G.phase==="govern"&&!G.monthly){const q=n=>Math.max(1,Math.round(n/4));G.gweek=q(G.gweek);G.nukeWeek=q(G.nukeWeek||100);G.nextCase=q(G.nextCase);G.nextAddress=q(G.nextAddress||1);G.nextLeaders=q(G.nextLeaders||1);G.nextPress=q(G.nextPress||1);for(const k in G.cd)G.cd[k]=q(G.cd[k]);G.follows=(G.follows||[]).map(f=>f.ph==="g"?{...f,at:q(f.at)}:f);if(G.pres)G.pres.weeks=q(G.pres.weeks);if(G.war)G.war.weeks=q(G.war.weeks);G.budgetYear=Math.floor((G.gweek-1)/12)+1;G.monthly=true}
+  G.rules=G.rules||{};if(G.amend===undefined)G.amend=null;G.dynasty=G.dynasty||1;G.flags=G.flags||{};G.scandal=G.scandal||0;G.media=G.media||0;G.projects=G.projects||[];G.doneProjects=G.doneProjects||[];
+  if(G.advisors==null)G.advisors=G.diff!=="hard";if(G.third===undefined)G.third=null;if(G.sotu===undefined)G.sotu=null;
+  if(G.pres){const P=G.pres;P.justices=P.justices||0;P.warsWon=P.warsWon||0;P.warsLost=P.warsLost||0;P.enemies=P.enemies||[];P.timeline=P.timeline||[];P.projects=P.projects||[]}
+  if(G.phase==="night"&&G.night&&!G.night.done)finishNight();
+}
+function slotSummary(s){
+  if(!s)return "Empty";
+  const dn=DIFF[s.diff||"normal"].name;
+  if(!s.me)return `New game, ${dn}`;
+  const ph=s.phase==="govern"?`On the throne, ${s.year+Math.floor(((s.gweek||1)-1)/12)+1}`:s.phase==="campaign"||s.phase==="eday"||s.phase==="night"?`Fighting for the crown, ${s.year}`:s.phase==="primary"?`Seeking the faction's backing, ${s.year}`:s.phase==="wilderness"?`In exile, ${s.year}`:`The succession of ${s.year}`;
+  return `${s.me.title||""} ${s.me.name}, ${PARTIES[s.me.party].name}. ${dn}. ${ph}.`.trim();
+}
+
+/* ============ CONSTITUTIONAL AMENDMENTS ============ */
+const AMENDS={
+ terms:{t:"The law of primogeniture",d:"Your eldest heir would inherit the crown automatically, with no struggle for the throne. The great lords hate losing their say, so it only passes where they already love you.",fx:"From now on, your heirs inherit the crown without a struggle.",base:.43,partisan:1,apw:.006,blocs:{workers:-.25,suburb:-.15,urban:-.05},cong:-.12,rule:"noTermLimit"},
+ court:{t:"A concordat with the Church",d:"Bishops on the council would serve fixed 18-year terms, so seats open on a regular schedule instead of only when one dies.",fx:"Bishops now step down after 18 years.",base:.6,partisan:.15,apw:.007,blocs:{urban:.15,young:.1,seniors:-.15},cong:0,rule:"courtLimit"},
+ congress:{t:"A great charter of liberties",d:"The royal council would be renewed regularly and answer more closely to the realm. Popular everywhere outside the oldest houses.",fx:"The royal council now follows the realm's mood more closely, and Great Councils swing harder.",base:.56,partisan:0,apw:.007,blocs:{rural:.1,urban:.1,business:.1},cong:-.08,rule:"congressLimit"}
+};
+const ORD=["first","second","third","fourth","fifth","sixth","seventh","eighth"];
+const canRun=c=>(G.rules&&G.rules.noTermLimit)||c.terms<2;
+function amendCongressChance(k){return clamp((G.congress-45)/35+(G.approval-50)/100+AMENDS[k].cong,.03,.9)}
+function ratP(k,s){
+  const A=AMENDS[k];let b=0;for(const bl in A.blocs)b+=s.mix[bl]*A.blocs[bl]*4;
+  const m=A.partisan?margin(s,G.me,shadowCand())/30*A.partisan:0;
+  const lob=(G.amend&&G.amend.k===k&&G.amend.boost[s.id])||0;
+  return clamp(A.base+b+m+(G.approval-55)*A.apw+lob,.03,.97);
+}
+function amendCounts(){let y=0,n=0;for(const k in G.amend.votes)G.amend.votes[k]==="yes"?y++:n++;return[y,n]}
+function proposeAmend(k){
+  const A=AMENDS[k],p=amendCongressChance(k);G.once.amend=true;G.ap=Math.max(0,G.ap-1);
+  if(Math.random()<p){
+    G.amend={k,month:0,months:ri(8,14),votes:{},boost:{}};
+    if(k==="terms")bump(G.me,{enth:3,blocs:{workers:-3,suburb:-2}});
+    tl(`The royal council approved ${A.t.toLowerCase()} and sent it to the duchies.`);log(`The royal council approved ${A.t.toLowerCase()}. Now the duchies must swear to it.`);
+    return{ok:true,msg:"The royal council approved it by two-thirds. Now 38 of the 50 duchies must swear to it, which will take about a year. You can win over holdout duchies along the way."};
+  }
+  bump(G.me,{all:-1});G.congress-=2;tl(`The royal council rejected ${A.t.toLowerCase()}.`);log(`The royal council rejected ${A.t.toLowerCase()}.`);
+  return{ok:false,msg:"It fell short of the two-thirds it needed on the royal council."};
+}
+function amendRatify(quiet){
+  const A=AMENDS[G.amend.k];G.rules[A.rule]=true;
+  if(A.rule==="courtLimit")for(const j of G.court)if(j&&j.served==null)j.served=ri(0,17);
+  G.amend=null;UI.mapMode="";G.flags.amended=true;if(G.pres)(G.pres.amendments=G.pres.amendments||[]).push(A.t);
+  bump(G.me,{enth:3});tl(`The realm swore to ${A.t.toLowerCase()}.`);log(`The realm has sworn to ${A.t.toLowerCase()}.`);sfx("win");
+  if(!quiet&&!G.notice)G.notice={t:"The charter is sworn",x:`Thirty-eight duchies have sworn to it. ${A.t} is now the law of the realm. ${A.fx}`,btn:"A historic day",act:"closeNotice"};
+}
+function amendFail(quiet){
+  const A=AMENDS[G.amend.k],[y,n]=amendCounts();G.amend=null;UI.mapMode="";
+  bump(G.me,{all:-1});tl(`The duchies rejected ${A.t.toLowerCase()}.`);log(`The duchies rejected ${A.t.toLowerCase()}.`);sfx("lose");
+  if(!quiet&&!G.notice)G.notice={t:"The charter is rejected",x:`${n} duchies refused to swear to it, so it can no longer reach the 38 it needs. ${y} duchies had sworn.`,btn:"Back to ruling",act:"closeNotice"};
+}
+function amendTick(){
+  const A=G.amend;if(!A)return false;A.month++;
+  const left=Math.max(1,A.months-A.month+1);
+  for(const s of G.states){if(s.id===CAPITAL||A.votes[s.id])continue;if(A.month>=A.months||Math.random()<1/left)A.votes[s.id]=Math.random()<ratP(A.k,s)?"yes":"no"}
+  const[y,n]=amendCounts();
+  if(y>=38){amendRatify();return true}
+  if(n>12){amendFail();return true}
+  return false;
+}
+function amendResolveAll(){
+  if(!G.amend)return;
+  for(const s of G.states)if(s.id!==CAPITAL&&!G.amend.votes[s.id])G.amend.votes[s.id]=Math.random()<ratP(G.amend.k,s)?"yes":"no";
+  amendCounts()[0]>=38?amendRatify(true):amendFail(true);
+}
+function amendHTML(){
+  const inEffect=Object.values(AMENDS).filter(A=>G.rules[A.rule]);
+  if(!G.amend&&!inEffect.length)return "";
+  let h=`<div style="margin-bottom:24px"><h3 class="sec-h">Great charters</h3>`;
+  if(G.amend){const A=AMENDS[G.amend.k],[y,n]=amendCounts();
+    h+=`<div class="notice">Before the duchies: <strong>${A.t}</strong>. ${y} sworn, ${n} refused, ${50-y-n} undecided. It needs 38 duchies and fails at 13 refusals.<div class="warb"><span style="width:${y/38*100}%;background:var(--good)"></span></div><button class="link" data-act="ratmap">${UI.mapMode==="rat"?"Show the realm map":"Show which duchies have sworn"}</button></div>`}
+  if(inEffect.length)h+=`<p class="bnote">Charters in force: ${inEffect.map(A=>A.t).join(", ")}.</p>`;
+  return h+"</div>";
+}
+function ratFill(s){
+  if(s.id===CAPITAL)return{bg:"var(--tile)",dk:false};
+  const v=G.amend.votes[s.id];
+  if(v==="yes")return{bg:"color-mix(in srgb, var(--good) 85%, var(--tile))",dk:true};
+  if(v==="no")return{bg:"color-mix(in srgb, var(--alert) 80%, var(--tile))",dk:true};
+  const p=ratP(G.amend.k,s);return{bg:`color-mix(in srgb, ${p>=.5?"var(--good)":"var(--alert)"} ${Math.round(Math.abs(p-.5)*110)}%, var(--toss))`,dk:false};
+}
+function ratBox(){
+  if(!G.sel)return `<div class="statebox">Solid green duchies have sworn, solid red refused. Faded colors show which way undecided duchies lean. Select a duchy to win it over.</div>`;
+  const s=SBY()[G.sel];if(s.id===CAPITAL)return `<div class="statebox"><strong>The Royal City</strong> is the crown's own and does not vote on charters.</div>`;
+  const v=G.amend.votes[s.id],p=ratP(G.amend.k,s);
+  return `<div class="statebox"><strong>${s.name}</strong>: ${v?(v==="yes"?"has sworn":"has refused"):`undecided, about ${Math.round(p*100)}% likely to swear`}.${!v&&G.ap>0?` <button class="link" data-act="lobby" data-id="${s.id}">Send envoys to ${s.name}</button>`:""}</div>`;
+}
+
+/* ============ RENDER HELPERS ============ */
+function fill(m,ca,cb,solid){
+  const a=Math.abs(m);
+  if(!solid&&a<2)return{bg:"var(--toss)",dk:false};
+  const col=m>0?ca:cb,pct=solid?92:a>=10?92:a>=5?66:40;
+  return{bg:`color-mix(in srgb, ${col} ${pct}%, var(--tile))`,dk:pct>=66,lt:pct>=66&&!/frontier/.test(col)};
+}
+function mapHTML(fn){
+  return `<div class="map" role="group" aria-label="Map of the realm">`+G.states.map(s=>{const f=fn(s);
+    return `<button class="tile ${f.dk?"dk":""} ${f.lt?"lt":""} ${G.sel===s.id?"sel":""}" style="grid-column:${s.x+1};grid-row:${s.y+1};background:${f.bg}" data-act="sel" data-id="${s.id}" aria-label="${s.name}, ${s.ev} banners"><b>${s.id}</b><i>${s.ev}</i></button>`}).join("")+`</div>`;
+}
+function evBar(a,t,b,ca,cb,la,lb,mid){
+  return `<div class="ev"><div class="evnums"><span class="n" style="color:${ca}">${a}</span><span class="mid">${mid}</span><span class="n" style="color:${cb}">${b}</span></div>
+  <div class="evwrap"><div class="evtrack"><div style="width:${a/538*100}%;background:${ca}"></div><div style="width:${t/538*100}%"></div><div style="width:${b/538*100}%;background:${cb};margin-left:auto"></div></div><div class="evmark" title="270 banners to take the crown"></div></div>
+  <div class="evnums" style="margin-top:6px"><span class="muted" style="font-size:13px">${esc(la)}</span><span class="muted" style="font-size:13px">270 banners to win</span><span class="muted" style="font-size:13px">${esc(lb)}</span></div></div>`;
+}
+function candHTML(c,right,extra,ruling){
+  const by=SBY();
+  const mt=c.mate?`<div class="mate">${ruling?"Consort":"Betrothed"}: ${esc(c.mate.name)} of ${by[c.mate.state].name}</div>`:"";
+  const hr=ruling&&c.heir?`<div class="mate">Heir: ${esc(c.heir.name)}, age ${heirAge()}</div>`:"";
+  return `<div class="cand ${right?"r":""}" style="--pc:${pcol(c)}"><div class="who">${portrait(c.look,pcol(c),56,ruling)}<div><div class="nm">${ruling?c.title+" ":""}${esc(c.name)}</div><div class="pt">${cap(PARTIES[c.party].name)}${extra?`, ${extra}`:""}</div>${mt}${hr}</div></div></div>`;
+}
+function matchupHTML(a,b,sub){return `<div class="matchup">${candHTML(a,false)}<div class="vs">vs</div>${candHTML(b,true,sub)}</div>`}
+function blocsHTML(a,b){
+  return `<h3 class="sec-h">The estates</h3><div class="blocs">`+BLOCS.map(bl=>`<div>${bl.name}</div><div class="bb" title="${Math.round(a.fav[bl.id])} vs ${Math.round(b.fav[bl.id])}"><span style="width:${a.fav[bl.id]}%;background:${pcol(a)}"></span><span style="width:${b.fav[bl.id]}%;background:${pcol(b)}"></span></div>`).join("")+`</div><p class="bnote">Bars show how warmly each estate of the realm feels about each claimant.</p>`;
+}
+function stateBox(M,a,b){
+  if(!G.sel)return `<div class="statebox">Select a duchy to see where its lords stand.</div>`;
+  const s=SBY()[G.sel],m=M[s.id];
+  const who=Math.abs(m)<.5?"Evenly split":m>0?`${esc(a.name)} leads by ${m.toFixed(1)}`:`${esc(b.name)} leads by ${(-m).toFixed(1)}`;
+  const can=G.phase==="campaign"&&G.ap>0&&G.me.money>=1;
+  return `<div class="statebox"><strong>${s.name}</strong>, ${s.ev} banners, ${REGIONS[s.r]}. ${who}.${can?` <button class="link" data-act="dovisit" data-id="${s.id}">Ride here (1k crowns)</button>`:""}</div>`;
+}
+function logHTML(){return `<div><h3 class="sec-h">Tidings</h3><ul class="log">`+G.log.slice(0,10).map(l=>`<li><span class="w">${l.w}</span>${esc(l.text)}</li>`).join("")+`</ul></div>`}
+function header(when){return `<div class="bar"><div class="brand">Claim the Crown</div><div class="when">${when}${G&&G.diff?`, ${DIFF[G.diff].name} difficulty`:""}</div><div class="spacer"></div><button class="link" data-act="mute">${MUTED?"Sound off":"Sound on"}</button><button class="link" data-act="achs">Achievements</button><button class="link" data-act="help">How to play</button><button class="link" data-act="menu">Main menu</button><a class="link" href="/games/" data-act="leave">All games</a></div>`}
+const pips=(n,max)=>`<span class="pips">${Array.from({length:max},(_,i)=>`<span class="${i<n?"on":""}"></span>`).join("")}</span>${n>max?` +${n-max}`:""}`;
+const crowns=n=>`${Math.round(n)}k crowns`;
+
+/* ============ SCREENS ============ */
+function render(){
+  const ph=G?G.phase:"title";
+  const f={title:titleHTML,create:createHTML,primary:primaryHTML,mate:mateHTML,campaign:campaignHTML,eday:campaignHTML,night:nightHTML,govern:governHTML,wilderness:wildHTML}[ph]||titleHTML;
+  $("#app").innerHTML=f();
+  renderModal();renderTicker();checkAch();
+}
+let TK="";
+function renderTicker(){
+  const on=!!(G&&["primary","campaign","eday","govern"].includes(G.phase)&&G.log.length);
+  $("#ticker").classList.toggle("on",on);document.body.classList.toggle("hasticker",on);
+  if(!on)return;
+  const txt=G.log.slice(0,6).map(l=>l.text).join("     ✦     ");
+  if(txt!==TK){TK=txt;const s=$("#tickText");s.textContent=txt;s.style.setProperty("--dur",Math.max(22,txt.length*.16)+"s");s.style.animation="none";void s.offsetWidth;s.style.animation=""}
+}
+
+function titleHTML(){
+  const cols=["var(--liberty)","var(--commons)","var(--frontier)","var(--toss)"];
+  const mini=`<div class="map" aria-hidden="true">`+STATES.map(([id,n,ev,x,y])=>{const c=pick(cols),p=pick([40,66,92]);return `<div class="tile ${p>=66?"dk":""} ${p>=66&&!/frontier|toss/.test(c)?"lt":""}" style="grid-column:${x+1};grid-row:${y+1};background:color-mix(in srgb, ${c} ${p}%, var(--tile))"><b>${id}</b></div>`}).join("")+`</div>`;
+  const slots=[1,2,3].map(n=>{const s=load(n);return `<div class="slot"><div><strong>Save slot ${n}</strong><span class="sub">${esc(slotSummary(s))}</span></div><div class="row">${s?`<button class="primary sm" data-act="slotload" data-i="${n}">Continue</button><button class="link" data-act="slotdel" data-i="${n}">Delete</button>`:`<button class="secondary sm" data-act="slotnew" data-i="${n}">New game</button>`}</div></div>`}).join("");
+  const got=ACH.filter(a=>ACHS[a.k]).length;
+  return `<div class="title"><div><a class="link" href="/games/" style="display:inline-block;margin-bottom:18px">&larr; More games from Project Replay</a><h1 class="big">Claim<br>the<br>crown</h1>
+  <p>The old monarch is dead, and the throne stands empty. Win your faction's backing, make a powerful match, and turn the duchies to your banner. Then rule, month by month, until death or rebellion ends your reign and your heir must fight for the crown again.</p>
+  <div style="max-width:480px;margin-top:22px">${slots}<div class="slot"><div><strong>Achievements</strong><span class="sub">${got} of ${ACH.length} unlocked</span></div><div class="row"><button class="link" data-act="achs">View</button></div></div></div></div>${mini}</div>`;
+}
+
+function createHTML(){
+  const d=G.draft,L=d.look,col=PARTIES[d.party].color,heir=G.cycle==="heir";
+  const intro=heir?`${esc(d.name)} is the heir of the late monarch. ${G.rules.noTermLimit?"By the law of primogeniture, the crown passes to them without a struggle.":"But a rival claimant has risen, and the heir must win the realm's support to be crowned."} Shape the heir's upbringing below.`
+    :G.cycle==="open"&&G.sitting?`${esc(G.sitting.name)} is dead, and the throne is open. Stake your claim.`
+    :G.cycle==="afterLoss"?"Your side was driven into exile. Now the usurper is dead, and a new claimant steps forward.":"The old monarch has died without a clear heir. Many will claim the throne. You are one of them.";
+  const parties=Object.entries(PARTIES).map(([k,p])=>{const dis=(d.lock&&d.lock!==k)||d.taken===k;
+    return `<button class="pcard ${d.party===k?"on":""}" style="--pc:${p.color}" data-act="party" data-k="${k}" ${dis?"disabled":""}><span class="t">${p.name}</span><span class="d">${d.taken===k?"The faction of the usurper's line.":p.pitch}</span></button>`}).join("");
+  const bgs=Object.entries(BGS).map(([k,b])=>`<button class="chip ${d.bg===k?"on":""}" data-act="bg" data-k="${k}">${b.name}<small>${b.d}</small></button>`).join("");
+  const trs=Object.entries(TRAITS).map(([k,t])=>`<button class="chip ${d.traits.includes(k)?"on":""}" data-act="trait" data-k="${k}">${t.name}<small>${t.d}</small></button>`).join("");
+  const homes=[...G.states].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}" ${d.home===s.id?"selected":""}>${s.name} (${s.ev} banners)</option>`).join("");
+  const ages=[[24,"Young","A long reign ahead, if you can win it."],[33,"In your prime","Old enough to be taken seriously."],[42,"Seasoned","Fewer years to rule, but a lifetime of connections."]];
+  const look=`<h2>Portrait</h2><div class="look"><div>${portrait(L,col,140,true)}</div><div>
+   <div class="lab">Skin tone</div><div class="chips">${SKINS.map((c,i)=>`<button class="sw ${L.skin===i?"on":""}" style="background:${c}" data-act="look" data-f="skin" data-v="${i}" aria-label="Skin tone ${i+1}"></button>`).join("")}</div>
+   <div class="lab">Hair</div><div class="chips">${HAIRS.map((h,i)=>`<button class="chip ${L.hair===i?"on":""}" data-act="look" data-f="hair" data-v="${i}">${h}</button>`).join("")}</div>
+   <div class="lab">Hair color</div><div class="chips">${HAIRC.map((c,i)=>`<button class="sw ${L.hc===i?"on":""}" style="background:${c}" data-act="look" data-f="hc" data-v="${i}" aria-label="Hair color ${i+1}"></button>`).join("")}</div>
+   <div class="lab">Spectacles</div><div class="chips"><button class="chip ${!L.glasses?"on":""}" data-act="look" data-f="glasses" data-v="0">None</button><button class="chip ${L.glasses?"on":""}" data-act="look" data-f="glasses" data-v="1">Spectacles</button></div>
+  </div></div>`;
+  return header(`The succession of ${G.year}`)+`<div class="create"><h1>${heir?"Your heir":"Your claimant"}</h1><p class="muted" style="margin-top:10px">${intro}</p>
+  ${G.cycle==="new"?`<h2>Difficulty</h2><div class="cards">${Object.entries(DIFF).map(([k,x])=>`<button class="pcard ${G.diff===k?"on":""}" style="--pc:var(--text)" data-act="diff" data-k="${k}"><span class="t">${x.name}</span><span class="d">${x.d}</span></button>`).join("")}</div><div class="chips" style="margin-top:10px"><button class="chip ${G.advisors?"on":""}" data-act="advtoggle">Advisor counsel ${G.advisors?"on":"off"}<small>Your counselors suggest moves</small></button></div>`:""}
+  <h2>Name</h2><div class="namerow"><input class="field" id="cname" maxlength="32" placeholder="Your claimant's name" value="${esc(d.name)}" ${d.lockName?"readonly":""}>${d.lockName?"":`<button class="secondary" data-act="randname">Random</button>`}</div>
+  ${d.lockName?`<p class="muted" style="margin-top:14px">Will rule as ${d.title}.</p>`:`<h2>Rule as</h2><div class="chips">${["King","Queen"].map(t=>`<button class="chip ${d.title===t?"on":""}" data-act="title" data-k="${t}">${t}</button>`).join("")}</div>`}
+  ${heir?`<p class="muted" style="margin-top:14px">Age ${d.age}.</p>`:`<h2>Age</h2><div class="chips">${ages.map(([a,n,t])=>`<button class="chip ${d.age===a?"on":""}" data-act="age" data-k="${a}">${n}<small>${t}</small></button>`).join("")}</div>`}
+  ${look}
+  <h2>Faction</h2><div class="cards">${parties}</div>
+  <h2>Upbringing</h2><div class="chips">${bgs}</div>
+  <h2>Traits</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px">Pick two. ${d.traits.length}/2 chosen.</p><div class="chips">${trs}</div>
+  ${heir?"":`<h2>Home duchy</h2><select class="field" id="chome">${homes}</select>`}
+  <div style="margin-top:32px;max-width:360px"><button class="primary" data-act="announce" ${d.traits.length<2?"disabled":""}>${heir?(G.rules.noTermLimit?"Take the crown":"Claim your inheritance"):"Declare your claim"}</button></div>
+  ${histHTML()}</div>`;
+}
+
+function primaryHTML(){
+  const P=G.primary,me=G.me,col=pcol(me),C=CONTESTS[Math.min(P.week,4)-1];
+  const all=[{name:me.name,look:me.look,lane:"You",sup:P.me.sup,del:P.me.del,out:false,you:true},...P.rivals.map(r=>({...r,lane:LANES[r.lane].label}))];
+  const tot=all.filter(x=>!x.out).reduce((a,x)=>a+x.sup,0);
+  const rows=all.map(x=>`<div class="prow ${x.out?"out":""}">${portrait(x.look,col,44)}<div><div class="nm">${esc(x.name)}${x.you?" (you)":""}</div><div class="sub">${x.you?"":x.lane+", "}${x.out?"withdrew":`${Math.round(x.sup/tot*100)}% support`}</div><div class="bb" style="margin-top:6px"><span style="width:${x.out?0:x.sup/tot*100}%;background:${x.you?col:"var(--muted)"}"></span></div></div><div class="dl">${x.del}<small>pledges</small></div></div>`).join("");
+  const done={};P.results.forEach(r=>r.st.forEach(s=>done[s]=r.you));
+  const cur=new Set(P.week<=4?C.st:[]);
+  const map=mapHTML(s=>s.id in done?{bg:done[s.id]?`color-mix(in srgb, ${col} 92%, var(--tile))`:"var(--muted)",dk:done[s.id],lt:done[s.id]&&!/frontier/.test(col)}:cur.has(s.id)?{bg:`color-mix(in srgb, ${col} 38%, var(--tile))`,dk:false}:{bg:"var(--tile)",dk:false});
+  const res=P.results.map(r=>`<li><span class="w">${r.c}</span>${r.you?"You carried it":esc(r.winner)+" carried it"}</li>`).join("");
+  const no=G.ap<1;
+  return header(`Seeking your faction's backing, week ${Math.min(P.week,4)} of 4, ${G.year}`)+`<div class="game"><section>
+    <h1 class="big" style="font-size:clamp(34px,6vw,60px);margin-bottom:6px">The council of ${PARTIES[me.party].name.replace(/^the /,"")}</h1>
+    <p class="muted" style="margin:0 0 16px">Win 251 of 500 pledges to become your faction's champion. The elders reward loyalty to the faction's cause, but everything you say follows you into the struggle for the crown.</p>
+    ${rows}<div style="height:22px"></div>${map}
+    <p class="bnote">Highlighted: ${P.week<=4?C.n:"all gatherings done"}. Solid: gatherings you carried. Gray: gatherings you lost.</p></section>
+    <aside class="side">
+    <div class="stats">
+      <div class="stat"><div class="k">Your gold</div><div class="v">${crowns(me.money)}</div></div>
+      <div class="stat"><div class="k">Actions this week</div><div class="v">${pips(G.ap,2)}</div></div>
+      <div class="stat"><div class="k">Next gathering</div><div class="v" style="font-size:20px">${P.week<=4?C.n:"Done"}</div></div>
+      <div class="stat"><div class="k">Local friends</div><div class="v">+${Math.round(P.boost)}</div></div>
+    </div>
+    ${advisorHTML()}
+    <div><h3 class="sec-h">This week</h3><div class="actions">
+      <button class="act" data-act="pspeech" ${no?"disabled":""}>Speak to the elders<small>Loyalty to the faction wins here</small></button>
+      <button class="act" data-act="pcamp" ${no?"disabled":""}>Win friends locally<small>Boost for the ${P.week<=4?C.n:"next gathering"}</small></button>
+      <button class="act" data-act="pattackopen" ${no||me.money<2?"disabled":""}>Undermine a rival<small>2k crowns, may backfire</small></button>
+      <button class="act" data-act="pfund" ${no?"disabled":""}>Raise gold<small>+${crowns(me.traits.includes("rainmaker")?6:4)}</small></button>
+    </div></div>
+    <button class="primary" data-act="pend">Hold the ${P.week<=4?C.n:"vote"}</button>
+    ${res?`<div><h3 class="sec-h">Gatherings so far</h3><ul class="log">${res}</ul></div>`:""}
+    ${logHTML()}</aside></div>`;
+}
+
+function mateHTML(){
+  const by=SBY(),col=pcol(G.me);
+  return header(`Arranging a betrothal, ${G.year}`)+`<div class="create"><h1>Choose a betrothal</h1>
+  <p class="muted" style="margin-top:10px">A powerful marriage strengthens any claim. Each match helps in a different way, and their home duchy gives a small boost. Mind the whispers about their family: a risky match can turn into a scandal mid-struggle.</p>
+  <div class="opts" style="margin-top:22px">${G.mateOpts.map((m,i)=>`<button class="opt" data-act="pickmate" data-i="${i}"><span class="mrow">${portrait(m.look,col,64)}<span><span class="t">${esc(m.name)} of ${by[m.state].name}</span><span class="d">${m.perk.label}.</span><span class="${m.risk>=.3?"warn":"d"}">${RISKS[m.risk]}.</span></span></span></button>`).join("")}</div></div>`;
+}
+
+function campaignHTML(){
+  const M=margins();let a=0,b=0,t=0;
+  for(const s of G.states){const m=M[s.id];if(Math.abs(m)<2)t+=s.ev;else if(m>0)a+=s.ev;else b+=s.ev}
+  const ca=pcol(G.me),cb=pcol(G.opp),no=G.ap<1;
+  const nextDeb=DEBATE_WEEKS.find(w=>w>=G.week&&!(w===G.week&&!G.debate));
+  const eday=G.phase==="eday";
+  const side=eday?`<div class="notice">The struggle is over. The lords of every duchy will now declare for one claimant.</div><button class="primary" data-act="night">Hear the lords declare</button>`:
+  `<div class="stats">
+    <div class="stat"><div class="k">Your gold</div><div class="v">${crowns(G.me.money)}</div></div>
+    <div class="stat"><div class="k">Actions this week</div><div class="v">${pips(G.ap,2)}</div></div>
+    <div class="stat"><div class="k">Your supporters' fervor</div><div class="v">${Math.round(G.me.enth)}</div></div>
+    <div class="stat"><div class="k">Their supporters' fervor</div><div class="v">${Math.round(G.opp.enth)}</div></div>
+  </div>
+  ${advisorHTML()}
+  <div><h3 class="sec-h">This week</h3><div class="actions">
+    <button class="act" data-act="speech" ${no?"disabled":""}>Make a proclamation<small>Take a stand on an issue</small></button>
+    <button class="act" data-act="visit" ${no||G.me.money<1?"disabled":""}>Ride to a contested duchy<small>1k crowns, big local boost</small></button>
+    <button class="act" data-act="rally" ${no?"disabled":""}>Make a grand progress<small>Build support across a region</small></button>
+    <button class="act" data-act="ads" ${no||G.me.money<5?"disabled":""}>Send out heralds<small>5k crowns, regional support</small></button>
+    <button class="act" data-act="fund" ${no?"disabled":""}>Raise gold<small>+${crowns(G.me.traits.includes("rainmaker")?9:6)}</small></button>
+    <button class="act" data-act="oppo" ${no||G.me.money<3?"disabled":""}>Spread rumors<small>3k crowns, risky</small></button>
+  </div></div>
+  <div class="row2"><button class="secondary" data-act="stances">Your positions</button><button class="primary" data-act="endweek">${G.ap>0?"End week early":"End week"}</button></div>
+  ${nextDeb?`<div class="notice">Audience before the lords ${DEBATE_WEEKS.indexOf(nextDeb)+1} of 3 is in week ${nextDeb}.${G.week<8?" The tourney of champions is in week 8.":""}</div>`:""}`;
+  return header(eday?`The day of declaration, ${G.year}`:`The struggle for the crown, week ${G.week} of 16, ${G.year}`)+`<div class="game"><section>
+    ${matchupHTML(G.me,G.opp,PERSONAS[G.opp.persona].label)}
+    ${G.third?`<div class="notice" style="margin-bottom:14px">A pretender: <strong>${esc(G.third.name)}</strong>, backed by ${PARTIES[G.third.party].name}, has about ${Math.round(G.third.share)}% of the realm. They draw more support from ${G.third.pullMe>.5?"you":"your rival"}.</div>`:""}
+    ${mapHTML(s=>fill(M[s.id],ca,cb))}${stateBox(M,G.me,G.opp)}
+    ${evBar(a,t,b,ca,cb,"Leaning to you",`Leaning to ${G.opp.name.split(" ")[0]}`,`${t} undecided`)}
+    ${blocsHTML(G.me,G.opp)}</section>
+    <aside class="side">${side}${logHTML()}</aside></div>`;
+}
+
+function nightHTML(){
+  const n=G.night,shown=new Set(n.order.slice(0,n.shown)),ca=pcol(G.me),cb=pcol(G.opp);
+  const [a,b]=nightTotals();
+  const res=n.done?`<div class="result"><h2>${n.win?`${esc(G.me.name)} is crowned`:`${esc(G.opp.name)} takes the crown`}</h2>
+    <p>${a} banners to ${b}. About ${((100-(G.third?G.third.share:0))/2+n.pop/2).toFixed(1)}% of the realm stood with you${G.third?`, and about ${Math.round(G.third.share)}% followed ${esc(G.third.name)}`:""}.</p>
+    ${n.win?`<button class="primary" style="max-width:360px" data-act="oath">Kneel to be crowned</button>`:`<button class="primary" style="max-width:360px" data-act="concede">Go into exile</button>`}</div>`
+    :`<div class="notice">The duchies are declaring, from the North to the Western Marches.</div>`;
+  return header(`The day of declaration, ${G.year}`)+`<div class="game"><section>${matchupHTML(G.me,G.opp)}
+    ${mapHTML(s=>shown.has(s.id)?fill(n.res[s.id],ca,cb,true):{bg:"var(--tile)",dk:false})}
+    <div style="height:18px"></div>${evBar(a,538-a-b,b,ca,cb,G.me.name,G.opp.name,`${538-a-b} yet to declare`)}${res}</section>
+    <aside class="side">${!n.done?`<button class="secondary" data-act="skipnight">Skip to the verdict</button>`:""}${logHTML()}</aside></div>`;
+}
+
+function governHTML(){
+  const sh=shadowCand(),M={};for(const s of G.states)M[s.id]=margin(s,G.me,sh);
+  let a=0,b=0,t=0;for(const s of G.states){const m=M[s.id];if(Math.abs(m)<2)t+=s.ev;else if(m>0)a+=s.ev;else b+=s.ev}
+  const ca=pcol(G.me),cb=pcol(sh);
+  const yr=Math.floor((G.gweek-1)/12)+1,mo=MONTHS[(G.gweek-1)%12];
+  const toCouncil=24-(G.gweek%24),addrWait=G.nextAddress-G.gweek,gtab=UI.gtab||"domestic",sd=standing();
+  return header(`Year ${yr} of your reign, ${mo} ${G.year+yr}`)+`<div class="game"><section>
+    ${warHTML()}<div class="matchup">${candHTML(G.me,false,"",true)}<div></div><div></div></div>
+    <p class="muted" style="margin:-6px 0 14px;font-size:15px">${UI.mapMode==="rat"&&G.amend?`Which duchies have sworn to ${AMENDS[G.amend.k].t.toLowerCase()}:`:`If the crown were contested today, against a rival claimant of ${PARTIES[sh.party].name}:`}</p>
+    ${UI.mapMode==="rat"&&G.amend?mapHTML(ratFill)+ratBox():mapHTML(s=>fill(M[s.id],ca,cb))+stateBox(M,G.me,sh)}
+    ${evBar(a,t,b,ca,cb,"Loyal to you","Leaning to a rival",`${t} undecided`)}
+    ${amendHTML()}${projectsHTML()}${blocsHTML(G.me,sh)}${worldHTML()}</section>
+    <aside class="side">
+    <div class="stats">
+      <div class="stat" style="border-color:${G.approval>=50?"var(--good)":"var(--alert)"}"><div class="k">Support of the realm</div><div class="v">${Math.round(G.approval)}%</div></div>
+      <div class="stat"><div class="k">Harvests and trade</div><div class="v">${G.econ>=60?"Bountiful":G.econ>=48?"Steady":G.econ>=35?"Lean":"Famine"}</div></div>
+      <div class="stat"><div class="k">Royal council with you</div><div class="v">${Math.round(G.congress)}%</div></div>
+      <div class="stat" style="border-color:${G.debt>120?"var(--alert)":"var(--line)"}"><div class="k">Crown debt</div><div class="v">${Math.round(G.debt)}%<small class="muted" style="font:400 13px 'EB Garamond',Georgia,serif"> of a year's revenue</small></div></div>
+      <div class="stat"><div class="k">Supporters' fervor</div><div class="v">${Math.round(G.me.enth)}</div></div>
+      <div class="stat"><div class="k">Standing abroad</div><div class="v" style="font-size:22px">${relLabel(sd)}</div></div>
+      <div class="stat"><div class="k">Army strength</div><div class="v">${Math.round(G.military)}</div></div>
+      <div class="stat" style="border-color:${G.media<=-15?"var(--alert)":G.media>=15?"var(--good)":"var(--line)"}"><div class="k">Tavern talk</div><div class="v" style="font-size:22px">${mediaLabel(G.media||0)}</div></div>
+      <div class="stat" style="border-color:${(G.scandal||0)>=40?"var(--alert)":"var(--line)"}"><div class="k">Lords' discontent</div><div class="v" style="font-size:22px">${(G.scandal||0)>=50?"Rebellion likely":(G.scandal||0)>=25?"Rising":"Low"}</div></div>
+      <div class="stat"><div class="k">Bishops</div><div class="v" style="font-size:22px">${courtTally().mine} of ${G.court.length} yours</div></div>
+      <div class="stat" style="border-color:${curAge()>=65?"var(--alert)":"var(--line)"}"><div class="k">Your age</div><div class="v">${curAge()}</div></div>
+    </div>
+    ${G.sotu?`<div class="notice">New Year's promise: ${SOTU[G.sotu.k].t}. ${G.sotu.kept?"Kept.":SOTU[G.sotu.k].hint}</div>`:""}${advisorHTML()}
+    <div><h3 class="sec-h">This month <span style="font:400 15px 'EB Garamond',Georgia,serif">${pips(G.ap,3)}</span></h3>
+    <div class="gtabs" style="flex-wrap:wrap">${[["domestic","The realm"],["budget","Treasury"],["world","Realms"],["military","Army"],["politics","Court"]].map(([k,l])=>`<button class="tab ${gtab===k?"on":""}" data-act="gtab" data-k="${k}">${l}</button>`).join("")}</div>
+    <div class="actions">${govActions(gtab,addrWait)}</div></div>
+    <div class="row2"><button class="primary" data-act="nextweek">Next month</button><button class="secondary" data-act="skip">Skip ahead</button></div>
+    <div class="notice">The Great Council meets in ${toCouncil} month${toCouncil>1?"s":""}. You get three actions each month. A gathering of kings is held every July. Skipping ahead forfeits the months you skip.</div>
+    ${cabinetHTML()}${courtHTML()}${logHTML()}</aside></div>`;
+}
+function boostLabel(base){
+  const k=spotMult(),gain=Math.max(1,Math.round(base*k*1.4));
+  return k>=.8?`About +${gain} support`:`About +${gain} support, ${Math.round(k*100)}% strength since the realm has heard a lot from you`;
+}
+function govActions(tab,addrWait){
+  const no=G.ap<1,yi=Math.floor((G.gweek-1)/12)+1;
+  const inM=n=>`Ready in ${n} month${n>1?"s":""}`;
+  const b=(act,t,sub,dis)=>`<button class="act" data-act="${act}" ${no||dis?"disabled":""}>${t}<small>${sub}</small></button>`;
+  const ga=k=>{const a=GACTS[k],wait=(G.cd[k]||0)-G.gweek,used=a.once&&G.once[k],bad=a.cond&&!a.cond();
+    return b("gact",a.t,used?"Used for now":wait>0?inM(wait):a.sub,used||wait>0||bad).replace('data-act="gact"',`data-act="gact" data-k="${k}"`)};
+  if(tab==="budget")return b("budget","Set the royal budget",G.budgetYear===yi?"Already set this year":"Once a year",G.budgetYear===yi)+Object.keys(GACTS).filter(k=>GACTS[k].tab==="budget").map(ga).join("");
+  if(tab==="military"){const tg=warTargets().length,sw=(G.cd.strike||0)-G.gweek,dw=(G.cd.war||0)-G.gweek;
+    return Object.keys(GACTS).filter(k=>GACTS[k].tab==="military").map(ga).join("")
+      +b("strikeopen","Raid their borderlands",sw>0?inM(sw):tg?"Punish a hostile realm":"No hostile realms",sw>0||!tg||G.war)
+      +(G.war?b("peace","Seek peace",`End the war with ${NAT[G.war.id].name}`):b("waropen","Declare war",dw>0?inM(dw):tg?"Only against hostile realms":"No realm is hostile enough",dw>0||!tg));}
+  if(tab==="domestic")return b("bill","Issue a royal decree","Needs the royal council")+b("order","Proclaim an edict","Always works, angers the council")
+    +b("projopen","Begin a great work",G.projects.length>=2?"Two at once is the limit":projAvail().length?"A lasting monument to your reign":"All great works done",G.projects.length>=2||!projAvail().length)
+    +b("address","Address the realm",addrWait>0?inM(addrWait):boostLabel(4),addrWait>0)
+    +(()=>{const tw=(G.nextTour||0)-G.gweek;return b("tour","Make a royal progress",tw>0?inM(tw):boostLabel(2.5),tw>0)})();
+  if(tab==="world")return NATIONS.map(n=>`<button class="act" data-act="nation" data-k="${n.id}" ${no?"disabled":""}>${n.name}<small>${G.defeated[n.id]?"Defeated":relLabel(G.nations[n.id])}</small></button>`).join("");
+  const lw=G.nextLeaders-G.gweek,pw=G.nextPress-G.gweek;
+  return b("leaders","Feast with the great lords",lw>0?inM(lw):"Builds support on the council",lw>0)
+    +b("press","Hold open court",pw>0?inM(pw):"A gamble: shine or stumble",pw>0)
+    +b("partycamp","Shore up your faction",`Next Great Council boost: +${G.midBoost||0}`,(G.midBoost||0)>=9)
+    +b("shakeup","Replace a great officer",G.shook?"Used for now":"Once every four years",G.shook)+Object.keys(GACTS).filter(k=>GACTS[k].tab==="politics").map(ga).join("")
+    +(()=>{const left=Object.keys(AMENDS).filter(k=>!G.rules[AMENDS[k].rule]).length;return G.amend?b("lobbyopen","Send envoys to the duchies","Push holdout duchies to swear"):b("amendopen","Propose a great charter",G.once.amend?"Used for now":left?"Needs two-thirds of the council and 38 duchies":"All charters sworn",!!G.once.amend||!left)})()
+    +`<button class="act" data-act="abdicate">Abdicate<small>Pass the crown to ${esc(G.me.heir?G.me.heir.name:"your heir")} now</small></button>`;
+}
+function projectsHTML(){
+  if(!G.projects.length&&!(G.doneProjects||[]).length)return "";
+  return `<div style="margin-bottom:24px"><h3 class="sec-h">Great works</h3>${G.projects.map(p=>{const P=PROJECTS[p.k],pct=p.prog/P.months*100;
+    return `<div class="proj"><div class="advh"><span><strong>${P.t}</strong>, ${P.months-p.prog} months to go</span><button class="link" data-act="cancelproj" data-k="${p.k}">Abandon</button></div><div class="warb"><span style="width:${pct}%;background:var(--good)"></span></div><span class="bnote">Adds ${P.cost}% to the crown's debt each month.${p.by!==G.me.name?` Begun by ${esc(p.by)}.`:""}</span></div>`}).join("")}
+    ${(G.doneProjects||[]).length?`<p class="bnote">Completed: ${G.doneProjects.map(k=>PROJECTS[k].t).join(", ")}.</p>`:""}</div>`;
+}
+function warHTML(){
+  const W=G.war;if(!W)return "";const n=NAT[W.id],pct=clamp((W.prog+60)/160*100,0,100);
+  return `<div class="notice" style="border-color:var(--alert);margin-bottom:20px"><strong>At war with ${n.name}</strong>, month ${W.weeks}. ${W.prog>=60?"Victory is in sight.":W.prog>=20?"Gaining ground.":W.prog>-20?"Stalemate.":"Losing ground."} Outlook: ${outlook(W.id).toLowerCase()}.
+  <div class="warb"><span style="width:${pct}%;background:${W.prog>=0?"var(--good)":"var(--alert)"}"></span></div><span class="bnote">Left edge is defeat, right edge is total victory. The council of war meets every two months.</span></div>`;
+}
+function courtHTML(){
+  const t=courtTally();
+  return `<div><h3 class="sec-h">The bishops' council</h3><div class="court">${G.court.map(j=>`<span title="${j?"Bishop "+esc(j.name)+", age "+j.age:"Empty seat"}" style="${j?`background:${j.lean==="swing"?"var(--toss)":PARTIES[j.lean].color}`:"border:2px dashed var(--muted)"}"></span>`).join("")}</div><p class="bnote">${t.mine} of ${G.court.length} seats favor your faction. Gray is a moderate bishop. The bishops judge your decrees and edicts from time to time.</p></div>`;
+}
+function worldHTML(){
+  return `<h3 class="sec-h" style="margin-top:26px">Other realms</h3><div class="world" style="margin-top:0">`+NATIONS.map(n=>{const r=G.nations[n.id],w=Math.abs(r)/2,h=G.hostile[n.id]||0;
+    return `<div>${n.name}<span class="nk">${G.defeated[n.id]?"Defeated. Ruled by a regent loyal to you.":`${n.kind}. ${relLabel(r)}.${h>=10?" Tensions are mounting.":""}`}${G.war&&G.war.id===n.id?" At war.":""}</span></div><div class="relb" title="${Math.round(r)}"><span style="${r>=0?`left:50%;width:${w}%;background:var(--good)`:`right:50%;width:${w}%;background:var(--alert)`}"></span></div>`}).join("")+`</div>${G.armsDeal?`<p class="bnote">A pact of non-aggression is in place.</p>`:""}<p class="bnote">Staying hostile with a realm for months leads to escalating crises.</p>`;
+}
+function cabinetHTML(){
+  return `<div><h3 class="sec-h">Great officers</h3><div class="cab">${Object.entries(ROLES).map(([r,t])=>{const c=G.cabinet&&G.cabinet[r];
+    return c?`<div>${esc(c.name)}<span class="role">${t}</span></div><div style="text-align:right"><span class="stars" title="Skill">Skill ${stars(c.skill)}</span><span class="role">Loyalty ${stars(c.loyalty)}</span></div>`
+    :`<div><span class="muted">Empty</span><span class="role">${t}</span></div><div></div>`}).join("")}</div></div>`;
+}
+
+function wildHTML(){
+  let body="";
+  if(G.removed)body+=`<p>After the invasion scare, the lords cast down ${esc(G.removed)}. ${esc(G.opp.name)} of ${PARTIES[G.opp.party].name} seized the throne.</p>`;
+  if(G.lostPrimary){const L=G.lostPrimary;body+=`<p>${esc(L.nominee)} became the champion of ${PARTIES[L.party].name} and ${L.pw?"won the crown":`lost the struggle to ${esc(L.opp)}`}.</p>`}
+  if(G.cycle==="open"&&G.sitting)body+=`<p>${esc(G.sitting.name)} of ${PARTIES[G.sitting.party].name} reigned for ${G.lostPrimary?G.lostPrimary.yrs:"many"} years and is now dead, with ${Math.round(G.sitting.approval)}% of the realm mourning. The throne is open again in ${G.year}.</p>`;
+  else{const o=G.opp;body+=`<p>${esc(o.name)} of ${PARTIES[o.party].name} reigned for ${G.usurpYears||"many"} years, ending with ${Math.round(G.oppApproval)}% of the realm behind them. Now ${esc(o.name)} is dead, and another of ${PARTIES[o.party].name} claims the throne. How the realm felt about the last reign will follow their claimant.</p>`}
+  return header("The years of exile")+`<div class="create"><h1>The wheel turns</h1><div style="margin-top:14px">${body}</div>
+  <div style="margin-top:24px;max-width:360px"><button class="primary" data-act="nextcand">Raise a new claimant in ${G.year}</button></div>${histHTML()}</div>`;
+}
+function histHTML(){
+  if(!G||(!G.history.length&&!G.legacies.length))return "";
+  const yrs=G.legacies.reduce((a,l)=>a+(l.reign||0),0)+(G.pres?Math.ceil(G.pres.weeks/12):0);
+  const lg=G.legacies.length?`<h3 class="sec-h" style="margin-top:30px">Your monarchs</h3>`+G.legacies.map((l,i)=>`<div class="prow">${portrait(l.look,PARTIES[l.party].color,44,true)}<div><div class="nm">${esc(l.full||l.name)}, ${l.years}</div><div class="sub">${esc(l.verdict)}</div></div><div class="dl"><button class="link" data-act="viewlegacy" data-i="${i}" style="font:800 28px/1 'Cinzel',Georgia,serif;color:var(--text);text-decoration:none">${l.grade}</button></div></div>`).join(""):"";
+  const el=G.history.length?`<h3 class="sec-h" style="margin-top:30px">The successions</h3><div class="hist" style="margin-top:0">`+G.history.map(h=>`<div><strong>${h.year}</strong>: ${esc(h.name)}, ${PARTIES[h.party].name}, ${h.inherited?"inherited the crown":`${h.ev[0]} banners to ${h.ev[1]}`}${h.you?" (you)":""}</div>`).join("")+`<div class="muted">Your monarchs have reigned for ${yrs} years.</div></div>`:"";
+  return lg+el;
+}
+
+/* ============ MODALS ============ */
+let UI={modal:null,iss:"econ",gtab:"domestic"};
+const ROLEHELP={state:"Your chief diplomat. Helps relations, gatherings of kings, and envoys in an invasion scare.",treasury:"Keeps the royal accounts. Helps trade and keeps the crown's debt down.",defense:"Commands the army. Helps in shows of strength and border crises."};
+function openModal(m){UI.modal=m;renderModal()}
+function closeModal(){UI.modal=null;renderModal()}
+function flash(title,text){UI.resultHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p>`;openModal("result")}
+function stanceOpts(mode){
+  const c=G.me,iss=UI.iss;
+  return `<div class="tabs">${ISSUES.map(i=>`<button class="tab ${i.id===iss?"on":""}" data-act="tabiss" data-k="${i.id}">${i.name}</button>`).join("")}</div>
+  <div class="opts">${[-1,0,1].map(v=>{const e=speechEffect(iss,v),flip=c.stated[iss]!==undefined&&c.stated[iss]!==v,brk=Math.abs(v-PARTIES[c.party].pos[iss])>=1.5;
+    const extra=mode==="bill"?` Chance the council approves: about ${Math.round(billChance(iss,v)*100)}%.`:"";
+    return `<button class="opt ${c.stated[iss]===v?"cur":""}" data-act="${mode==="debate"?"dstance":"stance"}" data-v="${v}"><span class="t">${stanceText(iss,v)}</span>
+    <span class="d">${e.win.length?`Wins over ${e.win.join(", ").toLowerCase()}.`:"Few care strongly."} ${e.lose.length?`Angers ${e.lose.join(", ").toLowerCase()}.`:""}${extra}</span>
+    ${mode==="pspeech"?`<span class="${purity(iss,v)>.4?"d":"warn"}">${primaryReact(iss,v)}</span>`:""}
+    ${flip?`<span class="warn">You took a different position before. The realm will call you inconstant.</span>`:""}${brk&&mode!=="pspeech"?`<span class="warn">Breaks with your faction's cause and cools your supporters.</span>`:""}</button>`}).join("")}</div>`;
+}
+function regionOpts(act){
+  const M=margins();
+  return `<div class="opts">${Object.entries(REGIONS).map(([r,n])=>{let ev=0,sw=0;for(const s of G.states)if(s.r===r){ev+=s.ev;if(Math.abs(M[s.id])<5)sw+=s.ev}
+    return `<button class="opt" data-act="${act}" data-r="${r}"><span class="t">The ${n}</span><span class="d">${ev} banners, ${sw} in contested duchies. Your presence ${Math.round(G.me.pres[r])}, theirs ${Math.round(G.opp.pres[r])}.</span></button>`}).join("")}</div>`;
+}
+function visitOpts(){
+  const M=margins();
+  const list=[...G.states].sort((a,b)=>Math.abs(M[a.id])/(1+a.ev/8)-Math.abs(M[b.id])/(1+b.ev/8)).slice(0,10);
+  return `<div class="opts">${list.map(s=>{const m=M[s.id];return `<button class="opt" data-act="dovisit" data-id="${s.id}"><span class="t">${s.name}, ${s.ev} banners</span><span class="d">${Math.abs(m)<.5?"Evenly split":m>0?`You lead by ${m.toFixed(1)}`:`You trail by ${(-m).toFixed(1)}`}. Your friends there ${Math.round(G.me.spres[s.id]||0)}, theirs ${Math.round(G.opp.spres[s.id]||0)}.</span></button>`}).join("")}</div>`;
+}
+function legacyCard(L){
+  return `<div class="lg">${portrait(L.look,PARTIES[L.party].color,96,true)}<div><div class="muted" style="font-size:14px">The chronicles' verdict</div><div class="grade">${L.grade}</div></div></div>
+  <h2>${esc(L.full||L.name)}</h2><p class="muted">${esc(L.name)}, ${PARTIES[L.party].name}. Reigned ${L.years}. ${L.rank}.</p><p>${esc(L.verdict)}</p>
+  <div class="lgbars">${Object.keys(LNAMES).map(k=>`<div>${LNAMES[k]}</div><div class="bar2"><span style="width:${L.sc[k]}%"></span></div><div>${L.sc[k]}</div>`).join("")}</div>
+  <p class="muted">${(L.amendments||[]).length?`${L.amendments.length} great charter${L.amendments.length>1?"s":""}, `:""}${L.laws} decrees, ${L.vetoes} refusals, ${L.deals} treaties and pacts, ${L.justices||0} bishops named${L.warsWon||L.warsLost?`, ${L.warsWon||0} wars won, ${L.warsLost||0} lost`:""}. Overall score ${L.ov} out of 100.</p>`;
+}
+function renderModal(){
+  const sc=$("#scrim"),dl=$("#dialog");let h="";
+  const top=["library","achs","help","legacy","ask"].includes(UI.modal);
+  if(!top&&G&&G.legacyShow!=null){h=legacyCard(G.legacies[G.legacyShow])+`<div class="row2"><button class="secondary" data-act="library" data-i="${G.legacyShow}">Read the chronicle</button><button class="primary" data-act="closeLegacy">Continue</button></div>`}
+  else if(!top&&G&&G.phase==="govern"&&G.nuke){
+    const N=G.nuke,n=NAT[N.id],bar=`<div style="margin:-24px -24px 18px;height:5px;background:var(--alert)"></div>`;
+    if(N.result)h=bar+`<h2>${N.result.t}</h2><p>${N.result.x}</p><button class="primary" data-act="nukedone">${N.result.removed?"Face the lords":"Continue"}</button>`;
+    else h=bar+`<h2>Invasion scare</h2>
+      <p>A rider arrives before dawn. Scouts report the host of ${n.name} massing at the border, with siege engines. Your spymaster is <strong>${N.intel}% sure</strong> they mean to invade. You must decide now.</p>
+      <p class="muted">Relations with ${n.name}: ${relLabel(G.nations[N.id]).toLowerCase()}.${G.armsDeal?" Your pact of non-aggression gives your envoys a hearing.":""}</p>
+      <div class="opts">
+      <button class="opt" data-act="nuke" data-k="strike"><span class="t">Strike first and burn their camps</span><span class="d">Hit them before they march. If they truly meant to invade, it may save the realm. If they didn't, you've attacked a peaceful neighbor, and the lords will turn on you.</span></button>
+      <button class="opt" data-act="nuke" data-k="force"><span class="t">Call the banners and man the walls</span><span class="d">Show them the realm is ready, and hope they turn back. Your Lord Marshal matters here.</span></button>
+      <button class="opt" data-act="nuke" data-k="talk"><span class="t">Send envoys with rich gifts</span><span class="d">Works best with better relations, a pact of non-aggression, or a skilled Lord Chancellor.</span></button>
+      <button class="opt" data-act="nuke" data-k="wait"><span class="t">Wait and watch</span><span class="d">Avoid provoking them, and live with the result if you're wrong.</span></button></div>`;
+  }
+  else if(!top&&G&&G.phase==="govern"&&G.appoint&&G.appoint.length){
+    const r=G.appoint[0];
+    h=`<h2>Appoint your ${ROLES[r]}</h2><p class="muted">${ROLEHELP[r]} Skill makes them better at the work. Low loyalty means betrayal and resignations.</p><div class="opts">${G.nominees[r].map((n,i)=>`<button class="opt" data-act="appoint" data-i="${i}"><span class="mrow">${portrait(n.look,pcol(G.me),52)}<span><span class="t">${esc(n.name)}</span><span class="d">${n.tag}${n.congress?", with friends on the royal council":""}.</span><span class="d">Skill ${stars(n.skill)} &nbsp; Loyalty ${stars(n.loyalty)}</span></span></span></button>`).join("")}</div>`;
+  }
+  else if(!top&&G&&G.dyn){
+    const ev=DYN[G.dyn.k](G.dyn.arg);
+    h=`<h2>${esc(ev.t)}</h2><p>${esc(ev.x)}</p><div class="opts">${ev.o.map((o,i)=>`<button class="opt" data-act="dynpick" data-i="${i}"><span class="t">${esc(o[0])}</span>${o[3]?`<span class="d">${esc(o[3])}</span>`:""}</button>`).join("")}</div>`;
+  }
+  else if(!top&&G&&G.phase==="govern"&&G.notice){h=`<h2>${G.notice.t}</h2><p>${G.notice.x}</p><button class="primary" data-act="${G.notice.act}">${G.notice.btn}</button>${G.notice.btn2?`<button class="secondary" style="margin-top:8px" data-act="${G.notice.act2}">${G.notice.btn2}</button>`:""}`}
+  else if(!top&&G&&G.phase==="campaign"&&G.debate){
+    const d=G.debate,iss=d.topics[d.i];
+    if(d.last){const L=d.last;
+      h=`<h2>Audience ${d.n}: ${ISS[L.iss].name}</h2><p>You declared: “${stanceText(L.iss,L.v)}.”</p><p>${esc(G.opp.name)} declared: “${stanceText(L.iss,L.ov)}.”</p>
+      <p><strong>${L.win?"The lords murmur that you had the better of it.":`The lords murmur that ${esc(G.opp.name)} had the better of it.`}</strong></p>
+      <button class="primary" data-act="dnext">${d.i>=3?"Leave the great hall":"Next question"}</button>`;
+    }else{UI.iss=iss;h=`<h2>Audience before the lords ${d.n}, question ${d.i+1} of 3</h2><p class="muted">The great lords ask both claimants about ${ISS[iss].name.toLowerCase()}. Choose your answer. Winning an exchange doubles its effect.</p>`+stanceOpts("debate").replace(/<div class="tabs">[\s\S]*?<\/div>/,"")}
+  }
+  else if(UI.modal==="speech"||UI.modal==="pspeech"){h=`<h2>${UI.modal==="pspeech"?"Speak to the faction elders":"Make a proclamation"}</h2><p class="muted">${UI.modal==="pspeech"?"Loyal positions win pledges. Everything you say also counts in the struggle for the crown.":"Pick an issue and a position. Speaking on the same issue again has less effect each time."}</p>`+stanceOpts(UI.modal)+`<button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="bill"||UI.modal==="order"){h=`<h2>${UI.modal==="bill"?"Issue a royal decree":"Proclaim an edict"}</h2><p class="muted">${UI.modal==="bill"?"An approved decree hits harder than a proclamation. A rejected one makes you look weak. Costly decrees add to the crown's debt.":"Smaller effect than a decree, but it can't be refused. The council resents it."}</p>`+stanceOpts(UI.modal)+`<button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="rally"||UI.modal==="ads"){h=`<h2>${UI.modal==="rally"?"Make a grand progress":"Send out heralds"}</h2><p class="muted">Your presence fades a little each week, so keep showing up where it's close.</p>`+regionOpts(UI.modal==="rally"?"dorally":"doads")+`<button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="visit"){h=`<h2>Ride to a contested duchy</h2><p class="muted">Riding to a single duchy costs 1k crowns and hits much harder there than a regional progress. These are the closest contests that matter most.</p>`+visitOpts()+`<button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="pattack"){h=`<h2>Undermine a rival</h2><p class="muted">Costs 2k crowns. It usually knocks them down, but one time in four it backfires on you.</p><div class="opts">${G.primary.rivals.map((r,i)=>r.out?"":`<button class="opt" data-act="pattack" data-i="${i}"><span class="t">${esc(r.name)}</span><span class="d">${LANES[r.lane].label}, ${r.del} pledges.</span></button>`).join("")}</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="stances"){const c=G.me;h=`<h2>Your positions</h2>`+ISSUES.map(i=>`<p><strong>${i.name}:</strong> ${c.stated[i.id]!==undefined?stanceText(i.id,c.stated[i.id]):`<span class="muted">No position yet. Your faction's line: ${stanceText(i.id,Math.round(PARTIES[c.party].pos[i.id])||0)}.</span>`}</p>`).join("")+`<button class="secondary" data-act="close">Close</button>`}
+  else if(UI.modal==="nation"){const n=NAT[UI.nation],r=G.nations[n.id];
+    h=`<h2>${n.name}</h2><p class="muted">${G.defeated[n.id]?"Conquered, and ruled by a regent loyal to you":n.kind}. Relations: ${relLabel(r).toLowerCase()} (${Math.round(r)}).${n.trade>=.7?" A major trading partner.":""}</p><div class="opts">`+FOREIGN.map(f=>{const ok=G.defeated[n.id]&&["exercise","arms","sanction"].includes(f.k)?"Their old rulers are gone.":f.ok(r,n.id);
+      return `<button class="opt" data-act="foreign" data-k="${f.k}" ${ok===true?"":"disabled"}><span class="t">${f.t}</span><span class="d">${ok===true?f.d:ok}</span></button>`}).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="targets"){const war=UI.tmode==="war",list=warTargets();
+    h=`<h2>${war?"Declare war":"Raid their borderlands"}</h2><p class="muted">${war?`Your army's strength is ${Math.round(warPower())}. Defeat their army and their rulers fall for good, but war costs gold, lives, and the realm's patience every month it lasts.`:"Raids punish a hostile realm without a full war. They may strike back."}</p><div class="opts">`+
+    list.map(n=>war?`<button class="opt" data-act="war" data-k="${n.id}"><span class="t">Ask the council to declare war on ${n.name}</span><span class="d">Their army: ${POW[n.id]}. Outlook: ${outlook(n.id)}. Chance the council agrees: about ${Math.round(congressWarChance(n.id)*100)}%.</span>${n.nuclear?`<span class="warn">A great power. If they start losing, they may launch a desperate invasion.</span>`:""}</button>
+      <button class="opt" data-act="warnow" data-k="${n.id}"><span class="t">Go to war with ${n.name} without the council</span><span class="warn">The war starts now, but the council and many lords will be furious.</span></button>`
+      :`<button class="opt" data-act="strike" data-k="${n.id}"><span class="t">Raid ${n.name}</span><span class="d">The knights will cheer. About a one in four chance they strike back.</span></button>`).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="budget"){h=`<h2>Set this year's royal budget</h2><p class="muted">Pick one priority. You can set it again next year. The crown's debt: ${Math.round(G.debt)}% of a year's revenue.</p><div class="opts">`+BUDGETS.map(x=>`<button class="opt" data-act="dobudget" data-k="${x.k}"><span class="t">${x.t}</span><span class="d">${x.d}</span></button>`).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="shakeup"){h=`<h2>Replace a great officer</h2><p class="muted">Pick an officer to replace. ${G.approval<45?"With the realm unhappy, fresh faces should help.":"The realm is content, so people may wonder why."}</p><div class="opts">${Object.entries(ROLES).map(([r,t])=>{const c=G.cabinet[r];return `<button class="opt" data-act="doshake" data-k="${r}"><span class="t">${t}</span><span class="d">${c?`${esc(c.name)}, skill ${c.skill}, loyalty ${c.loyalty}`:"Empty"}</span></button>`}).join("")}</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="legacy"){h=legacyCard(G.legacies[UI.legacyIdx])+`<div class="row2"><button class="secondary" data-act="library" data-i="${UI.legacyIdx}">Read the chronicle</button><button class="primary" data-act="close">Close</button></div>`}
+  else if(UI.modal==="library"){const L=G.legacies[UI.legacyIdx];
+    h=`<div class="lg">${portrait(L.look,PARTIES[L.party].color,72,true)}<div><div class="muted" style="font-size:14px">The chronicle of ${esc(L.full||L.name)}</div><div class="grade" style="font-size:56px">${L.grade}</div></div></div>
+    <p class="muted">${cap(PARTIES[L.party].name)}, ${L.years}. ${esc(L.verdict)}</p>
+    ${(L.projects||[]).length?`<p><strong>Great works:</strong> ${L.projects.join(", ")}.</p>`:""}${(L.enemies||[]).length?`<p><strong>Conquests:</strong> ${L.enemies.join(", ")}.</p>`:""}
+    <h3 class="sec-h">The years of the reign</h3><ul class="tlist">${(L.timeline||[]).map(e=>`<li><span class="w">${e.w}</span>${esc(e.t)}</li>`).join("")||"<li>No record survives.</li>"}</ul>
+    <button class="primary" data-act="close">Close the chronicle</button>`}
+  else if(UI.modal==="achs"){const got=ACH.filter(a=>ACHS[a.k]).length;
+    h=`<h2>Achievements</h2><p class="muted">${got} of ${ACH.length} unlocked. Achievements carry across all your games.</p>`+ACH.map(a=>`<div class="ach ${ACHS[a.k]?"":"off"}"><span aria-hidden="true">${ACHS[a.k]?"♛":"♔"}</span><div><strong>${a.t}</strong><div class="muted">${a.d}</div></div></div>`).join("")+`<button class="primary" style="margin-top:14px" data-act="close">Close</button>`}
+  else if(UI.modal==="ask"&&UI.ask){h=`<h2>${esc(UI.ask.t)}</h2><p>${esc(UI.ask.x)}</p><div class="row2"><button class="secondary" data-act="close">${esc(UI.ask.no||"Keep it")}</button><button class="primary" style="background:var(--alert);color:#fff" data-act="askyes">${esc(UI.ask.yes)}</button></div>`}
+  else if(UI.modal==="amend"){
+    h=`<h2>Propose a great charter</h2><p class="muted">Two-thirds of the royal council must approve it, then 38 of the 50 duchies must swear to it over about a year. You can propose one every four years, and a failed attempt costs you a little.</p><div class="opts">`+Object.entries(AMENDS).filter(([k,A])=>!G.rules[A.rule]).map(([k,A])=>{const p=amendCongressChance(k),est=G.states.filter(s=>s.id!==CAPITAL&&ratP(k,s)>.5).length;
+      return `<button class="opt" data-act="propose" data-k="${k}"><span class="t">${A.t}</span><span class="d">${A.d}</span><span class="d">Chance the council approves: about ${Math.round(p*100)}%. Duchies leaning toward swearing now: ${esc(String(est))}, and it needs 38.</span></button>`}).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="lobby"){const A=G.amend;const list=G.states.filter(s=>s.id!==CAPITAL&&!A.votes[s.id]).map(s=>({s,p:ratP(A.k,s)})).sort((a,b)=>Math.abs(a.p-.5)-Math.abs(b.p-.5)).slice(0,10);
+    h=`<h2>Send envoys to a duchy</h2><p class="muted">Spend this action winning one undecided duchy toward swearing. These are the closest calls.</p><div class="opts">`+list.map(({s,p})=>`<button class="opt" data-act="lobby" data-id="${s.id}"><span class="t">${s.name}</span><span class="d">About ${Math.round(p*100)}% likely to swear.</span></button>`).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="projects"){
+    h=`<h2>Begin a great work</h2><p class="muted">A project of many years that adds to the crown's debt every month until it's done. Finishing one is a big boost to your support and your place in the chronicles. You can build two at once, and your heir can finish what you begin.</p><div class="opts">`+projAvail().map(k=>{const P=PROJECTS[k];return `<button class="opt" data-act="launchproj" data-k="${k}"><span class="t">${P.t}</span><span class="d">${P.d} Takes ${P.months} months and adds ${P.cost}% to the crown's debt each month.</span></button>`}).join("")+`</div><button class="secondary" data-act="close">Cancel</button>`}
+  else if(UI.modal==="help"){h=`<h2>How to play</h2>
+  <p><strong>Your faction's backing.</strong> Four weeks, four gatherings. Win 251 pledges to become your faction's champion. The elders reward the faction's line, but every position you take follows you into the struggle for the crown.</p>
+  <p><strong>A betrothal.</strong> Pick one of three matches. Each helps somewhere, and a family with whispers about it can cause a scandal mid-struggle.</p>
+  <p><strong>The struggle for the crown.</strong> Sixteen weeks, two actions a week. Proclamations sway the estates, progresses and heralds build regional support, and riding to one duchy hits it hard. Audiences before the lords come in weeks 5, 10, and 15, with the tourney of champions in week 8. At the end, every duchy declares, and 270 banners wins the crown.</p>
+  <p><strong>Your reign.</strong> Each turn is a month, with three actions. Appoint great officers, manage the royal council, the treasury, and the army, and deal with refused decrees, gatherings of kings, border crises, and an invasion scare every few years. The Great Council meets every two years to weigh your rule.</p>
+  <p><strong>The Church.</strong> Bishops die or step down over time, and you name replacements. The bishops' council sometimes judges your decrees and can condemn them.</p>
+  <p><strong>Treasury and army.</strong> The Treasury tab has ways to cut the crown's debt. Bountiful harvests shrink it too. The Army tab builds strength. Against a hostile realm you can raid or declare war, and if you win, their rulers fall for good.</p>
+  <p><strong>The New Year.</strong> Each January after your first year, you promise one thing for the year. Keep it and the realm rewards you.</p>
+  <p><strong>The lords and the taverns.</strong> Outrageous choices stir up the lords. Too much, with a hostile council, and they rise against you. If you're deposed or abdicate, your heir takes the throne and you keep playing as them. Tavern talk makes bad news hit harder or softer.</p>
+  <p><strong>Great charters.</strong> Every four years you can propose one: the law of primogeniture, a concordat with the Church, or a great charter of liberties. Each takes two-thirds of the council and 38 duchies, and changes the rules for good.</p>
+  <p><strong>Great works.</strong> Projects of many years, like a great cathedral. They cost gold every month, but finishing one is a big boost.</p>
+  <p><strong>Death and succession.</strong> You age every year, and no monarch lives forever. When you die or abdicate, the chronicles judge your reign and give you an epithet. Your heir must then win the crown in a new struggle, unless primogeniture is law.</p>
+  <button class="primary" data-act="close">Understood</button>`}
+  else if(UI.modal==="result"){h=UI.resultHTML+`<button class="primary" data-act="close">OK</button>`}
+  sc.classList.toggle("on",!!h);dl.innerHTML=h;
+}
+
+/* ============ INPUT ============ */
+const QUIET=new Set(["sel","tabiss","gtab","look","party","bg","trait","diff","close","mute","randname","title","age"]);
+document.addEventListener("input",e=>{if(e.target.id==="cname"&&G&&G.draft)G.draft.name=e.target.value});
+document.addEventListener("change",e=>{if(e.target.id==="chome"&&G&&G.draft)G.draft.home=e.target.value});
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el||el.disabled)return;
+  const act=el.dataset.act,k=el.dataset.k,i=+el.dataset.i;
+  if(!QUIET.has(act))sfx("click");
+  switch(act){
+    case "slotnew":SLOT=i;newWorld();save();render();break;
+    case "slotload":{SLOT=i;const g=load(i);if(g){migrate(g);save()}render();break}
+    case "slotdel":UI.ask={t:`Delete save slot ${i}?`,x:"This game will be gone for good. This can't be undone.",yes:"Delete it",act:"slotdel",arg:i};openModal("ask");break;
+    case "askyes":{const a=UI.ask;UI.ask=null;closeModal();
+      if(a.act==="slotdel"){wipe(a.arg);render()}
+      else if(a.act==="abdicate"){monarchDies("abdicated");save();render()}
+      else if(a.act==="cancelproj"){const P=PROJECTS[a.arg];G.projects=G.projects.filter(p=>p.k!==a.arg);bump(G.me,{all:-1});tl(`Canceled ${P.t}.`);log(`You canceled ${P.t}.`);calcApproval();save();render()}
+      break}
+    case "menu":save();G=null;UI.modal=null;render();break;
+    case "leave":save();break;
+    case "achs":openModal("achs");break;
+    case "advtoggle":G.advisors=!G.advisors;save();render();break;
+    case "projopen":openModal("projects");break;
+    case "amendopen":openModal("amend");break;
+    case "propose":{closeModal();const r=proposeAmend(k);calcApproval();if(r.ok)UI.mapMode="rat";save();render();flash(r.ok?"Sent to the duchies":"Rejected by the council",r.msg);break}
+    case "lobbyopen":openModal("lobby");break;
+    case "lobby":{if(!G.amend||G.ap<1)break;closeModal();const id=el.dataset.id;G.amend.boost[id]=(G.amend.boost[id]||0)+.15;G.ap=Math.max(0,G.ap-1);bump(G.me,{enth:1});log(`Your envoys pressed ${SBY()[id].name} to swear to the charter.`);save();render();break}
+    case "ratmap":UI.mapMode=UI.mapMode==="rat"?"":"rat";render();break;
+    case "launchproj":{closeModal();launchProject(k);G.ap=Math.max(0,G.ap-1);calcApproval();save();render();flash("The work begins",`${PROJECTS[k].t} is underway. It will take ${PROJECTS[k].months} months if you keep paying for it.`);break}
+    case "cancelproj":UI.ask={t:`Abandon ${PROJECTS[k].t}?`,x:"The gold spent so far is gone, and the realm will see it as a waste.",yes:"Abandon the work",no:"Keep building",act:"cancelproj",arg:k};openModal("ask");break;
+    case "library":{UI.legacyIdx=i;G.legacyShow=null;save();openModal("library");break}
+    case "continue":G=load();if(!G.court)G.court=initCourt();if(G.military==null)G.military=60;G.defeated=G.defeated||{};G.cd=G.cd||{};G.once=G.once||{};G.lawsList=G.lawsList||[];if(G.war===undefined)G.war=null;if(G.nextCase==null)G.nextCase=(G.gweek||0)+24;if(G.phase==="govern"&&!G.monthly){const q=n=>Math.max(1,Math.round(n/4));G.gweek=q(G.gweek);G.nukeWeek=q(G.nukeWeek||100);G.nextCase=q(G.nextCase);G.nextAddress=q(G.nextAddress);G.nextLeaders=q(G.nextLeaders);G.nextPress=q(G.nextPress);for(const k in G.cd)G.cd[k]=q(G.cd[k]);G.follows=(G.follows||[]).map(f=>f.ph==="g"?{...f,at:q(f.at)}:f);if(G.pres)G.pres.weeks=q(G.pres.weeks);if(G.war)G.war.weeks=q(G.war.weeks);G.budgetYear=Math.floor((G.gweek-1)/12)+1;G.monthly=true}
+      if(G.pres){G.pres.justices=G.pres.justices||0;G.pres.warsWon=G.pres.warsWon||0;G.pres.warsLost=G.pres.warsLost||0;G.pres.enemies=G.pres.enemies||[]}if(G.phase==="night"&&!G.night.done)finishNight();render();break;
+    case "quit":save();G=null;UI.modal=null;render();break;
+    case "help":openModal("help");break;
+    case "mute":MUTED=!MUTED;try{localStorage.setItem("ctc-mute",MUTED?"1":"0")}catch(err){}render();break;
+    case "close":closeModal();break;
+    case "randname":G.draft.name=newName(G.draft.title);render();break;
+    case "look":{const f=el.dataset.f,v=+el.dataset.v;G.draft.look[f]=f==="glasses"?!!v:v;render();break}
+    case "party":G.draft.party=k;render();break;
+    case "title":{const was=G.draft.title;G.draft.title=k;if(G.draft.name&&!G.draft.lockName&&(was==="King"?FIRST_M:FIRST_F).includes(G.draft.name.split(" ")[0]))G.draft.name=newName(k);render();break}
+    case "age":G.draft.age=+k;render();break;
+    case "heir":{G.notice=null;const H=G.heirInfo;G.cycle="heir";newDraft(H.party);Object.assign(G.draft,{name:H.name,title:H.title,lockName:true,look:{...H.look},home:H.home,age:H.age});G.phase="create";save();render();break}
+    case "abdicate":UI.ask={t:"Abdicate the throne?",x:`${G.me.heir?G.me.heir.name:"Your heir"} will ${G.rules.noTermLimit?"inherit the crown at once":"have to win the crown against a rival claimant"}. The chronicles will judge your reign as it stands today.`,yes:"Abdicate",no:"Keep the crown",act:"abdicate"};openModal("ask");break;
+    case "diff":G.diff=k;G.advisors=k!=="hard";render();break;
+    case "bg":G.draft.bg=k;render();break;
+    case "trait":{const t=G.draft.traits;if(t.includes(k))t.splice(t.indexOf(k),1);else if(t.length<2)t.push(k);else{t.shift();t.push(k)}render();break}
+    case "announce":announce();break;
+    case "sel":G.sel=G.sel===el.dataset.id?null:el.dataset.id;render();break;
+    /* primary */
+    case "pspeech":openModal("pspeech");break;
+    case "pcamp":G.primary.boost+=G.me.traits.includes("grassroots")?6:4;bump(G.me,{enth:1});G.ap--;log(`You won friends ahead of the ${CONTESTS[G.primary.week-1].n}.`);save();render();break;
+    case "pattackopen":openModal("pattack");break;
+    case "pattack":{const r=G.primary.rivals[i];closeModal();G.me.money-=2;G.ap--;
+      if(Math.random()<.25){G.primary.me.sup=Math.max(3,G.primary.me.sup-3);log(`Your attempt to undermine ${r.name} backfired.`);flash("It backfired",`The elders didn't like your attack on ${r.name}.`)}
+      else{r.sup=Math.max(3,r.sup-5);log(`You undermined ${r.name}.`)}save();render();break}
+    case "pfund":{const a=G.me.traits.includes("rainmaker")?6:4;G.me.money+=a;G.ap--;log(`You raised ${a}k crowns from your faction's lords.`);save();render();break}
+    case "pend":endPrimaryWeek();break;
+    case "pickmate":pickMate(i);break;
+    /* campaign */
+    case "speech":case "rally":case "ads":case "stances":case "bill":case "order":case "visit":openModal(act);break;
+    case "tabiss":UI.iss=k;renderModal();break;
+    case "stance":{
+      const v=+el.dataset.v,iss=UI.iss,mode=UI.modal;closeModal();
+      if(mode==="speech"){const n=applySpeech(G.me,iss,v,1);G.ap--;log(`You proclaimed on ${ISS[iss].name.toLowerCase()}: “${stanceText(iss,v)}.”${n.includes("flip")?" Critics called you inconstant.":""}`)}
+      else if(mode==="pspeech"){primarySpeech(iss,v);G.ap--;log(`You told the faction elders: “${stanceText(iss,v)}.”`)}
+      else if(mode==="bill"){
+        const p=billChance(iss,v);G.ap=Math.max(0,G.ap-1);
+        if(Math.random()<p){applySpeech(G.me,iss,v,1.4);G.congress+=1;G.pres.laws++;markPri(iss);tl(`Decreed: ${stanceText(iss,v).toLowerCase()}.`);addLaw(iss,v,"law");G.debt+=DEBTFX[iss][String(v)]*.6;if(iss==="econ")G.econ+=rand(-1,5);else if(iss==="health"||iss==="edu")G.econ+=rand(-1,2);log(`The council approved your decree: “${stanceText(iss,v)}.”`);flash("Decree approved",`“${stanceText(iss,v)}” is now the law of the realm.`);sfx("win")}
+        else{bump(G.me,{all:-1});G.congress-=1;log(`The council rejected your decree: “${stanceText(iss,v)}.”`);flash("Decree rejected","The royal council refused it. That costs you a little everywhere.")}
+        G.econ=clamp(G.econ,5,95);calcApproval();
+      }else if(mode==="order"){applySpeech(G.me,iss,v,.8);G.congress-=2;G.debt+=DEBTFX[iss][String(v)]*.3;addLaw(iss,v,"order");markPri(iss);G.ap=Math.max(0,G.ap-1);calcApproval();log(`You proclaimed an edict: “${stanceText(iss,v)}.”`)}
+      save();render();break}
+    case "dorally":{closeModal();doRally(G.me,el.dataset.r);G.ap--;log(`You made a grand progress through the ${REGIONS[el.dataset.r]}.`);save();render();break}
+    case "doads":{closeModal();doAds(G.me,el.dataset.r);G.ap--;log(`You sent heralds across the ${REGIONS[el.dataset.r]}.`);save();render();break}
+    case "dovisit":{if(G.phase!=="campaign"||G.ap<1||G.me.money<1)break;closeModal();const id=el.dataset.id;doVisit(G.me,id);G.ap--;log(`You rode through ${SBY()[id].name}, winning over its lords.`);save();render();break}
+    case "fund":{const a=doFund(G.me);G.ap--;log(`You raised ${a}k crowns.`);save();render();break}
+    case "oppo":{const r=doOppo(G.me,G.opp);G.ap--;
+      const msg=r==="hit"?`Your agents spread a damaging rumor about ${G.opp.name}. Every hall is talking.`:r==="backfire"?"The rumor was traced back to you. The realm saw it as a low trick.":"The rumor didn't catch on. 3k crowns spent for nothing.";
+      log(msg);save();render();flash(r==="hit"?"The rumor spread":r==="backfire"?"It backfired":"Nothing stuck",msg);break}
+    case "endweek":endWeek();break;
+    case "dstance":{
+      const d=G.debate,iss=d.topics[d.i],v=+el.dataset.v,ov=aiBestStance(G.opp,iss);
+      const win=perf(G.me,iss)>=perf(G.opp,iss)+D().aiDebate;
+      applySpeech(G.me,iss,v,win?1.6:.8);applySpeech(G.opp,iss,ov,(win?.8:1.6)*D().aiMult);
+      bump(win?G.me:G.opp,{all:1,enth:3});sfx(win?"callA":"callB");
+      d.last={iss,v,ov,win};d.wins=(d.wins||0)+(win?1:0);d.i++;save();renderModal();break}
+    case "dnext":{const d=G.debate;d.last=null;
+      if(d.i>=3){log(`Audience before the lords ${d.n}: you had the better of ${d.wins||0} of 3 exchanges.`);G.debate=null;save();render()}else{save();renderModal()}break}
+    case "dynpick":{
+      const ev=DYN[G.dyn.k](G.dyn.arg),o=ev.o[i];G.dyn=null;
+      const r=o[1](G.me),txt=typeof r==="string"?r:o[2];
+      if(txt)log(`${ev.t}: ${txt}`);
+      if(G.phase==="govern"){G.econ=clamp(G.econ,5,95);G.congress=clamp(G.congress,15,85);calcApproval()}
+      save();render();
+      if(typeof r==="string"&&!G.dyn&&!(G.appoint&&G.appoint.length)&&G.phase!=="wilderness")flash(ev.t,r);
+      break}
+    case "night":startNight();break;
+    case "skipnight":finishNight();break;
+    case "oath":takeOath();break;
+    case "concede":concede();break;
+    case "nextcand":G.removed=null;G.lostPrimary=null;if(G.cycle!=="open")G.cycle="afterLoss";newDraft();G.phase="create";save();render();break;
+    /* governing */
+    case "appoint":appoint(i);save();render();break;
+    case "gtab":UI.gtab=k;render();break;
+    case "nation":UI.nation=k;openModal("nation");break;
+    case "foreign":{const m=doForeign(UI.nation,k);markPri("world");closeModal();save();render();flash("Diplomacy",m);break}
+    case "budget":openModal("budget");break;
+    case "dobudget":{const x=BUDGETS.find(q=>q.k===k);x.fx();if(k==="balance")markPri("debt");if(k==="defense")markPri("mil");G.econ=clamp(G.econ,5,95);G.budgetYear=Math.floor((G.gweek-1)/12)+1;G.ap=Math.max(0,G.ap-1);calcApproval();log(`You set the royal budget: ${x.t.toLowerCase()}.`);closeModal();save();render();break}
+    case "address":{const b0=G.approval;const k=spotMult();bump(G.me,{all:4*k,enth:2});G.spot=(G.spot||0)+1;G.nextAddress=G.gweek+3;G.ap=Math.max(0,G.ap-1);calcApproval();const m=`You addressed the realm from the throne room, and heralds carried your words everywhere. Support went from ${Math.round(b0)}% to ${Math.round(G.approval)}%.${k<.8?" The realm has heard a lot from you lately, so it landed softer than usual.":""}`;log(m);save();render();flash("An address to the realm",m);break}
+    case "tour":{const b0=G.approval;const k=spotMult();bump(G.me,{all:2.5*k,enth:5});G.spot=(G.spot||0)+1;G.nextTour=G.gweek+2;G.ap=Math.max(0,G.ap-1);calcApproval();const m=`Your royal progress drew crowds in every town. Support went from ${Math.round(b0)}% to ${Math.round(G.approval)}%.${k<.8?" The realm has seen a lot of you lately, so it landed softer than usual.":""}`;log(m);save();render();flash("A royal progress",m);break}
+    case "leaders":G.congress=clamp(G.congress+4,15,85);bump(G.me,{enth:-1});G.nextLeaders=G.gweek+2;G.ap=Math.max(0,G.ap-1);log("You feasted with the great lords and found some common ground.");save();render();break;
+    case "press":{const ok=Math.random()<(G.me.traits.includes("charismatic")?.75:.6);bump(G.me,{all:ok?1.2:-1});G.media=clamp((G.media||0)+(ok?4:-4),-50,50);G.nextPress=G.gweek+1;G.ap=Math.max(0,G.ap-1);calcApproval();
+      const m=ok?"You heard petitions with grace and wisdom. The taverns are full of praise.":"You lost your temper with a petitioner, and the tale is spreading. Not your best day.";log(m);save();render();flash(ok?"A wise ruler":"A rough day at court",m);break}
+    case "partycamp":G.midBoost=Math.min(9,(G.midBoost||0)+3);bump(G.me,{enth:2});G.ap=Math.max(0,G.ap-1);log("You shored up your faction ahead of the next Great Council.");save();render();break;
+    case "shakeup":openModal("shakeup");break;
+    case "gact":{const a=GACTS[k];G.ap=Math.max(0,G.ap-1);if(a.cd)G.cd[k]=G.gweek+a.cd;if(a.once)G.once[k]=true;
+      if(a.vote&&Math.random()>=clamp(a.vote(),.05,.95)){bump(G.me,{all:-1});G.congress-=1;calcApproval();log(`The council rejected your plan: ${a.t.toLowerCase()}.`);save();render();flash("Rejected by the council",`The royal council refused your plan to ${a.t.toLowerCase()}.`);break}
+      const rr=a.fx(G.me),msg=typeof rr==="string"?rr:a.ok;if(a.tab==="budget")markPri("debt");if(k==="modernize"||k==="recruit")markPri("mil");
+      G.econ=clamp(G.econ,5,95);G.debt=Math.max(40,G.debt);calcApproval();log(msg);save();render();flash(a.t,msg);break}
+    case "strikeopen":UI.tmode="strike";openModal("targets");break;
+    case "waropen":UI.tmode="war";openModal("targets");break;
+    case "strike":{closeModal();const n=NAT[k];G.ap=Math.max(0,G.ap-1);G.cd.strike=G.gweek+2;rel(k,-15);G.military=Math.max(20,G.military-1);bump(G.me,{blocs:{suburb:2,workers:1,rural:-1}});
+      let m=`Your riders raided the borderlands of ${n.name}.`;if(Math.random()<.25){G.econ-=2;bump(G.me,{all:-1});m+=" They struck back and burned one of your border villages."}
+      calcApproval();log(m);save();render();flash("A border raid",m);break}
+    case "war":{closeModal();G.ap=Math.max(0,G.ap-1);const n=NAT[k];
+      if(Math.random()<congressWarChance(k)){startWar(k,false);save();render();flash("War declared",`The council voted for war with ${n.name}. The realm is rallying behind you, for now.`)}
+      else{G.cd.war=G.gweek+3;bump(G.me,{all:-1.5});calcApproval();log(`The council refused your call for war with ${n.name}.`);save();render();flash("The council refused",`The council would not support war with ${n.name}. You can try again in 3 months.`)}break}
+    case "warnow":{closeModal();G.ap=Math.max(0,G.ap-1);startWar(k,true);calcApproval();save();render();flash("War without the council",`You sent your army into ${NAT[k].name} without the council's consent. The lords are furious.`);break}
+    case "peace":{G.ap=Math.max(0,G.ap-1);const m=makePeace();save();render();flash("The war is over",m);break}
+    case "doshake":{closeModal();const low=G.approval<45,old=G.cabinet[k];bump(G.me,{all:low?1.5:-.5});G.congress-=2;G.shook=true;G.ap=Math.max(0,G.ap-1);G.cabinet[k]=null;addAppoint(k);calcApproval();
+      log(`You replaced your ${ROLES[k]}${old?`, ${old.name}`:""}. ${low?"It felt like a fresh start.":"The court wondered why."}`);save();render();break}
+    case "nextweek":nextGovWeek();save();render();break;
+    case "skip":{for(let n=0;n<6;n++){if(nextGovWeek())break}save();render();break}
+    case "closeNotice":G.notice=null;save();render();break;
+    case "reelect":G.notice=null;startReelect();break;
+    case "successor":{G.notice=null;if(G.pres)finalizeLegacy("termLimited");G.cycle="successor";const lp=G.me.party;G.me.incumbent=false;newDraft(lp);G.phase="create";save();render();break}
+    case "nuke":nukeChoice(k);save();render();break;
+    case "nukedone":if(G.nuke.result.removed)succeed("removed");else G.nuke=null;save();render();break;
+    case "closeLegacy":G.legacyShow=null;save();render();break;
+    case "viewlegacy":UI.legacyIdx=i;openModal("legacy");break;
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&UI.modal){closeModal()}});
+
+/* ============ BOOT ============ */
+window.addEventListener("pagehide",save);
+render();
+</script>
 </body>
 </html>
