@@ -1,0 +1,18 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# keep the admin page out of search engines
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# /games on its own goes to the game list on the homepage
+[[redirects]]
+  from = "/games"
+  to = "/#games"
+  status = 301
