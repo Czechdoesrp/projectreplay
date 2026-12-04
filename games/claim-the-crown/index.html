@@ -6,38 +6,36 @@
 <title>Claim the Crown | Project Replay</title>
 <meta name="description" content="The throne stands empty. Win your faction, make a powerful match, turn the duchies to your banner, then rule until death or rebellion passes the crown to your heir. A free medieval strategy game.">
 <link rel="canonical" href="https://www.projectreplay.net/games/claim-the-crown/">
-<meta name="theme-color" content="#17141A">
+<meta name="theme-color" content="#0E0A0A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Project Replay">
 <meta property="og:title" content="Claim the Crown">
 <meta property="og:description" content="Fight for an empty throne, rule month by month, and build a dynasty. A free medieval strategy game from Project Replay.">
 <meta property="og:url" content="https://www.projectreplay.net/games/claim-the-crown/">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317141A'/%3E%3Cpath d='M12 46L15 18L25 30L32 14L39 30L49 18L52 46Z' fill='%23D4AF37' stroke='%238a6d1c' stroke-width='2'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%23B23A48'/%3E%3C/svg%3E">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/games/claim-the-crown/assets/icon-32.png">
+<link rel="apple-touch-icon" href="/games/claim-the-crown/assets/icon-180.png">
+<link rel="preload" as="image" href="/games/claim-the-crown/assets/logo.webp">
+<meta property="og:image" content="https://www.projectreplay.net/games/claim-the-crown/assets/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://www.projectreplay.net/games/claim-the-crown/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F1EBDD; --panel:#FBF8F1; --line:#D8CDB8; --text:#2A2118; --muted:#6E604E;
-  --tile:#E4DAC6; --toss:#C8BBA2;
-  --liberty:#7D4C9E; --commons:#2F6FAD; --frontier:#C9A23A; --alert:#A83A32; --good:#4E8A57;
+  color-scheme:dark;
+  --bg:#0E0A0A; --panel:#1A1312; --line:#3E2B22; --text:#F3E7CD; --muted:#B9A47F;
+  --tile:#2A201D; --toss:#4B3B33;
+  --gold:#D4AF37; --gold2:#F2D27C; --gold3:#8C6A1C; --crimson:#A3161C; --ink:#1A1005;
+  --liberty:#B8323B; --commons:#3F86CF; --frontier:#D4AF37; --alert:#D2463C; --good:#5FA868;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#17141A; --panel:#221D27; --line:#3A3242; --text:#EFE8DA; --muted:#A99E8C;
-    --tile:#2E2734; --toss:#4A4154;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#17141A; --panel:#221D27; --line:#3A3242; --text:#EFE8DA; --muted:#A99E8C;
-    --tile:#2E2734; --toss:#4A4154;
-}
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+body{margin:0;min-height:100%;color:var(--text);
+  background:radial-gradient(ellipse 90% 55% at 50% -10%,rgb(163 22 28 / .28),transparent 70%),radial-gradient(ellipse at 50% 120%,rgb(212 175 55 / .07),transparent 60%),var(--bg);background-attachment:fixed;
   font:17px/1.5 "EB Garamond",Georgia,"Times New Roman",serif}
 .disp{font-family:"Cinzel",Georgia,serif}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -196,6 +194,7 @@ body.hasticker{padding-bottom:40px}
 .adv{border-left:3px solid var(--commons);padding:6px 0 6px 12px;font-size:15.5px}
 .advh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:700;font-size:15.5px;z-index:40;transition:transform .35s ease;max-width:calc(100% - 32px)}
+.toast:not(.on){visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
 .toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 .slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -212,6 +211,40 @@ body.hasticker{padding-bottom:40px}
 .warb span{position:absolute;left:0;top:0;bottom:0}
 .court{display:flex;gap:6px;flex-wrap:wrap}
 .court span{width:22px;height:22px;border-radius:50%}
+
+/* ===== Claim the Crown theme ===== */
+:focus-visible{outline-color:var(--gold)}
+::selection{background:var(--crimson);color:#fff}
+.bar{border-bottom:1px solid var(--gold3);align-items:center}
+.brandimg{height:46px;width:auto;display:block;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .6))}
+.link{color:var(--muted)} .link:hover{color:var(--gold2)}
+.sec-h,.dialog h2,.create h1,.create h2,.result h2,.big,.grade,.cand .nm,.pcard .t{color:var(--gold2)}
+.sec-h{border-bottom:1px solid var(--line);padding-bottom:6px;letter-spacing:.02em}
+.primary{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#A98420);color:var(--ink);border:1px solid var(--gold3);box-shadow:0 2px 0 #5c440f,inset 0 1px 0 rgb(255 255 255 / .35);letter-spacing:.02em}
+.primary:not(:disabled):hover{filter:brightness(1.08)}
+.secondary{border-color:var(--gold);color:var(--gold2)}
+.secondary:not(:disabled):hover{background:rgb(212 175 55 / .1)}
+.act{background:linear-gradient(180deg,#221817,var(--panel))}
+.act:not(:disabled):hover,.opt:not(:disabled):hover{border-color:var(--gold)}
+.tab.on,.chip.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.pcard.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.opt.cur{border-color:var(--gold)}
+.dialog{border:1px solid var(--gold3);border-top:3px solid var(--crimson);box-shadow:0 20px 60px rgb(0 0 0 / .7),0 0 0 1px rgb(0 0 0 / .5)}
+.scrim{background:rgb(5 2 2 / .75)}
+.notice{border-left-color:var(--gold)}
+.adv{border-left-color:var(--crimson)}
+.stat{border-left-color:var(--gold3)}
+.tile.sel{outline-color:var(--gold2)}
+.evmark{background:var(--gold2)}
+.result{border-top-color:var(--gold)}
+.pips span{border-color:var(--gold)} .pips span.on{background:var(--gold)}
+.lgbars .bar2 span{background:var(--gold)}
+.ticker{background:#0A0606;color:var(--text);border-top:1px solid var(--gold3)}
+.ticker .lbl{background:var(--crimson)}
+.toast{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);box-shadow:0 6px 20px rgb(0 0 0 / .5)}
+.field{background:#140F0E}
+.title-logo{width:100%;max-width:520px;height:auto;display:block;margin:0 0 18px;filter:drop-shadow(0 10px 30px rgb(0 0 0 / .7))}
+.title .map{filter:saturate(.9);opacity:.92}
 </style>
 </head>
 <body>
@@ -392,7 +425,8 @@ function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stanceText=(iss,v)=>ISS[iss].st[v+1];
 const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
-const newName=t=>pick(t==="Queen"?FIRST_F:t==="King"?FIRST_M:FIRST)+" "+pick(LAST);
+let RECENT=[];
+const newName=t=>{let n;for(let k=0;k<20;k++){n=pick(t==="Queen"?FIRST_F:t==="King"?FIRST_M:FIRST)+" "+pick(LAST);if(!RECENT.includes(n))break}RECENT.push(n);if(RECENT.length>40)RECENT.shift();return n};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let SLOT=1;
@@ -1401,7 +1435,7 @@ function stateBox(M,a,b){
   return `<div class="statebox"><strong>${s.name}</strong>, ${s.ev} banners, ${REGIONS[s.r]}. ${who}.${can?` <button class="link" data-act="dovisit" data-id="${s.id}">Ride here (1k crowns)</button>`:""}</div>`;
 }
 function logHTML(){return `<div><h3 class="sec-h">Tidings</h3><ul class="log">`+G.log.slice(0,10).map(l=>`<li><span class="w">${l.w}</span>${esc(l.text)}</li>`).join("")+`</ul></div>`}
-function header(when){return `<div class="bar"><div class="brand">Claim the Crown</div><div class="when">${when}${G&&G.diff?`, ${DIFF[G.diff].name} difficulty`:""}</div><div class="spacer"></div><button class="link" data-act="mute">${MUTED?"Sound off":"Sound on"}</button><button class="link" data-act="achs">Achievements</button><button class="link" data-act="help">How to play</button><button class="link" data-act="menu">Main menu</button><a class="link" href="/games/" data-act="leave">All games</a></div>`}
+function header(when){return `<div class="bar"><img class="brandimg" src="/games/claim-the-crown/assets/logo-sm.webp" alt="Claim the Crown" width="66" height="46"><div class="when">${when}${G&&G.diff?`, ${DIFF[G.diff].name} difficulty`:""}</div><div class="spacer"></div><button class="link" data-act="mute">${MUTED?"Sound off":"Sound on"}</button><button class="link" data-act="achs">Achievements</button><button class="link" data-act="help">How to play</button><button class="link" data-act="menu">Main menu</button><a class="link" href="/games/" data-act="leave">All games</a></div>`}
 const pips=(n,max)=>`<span class="pips">${Array.from({length:max},(_,i)=>`<span class="${i<n?"on":""}"></span>`).join("")}</span>${n>max?` +${n-max}`:""}`;
 const crowns=n=>`${Math.round(n)}k crowns`;
 
@@ -1426,7 +1460,7 @@ function titleHTML(){
   const mini=`<div class="map" aria-hidden="true">`+STATES.map(([id,n,ev,x,y])=>{const c=pick(cols),p=pick([40,66,92]);return `<div class="tile ${p>=66?"dk":""} ${p>=66&&!/frontier|toss/.test(c)?"lt":""}" style="grid-column:${x+1};grid-row:${y+1};background:color-mix(in srgb, ${c} ${p}%, var(--tile))"><b>${id}</b></div>`}).join("")+`</div>`;
   const slots=[1,2,3].map(n=>{const s=load(n);return `<div class="slot"><div><strong>Save slot ${n}</strong><span class="sub">${esc(slotSummary(s))}</span></div><div class="row">${s?`<button class="primary sm" data-act="slotload" data-i="${n}">Continue</button><button class="link" data-act="slotdel" data-i="${n}">Delete</button>`:`<button class="secondary sm" data-act="slotnew" data-i="${n}">New game</button>`}</div></div>`}).join("");
   const got=ACH.filter(a=>ACHS[a.k]).length;
-  return `<div class="title"><div><a class="link" href="/games/" style="display:inline-block;margin-bottom:18px">&larr; More games from Project Replay</a><h1 class="big">Claim<br>the<br>crown</h1>
+  return `<div class="title"><div><a class="link" href="/games/" style="display:inline-block;margin-bottom:18px">&larr; More games from Project Replay</a><h1 style="margin:0"><img class="title-logo" src="/games/claim-the-crown/assets/logo.webp" alt="Claim the Crown" width="1100" height="773"></h1>
   <p>The old monarch is dead, and the throne stands empty. Win your faction's backing, make a powerful match, and turn the duchies to your banner. Then rule, month by month, until death or rebellion ends your reign and your heir must fight for the crown again.</p>
   <div style="max-width:480px;margin-top:22px">${slots}<div class="slot"><div><strong>Achievements</strong><span class="sub">${got} of ${ACH.length} unlocked</span></div><div class="row"><button class="link" data-act="achs">View</button></div></div></div></div>${mini}</div>`;
 }
