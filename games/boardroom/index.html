@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boardroom Tycoon · Project Replay</title>
+<meta name="description" content="Build a business empire from one coffee shop. Run companies, raid rivals on the stock market, buy sports teams and race three AI tycoons to $10 billion. Free in your browser.">
+<link rel="canonical" href="https://www.projectreplay.net/games/boardroom/">
+<meta name="theme-color" content="#0b1f4b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Replay">
+<meta property="og:title" content="Boardroom Tycoon">
+<meta property="og:description" content="Build a business empire, take over rivals and race three AI tycoons to $10 billion.">
+<meta property="og:url" content="https://www.projectreplay.net/games/boardroom/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1f4b'/%3E%3Crect x='10' y='30' width='10' height='24' fill='%232c52b0'/%3E%3Crect x='27' y='14' width='10' height='40' fill='%232c52b0'/%3E%3Crect x='44' y='24' width='10' height='30' fill='%232c52b0'/%3E%3Ccircle cx='32' cy='10' r='4' fill='%23e0115f'/%3E%3Crect x='6' y='54' width='52' height='3' fill='%23e0115f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk, a trading floor at opening bell; numbers first, drama in the headlines
+   IDEA: a financial daily's front page fused with a city skyline you build tower by tower
+   PICTURE: the skyline, one tower per city, height = your stores there, lit windows = your reach
+   COLOUR and TYPE: oxford navy band, white panels, magenta for you; Red Hat Display + Red Hat Text
+   LAYOUT: sticky masthead + ticker, tabbed desks, hero skyline then KPIs and tables */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0e1b42);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#566788,#97a5c7);--line:light-dark(#d8dfec,#1e2d5a);--soft:light-dark(#f4f6fb,#0a1534);--navy:#0b1f4b;--acc:#e0115f;--up:light-dark(#0b8763,#34d3a0);--dn:light-dark(#c40f52,#ff6b9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.big{font-family:'Red Hat Display',system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px;margin-bottom:10px}
+p{margin:.4em 0}
+.top{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:10px max(4vw,16px)}
+.home{color:#a9b6d8;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}.home:hover{color:#fff}
+.brand{font-size:25px;font-weight:900;letter-spacing:-.02em}.brand i{color:var(--acc);font-style:normal}
+.stats{display:flex;flex-wrap:wrap;gap:4px 22px;flex:1}
+.stats div{display:flex;flex-direction:column}.stats span{font-size:13px;color:#a9b6d8}.stats b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed{display:flex;gap:4px;flex-wrap:wrap}
+.speed button{font:600 14px 'Red Hat Text';min-height:40px;min-width:44px;padding:6px 10px;border-radius:8px;border:1px solid #2b4386;background:#132b66;color:#dfe6f7;cursor:pointer}
+.speed button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ticker{background:#081638;color:#dfe6f7;overflow:hidden;white-space:nowrap;font-size:14px;border-top:1px solid #1c2d63}
+.tk{display:inline-block;padding:7px 0;animation:tk 70s linear infinite}
+.ti{margin-right:28px;font-variant-numeric:tabular-nums}.ti em{font-style:normal}.ti .u{color:#34d3a0}.ti .d{color:#ff6b9d}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tk{animation:none}}
+.tabs{display:flex;gap:2px;padding:0 max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--mut);font:600 15px 'Red Hat Text';padding:12px;min-height:48px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;flex:none}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 64px;display:grid;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.kpis div{background:var(--panel);padding:12px 14px}.kpis span{display:block;font-size:13px;color:var(--mut)}.kpis b{font:700 20px 'Red Hat Display';white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:light-dark(#fdeef4,#2a1236)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut);font-size:14px}
+.b{font:600 14px 'Red Hat Text';min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap}
+.b:hover:not(:disabled){border-color:var(--acc)}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px 'Red Hat Text';padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);min-height:44px;width:100%}
+input[type=range]{padding:0;min-height:30px;accent-color:var(--acc);background:none;border:0}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+.acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.scroll{overflow-x:auto}
+.hero{background:var(--navy);color:#fff;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.sky svg{display:block;width:100%;height:100%;min-height:240px}
+.hv{padding:22px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.hv .lbl{color:#a9b6d8;font-size:14px}.big{font-size:clamp(34px,4.5vw,52px);font-weight:900;font-variant-numeric:tabular-nums}
+.hv .upw{color:#34d3a0}.hv .dnw{color:#ff6b9d}.hv svg{width:100%;height:80px;margin-top:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;font:inherit}
+.chip b{display:block;font-family:'Red Hat Display'}.chip span{font-size:13px;color:var(--mut)}
+.chip.on{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.meter{height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.own{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0}.own i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.me{background:var(--acc);border-color:var(--acc);color:#fff}
+.news{list-style:none;margin:0;padding:0}.news li{padding:9px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
+.news time{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}.news .good{border-left:3px solid var(--up);padding-left:8px}.news .bad{border-left:3px solid var(--dn);padding-left:8px}.news .warn{border-left:3px solid #d9822b;padding-left:8px}
+.empty{text-align:center;padding:36px 18px;color:var(--mut)}
+#toasts{position:fixed;bottom:16px;right:16px;display:grid;gap:8px;z-index:30;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;border-left:4px solid var(--acc);box-shadow:0 8px 24px #0005;font-size:15px}
+.toast.bad{border-color:#ff6b9d}.toast.good{border-color:#34d3a0}
+#modal{position:fixed;inset:0;background:#050b1fcc;display:grid;place-items:center;z-index:40;padding:16px}
+#modal[hidden]{display:none}
+.mbox{background:var(--panel);color:var(--ink);border-radius:16px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px}
+.pick{border:0;padding:0;margin:0;display:grid;gap:8px}.pick legend{font-size:14px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-weight:400}
+.opt input{width:auto;min-height:auto;margin-top:4px}.opt b{font-family:'Red Hat Display'}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}.ach>div{border:1px solid var(--line);border-radius:12px;padding:12px}.ach .got{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}.ach .lock{opacity:.55}
+.reels{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}.reels span{min-width:84px;height:84px;padding:0 10px;display:grid;place-items:center;background:var(--navy);color:#fff;border-radius:12px;font:900 30px 'Red Hat Display'}
+.banner{background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
+.tag.dn{color:#fff;background:var(--dn);border-color:var(--dn)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.stats b{font-size:15px}}
+@media(max-width:600px){table{font-size:13px}td,th{padding:6px 5px}.b{padding:6px 9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/" title="Back to Project Replay">&larr; Project Replay</a>
+  <div class="brand">Board<i>room</i></div>
+  <div class="stats">
+    <div><span>Date</span><b id="hDate">—</b></div>
+    <div><span>Personal cash</span><b id="hCash">—</b></div>
+    <div><span>Net worth</span><b id="hNW">—</b></div>
+    <div><span>Title</span><b id="hTitle">—</b></div>
+  </div>
+  <div class="speed" id="speed">
+    <button data-a="sp" data-s="0" aria-label="Pause">II</button>
+    <button data-a="sp" data-s="1">1x</button>
+    <button data-a="sp" data-s="2">3x</button>
+    <button data-a="sp" data-s="3">10x</button>
+    <button data-a="help" aria-label="How to play">?</button>
+  </div>
+</header>
+<div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+<nav class="tabs" id="tabs">
+  <button data-a="tab" data-t="empire">Empire</button>
+  <button data-a="tab" data-t="cos">Companies</button>
+  <button data-a="tab" data-t="market">Stock market</button>
+  <button data-a="tab" data-t="invest">Investments</button>
+  <button data-a="tab" data-t="life">Lifestyle</button>
+  <button data-a="tab" data-t="sports">Sports</button>
+  <button data-a="tab" data-t="rivals">Rivals</button>
+  <button data-a="tab" data-t="news">News</button>
+</nav>
+<main id="main"></main>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const hs=(n,k)=>{const x=Math.sin(n*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+const pick=a=>a[Math.floor(R()*a.length)];
+const fm=n=>{const a=Math.abs(n),s=n<0?'-':'';if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e4)return s+'$'+(a/1e3).toFixed(1)+'K';return s+'$'+a.toFixed(0)};
+const fp=n=>'$'+(n>=1000?Math.round(n).toLocaleString('en-US'):n>=1?n.toFixed(2):n.toFixed(n>=0.01?3:5));
+const pct=n=>(n*100).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const D0=new Date(2027,0,1).getTime();
+const dstr=d=>new Date(D0+d*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+/* ---------- world data ---------- */
+const IND={
+  coffee:{name:'Coffee',unit:'cups',u1:'cup',loc:'shop',cost:1.2,price:4.5,per:0.015,cap:500,open:60e3,up:500,e:1.6,start:'Cheap shops, fast payback. Best for a first empire.'},
+  burgers:{name:'Burgers',unit:'meals',u1:'meal',loc:'restaurant',cost:3,price:9,per:0.01,cap:600,open:100e3,up:1500,e:1.5,start:'Bigger restaurants, bigger takings per site.'},
+  apparel:{name:'Apparel',unit:'items',u1:'item',loc:'store',cost:12,price:35,per:0.002,cap:180,open:110e3,up:1500,e:1.4,start:'Premium margins, room to charge more.'},
+  soda:{name:'Soft Drinks',unit:'cans',u1:'can',loc:'bottling plant',cost:0.4,price:2,per:0.04,cap:3000,open:400e3,up:2000,e:1.7},
+  phones:{name:'Smartphones',unit:'phones',u1:'phone',loc:'factory',cost:300,price:799,per:0.00008,cap:25,open:1.5e6,up:4000,e:1.3},
+  cars:{name:'Cars',unit:'cars',u1:'car',loc:'plant',cost:15000,price:32000,per:0.000004,cap:3,open:15e6,up:12000,e:1.2},
+  hotels:{name:'Hotels',unit:'room nights',u1:'room night',loc:'hotel',cost:40,price:160,per:0.0015,cap:200,open:12e6,up:12000,e:1.4},
+  banks:{name:'Banking',unit:'accounts',u1:'account-day',loc:'branch',cost:2,price:8,per:0.05,cap:3000,open:5e6,up:9000,e:1.1},
+  streaming:{name:'Streaming',unit:'subscribers',u1:'subscriber-day',loc:'data center',cost:0.1,price:0.5,per:0.15,cap:300000,open:80e6,up:40000,e:1.4},
+  airlines:{name:'Airlines',unit:'seats',u1:'seat',loc:'hub',cost:150,price:320,per:0.0004,cap:1500,open:120e6,up:100000,e:1.5},
+  energy:{name:'Energy',unit:'MWh',u1:'MWh',loc:'power plant',cost:30,price:70,per:0.025,cap:15000,open:400e6,up:300000,e:1.2}
+};
+const CITIES=[
+  {id:'hou',name:'Houston',pop:2.3e6,wealth:1.0,rent:0.9},
+  {id:'nyc',name:'New York',pop:8.3e6,wealth:1.35,rent:1.7},
+  {id:'la',name:'Los Angeles',pop:3.9e6,wealth:1.2,rent:1.45},
+  {id:'chi',name:'Chicago',pop:2.7e6,wealth:1.05,rent:1.1},
+  {id:'mia',name:'Miami',pop:1.6e6,wealth:1.05,rent:1.15},
+  {id:'sea',name:'Seattle',pop:1.3e6,wealth:1.25,rent:1.3},
+  {id:'lon',name:'London',pop:9e6,wealth:1.3,rent:1.6},
+  {id:'tok',name:'Tokyo',pop:14e6,wealth:1.2,rent:1.5}
+];
+const RIV={coffee:['Bean Street','Grindhouse Co.'],burgers:['Patty Palace','Bun Brothers'],apparel:['Threadline','Urban Stitch'],soda:['Fizz Corp','Polar Pop'],phones:['Orbit Mobile','Nimbus Devices'],cars:['Ridgeline Motors','Volta Auto'],
+  hotels:['Grand Meridian','Staywell Inns'],banks:['Granite Trust','First Harbor Bank'],streaming:['StreamNest','Flicker Plus'],airlines:['SkyBridge Air','Pelican Airways'],energy:['Helios Power','Gridline Energy']};
+const RANGE={coffee:[20,45],burgers:[12,30],apparel:[10,25],soda:[4,10],phones:[2,6],cars:[1,3],hotels:[6,14],banks:[15,35],streaming:[1,3],airlines:[1,2],energy:[1,2]};
+const PRE=['Apex','Summit','Lone Star','Harbor','Northwind','Bluebird','Ironclad','Crescent','Gulfside','Redwood','Copperline','Brightwater'];
+const SUF={coffee:'Coffee',burgers:'Burgers',apparel:'Apparel',soda:'Beverages',phones:'Mobile',cars:'Motors',hotels:'Hotels',banks:'Bank',streaming:'Stream',airlines:'Air',energy:'Energy'};
+const SUPN={coffee:['Highland Bean Farms','Andes Roasters Co-op','Sumatra Leaf Estates'],burgers:['Prairie Cattle Ranch','Golden Wheat Mills','FreshFarm Produce'],apparel:['Cotton Belt Mills','Loomworks Textiles','Dyehouse Industries'],
+  soda:['Sugarcane Growers Union','ClearSpring Water','CanCo Aluminum'],phones:['Silicon Ridge Foundry','Lumen Displays','CellCore Batteries'],cars:['Great Lakes Steel','TreadMax Tires','VoltPack Batteries'],
+  hotels:['Linen & Co.','Hearth Furnishings','CleanPro Services'],banks:['Vaultware Systems','CardPrint Corp','LedgerSoft'],streaming:['CloudSpan Servers','Reelhouse Studios','FiberLink Networks'],
+  airlines:['AeroFuel Refining','Skyward Leasing','JetParts Supply'],energy:['Basin Natural Gas','Ridgeback Ore','SolarField Panels']};
+const TYC=[
+  {name:'Victoria Sterling',style:'Value hunter',aggr:0.5,cash:60e6,col:'#1f8fd1'},
+  {name:'Rex Calloway',style:'Corporate raider',aggr:0.9,cash:45e6,col:'#d9822b'},
+  {name:'Mei Okada',style:'Patient compounder',aggr:0.3,cash:80e6,col:'#12a37a'}
+];
+const PROPS={condo:{name:'Condo',price:180e3,rent:1300},duplex:{name:'Duplex',price:420e3,rent:3200},apt:{name:'Apartment block',price:2.4e6,rent:17e3},office:{name:'Office tower',price:18e6,rent:120e3},mall:{name:'Shopping mall',price:65e6,rent:420e3},sky:{name:'Skyscraper',price:240e6,rent:1.5e6}};
+const LUX={watch:{name:'Luxury watch',price:45e3,pr:1},car:{name:'Sports car',price:220e3,pr:3},hyper:{name:'Hypercar',price:2.5e6,pr:12},pent:{name:'Penthouse',price:4e6,pr:15},mansion:{name:'Mansion',price:14e6,pr:45},yacht:{name:'Superyacht',price:40e6,pr:110},jet:{name:'Private jet',price:65e6,pr:160},island:{name:'Private island',price:120e6,pr:300}};
+const CRY=[{id:'btb',name:'BitByte',p0:42000,vol:0.035},{id:'eth',name:'Ethos',p0:2600,vol:0.045},{id:'dgl',name:'DogeLite',p0:0.12,vol:0.08}];
+const TITLES=[[0,'Hustler'],[1e5,'Shopkeeper'],[1e6,'Entrepreneur'],[1e7,'Mogul'],[1e8,'Tycoon'],[1e9,'Magnate'],[1e10,'Plutocrat']];
+const ROLES={ceo:{name:'CEO',fx:'+3% customer appeal per star'},coo:{name:'COO',fx:'−3% location upkeep per star'},cmo:{name:'CMO',fx:'+15% marketing power per star'},cto:{name:'CTO',fx:'−6% R&D cost, −1% unit cost per star'}};
+const FIRST=['Ava','Marcus','Priya','Diego','Hannah','Kwame','Sofia','Theo','Lena','Omar','Grace','Jun','Elena','Malik','Rosa','Victor','Nadia','Caleb','Yuki','Imani'];
+const LAST=['Brennan','Okafor','Castillo','Whitfield','Nakamura','Delacroix','Patel','Lindgren','Moreau','Haddad','Fischer','Navarro','Osei','Kowalski','Reyes','Sato','Abernathy','Quinn'];
+const COL={cars:{name:'Classic cars',min:2e5,max:4e7,vol:0.01},art:{name:'Fine art',min:5e4,max:1.2e8,vol:0.012},watch:{name:'Rare watches',min:2e4,max:5e6,vol:0.008},wine:{name:'Fine wine',min:5e3,max:5e5,vol:0.006},memo:{name:'Sports memorabilia',min:1e4,max:8e6,vol:0.012}};
+const SAVE='boardroom-save-v1';
+const ROY=0.08;
+
+/* ---------- state helpers ---------- */
+let G=null,timer=null,lastR=0,lastIn=0,ptr=false;
+const z=()=>({rev:0,cogs:0,up:0,mk:0,pr:0});
+const live=()=>G.cos.filter(c=>!c.dead);
+const myCos=()=>live().filter(c=>c.owner==='player');
+const getCo=id=>G.cos.find(c=>c.id===id);
+const city=id=>CITIES.find(c=>c.id===id);
+const lines=c=>[c,...(c.lines||[])];
+const lnStores=l=>Object.values(l.stores).reduce((a,b)=>a+b,0);
+const lnFr=l=>Object.values(l.fr||{}).reduce((a,b)=>a+b,0);
+const storesOf=c=>lines(c).reduce((a,l)=>a+lnStores(l),0);
+const frOf=c=>lines(c).reduce((a,l)=>a+lnFr(l),0);
+const sector=c=>lines(c).map(l=>IND[l.ind].name).join(' + ');
+const ownedSum=c=>Object.values(c.own).reduce((a,b)=>a+b,0);
+const tyName=id=>id==='P'?'You':(G.ty.find(t=>t.id===id)||{}).name||'Retail';
+const tyCol=id=>id==='P'?'#e0115f':TYC[+id.slice(1)]?.col||'#888';
+const ex=(c,r)=>(c.owner==='player'?G.hold?.exec?.[r]?.skill:c.exec?.[r]?.skill)||0;
+const unitCost=(c,l)=>IND[l.ind].cost*(1+0.06*(l.quality-1))*(1-0.01*ex(c,'cto'));
+const rdCost=(c,l)=>Math.round(IND[l.ind].open*0.25*Math.pow(l.quality,1.6)*(1-0.06*ex(c,'cto')));
+const openCost=(l,ct)=>IND[l.ind].open*ct.rent;
+const ctrlName=c=>c.owner==='player'?'You':c.boss?bossName(c):'Independent board';
+const bossName=c=>c.boss?tyName(c.boss):'The independent board';
+const upRef=c=>Math.max(...lines(c).filter(l=>lnStores(l)||l===c).map(l=>IND[l.ind].up));
+const holdPay=()=>Object.values(G.hold?.exec||{}).reduce((a,e)=>a+(e?e.sal:0),0);
+const execPay=c=>c.owner==='player'?holdPay()*((G.hsh||{})[c.id]||0):Object.values(c.exec||{}).reduce((a,e)=>a+(e?e.sal:0),0);
+const assetVal=c=>lines(c).reduce((a,l)=>a+lnStores(l)*IND[l.ind].open*0.6+lnFr(l)*IND[l.ind].open*0.05,0);
+function modMult(type,ind,cid){let m=1;for(const x of G.mods)if(x.type===type&&(x.ind==null||x.ind===ind)&&(x.city==null||x.city===cid))m*=x.mult;return m}
+const isMonoCity=(k,cid)=>!!(G.mono&&G.mono[k]&&G.mono[k][cid]);
+const monoCities=l=>CITIES.filter(ct=>((l.stores[ct.id]||0)+((l.fr||{})[ct.id]||0))>0&&isMonoCity(l.ind,ct.id));
+const priceMax=l=>IND[l.ind].price*(monoCities(l).length?10:2.5);
+function attract(c,l,ct){const I=IND[l.ind],ref=I.price*Math.pow(ct.wealth,0.4);let a=Math.pow(l.quality/5,0.9)*(0.45+c.brand+(c.owner==='player'?G.pb:0))*Math.pow(ref/l.price,I.e*(isMonoCity(l.ind,ct.id)?0.3:1));
+  a*=(1+0.03*ex(c,'ceo'))*(0.9+0.15*(c.morale??0.65));if((c.camps||[]).some(x=>x.type==='bb'&&x.city===ct.id&&x.until>G.day))a*=1.25;return a}
+function target(c){const n=c.ph.length||1,ann=c.ph.reduce((a,b)=>a+b,0)/n*365;return Math.max(0.01,(c.cash+assetVal(c)+Math.max(0,ann)*8*modMult('sent',null,null))/c.shares)}
+const getCash=w=>w==='P'?G.p.cash:G.ty.find(t=>t.id===w).cash;
+const addCash=(w,v)=>{if(w==='P')G.p.cash+=v;else{const t=G.ty.find(t=>t.id===w);if(t)t.cash+=v}};
+function holdVal(id){let v=0;for(const c of live()){const n=c.own[id]||0;if(n)v+=n*(c.pub?c.sp:target(c))}return v}
+const colVal=it=>it.base*G.col.idx[it.cat]/it.i0;
+function nw(){const P=G.p;let v=P.cash-P.loan+holdVal('P');for(const k in P.props)v+=P.props[k]*PROPS[k].price*G.re;for(const k in P.lux)v+=P.lux[k]*(LUX[k]?.price||0)*0.7;
+  for(const c of G.cry)v+=(P.crypto[c.id]||0)*c.p;if(G.sports)for(const t of myTeams())v+=t.value;if(G.col)for(const it of G.col.own)v+=colVal(it)*0.9;return v}
+const tyNW=t=>t.cash+holdVal(t.id)+(G.sports?teams().filter(x=>x.owner===t.id).reduce((a,x)=>a+x.value,0):0);
+function prestige(){let p=0;for(const k in G.p.lux)p+=G.p.lux[k]*(LUX[k]?.pr||0);if(G.sports)for(const t of myTeams())p+=LG[t.lg].pr+t.titles*150;
+  if(G.col){const per={};for(const it of G.col.own){p+=Math.max(1,Math.round(colVal(it)/1e6*3));per[it.cat]=(per[it.cat]||0)+1}for(const k in per)if(per[k]>=3)p+=50}
+  if(G.ach)p+=Object.keys(G.ach).length*25;return p}
+const presBonus=()=>Math.min(0.2,Math.log10(1+prestige())/15);
+const title=n=>TITLES.filter(t=>n>=t[0]).pop()[1];
+function leader(){return[{id:'P',name:G.p.name||'You',nw:nw()},...G.ty.map(t=>({id:t.id,name:t.name,nw:tyNW(t)}))].sort((a,b)=>b.nw-a.nw)}
+const chg=(h,d)=>h&&h.length>1?h[h.length-1]/h[Math.max(0,h.length-1-d)]-1:0;
+const sym=c=>c.name.replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase();
+function news(t,k=''){G.news.unshift({d:G.day,t,k});if(G.news.length>150)G.news.pop()}
+function toast(t,k=''){const el=document.createElement('div');el.className='toast '+k;el.textContent=t;$('#toasts').appendChild(el);setTimeout(()=>el.remove(),4200);while($('#toasts').children.length>4)$('#toasts').firstChild.remove()}
+
+/* ---------- companies ---------- */
+function mkCo(name,ind,owner){const I=IND[ind];return{id:'c'+(G.nextId++),name,ind,owner,boss:null,cash:0,price:I.price,quality:3,brand:0.05,mkt:0,stores:{},fr:{},cs:{},du:0,lines:[],shares:1e6,own:{},pub:false,sp:1,hist:[],ph:[],d:z(),m:z(),lm:z(),neg:0,dead:false,
+  exec:{},wage:1,morale:0.65,strike:0,camps:[],inflCd:0}}
+function spawnRival(k,name){const I=IND[k],c=mkCo(name,k,'ai');c.quality=3+Math.floor(R()*4);c.brand=0.25+R()*0.35;c.price=I.price*(0.9+R()*0.3);
+  const [a,b]=RANGE[k],n=a+Math.floor(R()*(b-a+1)),tp=CITIES.reduce((s,x)=>s+x.pop,0);
+  for(let i=0;i<n;i++){let r=R()*tp,ct=CITIES[0];for(const x of CITIES){r-=x.pop;if(r<=0){ct=x;break}}c.stores[ct.id]=(c.stores[ct.id]||0)+1}
+  c.cash=I.open*(I.open>=1e7?1.5+R()*2.5:3+R()*5);c.shares=Math.round(1e7*(0.3+R()*1.5));c.mkt=I.up*0.6*Math.sqrt(n+1)*(0.5+R());
+  c.pub=true;G.cos.push(c);return c}
+function tyFound(t,k,seed){const I=IND[k],nm=t.name.split(' ').pop()+' '+SUF[k],c=mkCo(G.cos.some(x=>x.name===nm)?nm+' Group':nm,k,'ai');
+  c.boss=t.id;c.founder=t.id;c.cash=seed;c.own={[t.id]:c.shares};c.mkt=I.up*0.15;c.sp=target(c);c.hist=[c.sp];t.cash-=seed;G.cos.push(c);
+  let n=0;while(n<6){const ct=bestCity(c,c.cash-seed*0.15),k2=openCost(c,ct);if(c.cash-k2<seed*0.15)break;c.cash-=k2;c.stores[ct.id]=(c.stores[ct.id]||0)+1;n++}return c}
+function tyGrow(){for(const c of live()){if(c.owner!=='ai'||!c.founder||c.boss!==c.founder||c.freeze>G.day)continue;
+  if(!(c.lm.pr>0||(storesOf(c)<4&&c.cash>0)))continue;let n=3;while(n--){const ct=bestCity(c,c.cash/1.15),k=openCost(c,ct);if(c.cash<k*1.15)break;c.cash-=k;c.stores[ct.id]=(c.stores[ct.id]||0)+1}}}
+function tyMonth(){for(const t of G.ty){const mine=live().filter(c=>c.owner==='ai'&&c.boss===t.id&&c.founder===t.id);
+  for(const c of mine){if(c.lm.pr>0&&c.cash>c.lm.pr*0.25)payDiv(c,c.lm.pr*0.25);
+    if(!c.pub&&storesOf(c)>=12&&R()<0.2){const p=0.3,px=target(c)*0.95,n=Math.round(c.shares*p/(1-p));c.cash+=n*px;c.shares+=n;c.pub=true;c.sp=px;c.hist=[px];news(`${t.name} takes ${c.name} public, raising ${fm(n*px)}.`)}}
+  if(mine.length<5&&R()<0.3){const have=mine.map(c=>c.ind),opts=Object.keys(IND).filter(k=>!have.includes(k)&&t.cash>=IND[k].open*5);
+    if(opts.length){const k=pick(opts),c=tyFound(t,k,IND[k].open*4.5);news(`${t.name} launches ${c.name}, a new ${IND[k].name.toLowerCase()} company.`)}}}}
+function genCands(c,rv){const rev=Math.max(rv??c.lm.rev*12,2e6);c.cands={};c.candDay=G.day;
+  for(const r in ROLES)c.cands[r]=[0,1,2].map(()=>{const sk=1+Math.floor(Math.pow(R(),0.8)*5);return{name:pick(FIRST)+' '+pick(LAST),skill:Math.min(5,sk),sal:Math.round((120e3+0.004*rev)*(0.6+0.25*Math.pow(Math.min(5,sk),1.3))*(0.85+R()*0.3))}})}
+const tvCost=c=>Math.round(30*upRef(c)*Math.sqrt(storesOf(c)+4));
+const bbCost=(c,ct)=>Math.round(12*upRef(c)*ct.rent);
+const inflCost=c=>Math.round(10*upRef(c));
+
+/* ---------- suppliers ---------- */
+function initSup(){G.sup=[];for(const k in IND)SUPN[k].forEach((n,i)=>{const own=R()<0.4?pick(live().filter(c=>c.ind===k&&c.owner==='ai')):null;G.sup.push({id:k+i,ind:k,name:n,owner:own?own.id:null,sq:false,ic:0})})}
+const supPrice=s=>Math.max(IND[s.ind].open*4,s.ic*36);
+function supMult(c,k){let m=1;for(const s of G.sup)if(s.ind===k){if(s.owner===c.id)m*=0.88;else if(s.owner&&s.sq)m*=1.08}return m}
+function supOwner(s){let c=s.owner&&getCo(s.owner);while(c&&c.dead&&c.merged)c=getCo(c.merged);if(!c||c.dead){s.owner=null;s.sq=false;return null}s.owner=c.id;return c}
+function supMonth(){for(const s of G.sup){s.ic=(G.icogs[s.ind]||0)*0.03;const o=supOwner(s);if(o)o.cash+=s.ic}G.icogs={};
+  for(const s of G.sup)if(!s.owner&&R()<0.05){const bs=live().filter(c=>c.owner==='ai'&&c.ind===s.ind&&c.cash>supPrice(s)*1.5);if(bs.length){const b=pick(bs);b.cash-=supPrice(s);s.owner=b.id;news(`${b.name} buys supplier ${s.name}.`)}}}
+
+/* ---------- simulation ---------- */
+function simDay(){
+  G.pb=presBonus();const L=live();G.icogs=G.icogs||{};
+  for(const c of L){c.d=z();for(const l of lines(c))l.du=0}
+  for(const k in IND){const I=IND[k],ents=[];for(const c of L)for(const l of lines(c))if(l.ind===k)ents.push([c,l]);if(!ents.length)continue;const cm=modMult('cost',k,null);
+    G.mono=G.mono||{};G.mono[k]={};
+    for(const ct of CITIES){const D=ct.pop*I.per*Math.sqrt(ct.wealth)*modMult('demand',k,ct.id),K=0.35*D/I.cap;let den=K;const w=[];
+      G.mono[k][ct.id]=ents.filter(([c,l])=>(l.stores[ct.id]||0)+((l.fr||{})[ct.id]||0)>0).length===1;
+      for(const [c,l] of ents){const s=c.strike>0?0:(l.stores[ct.id]||0),f=(l.fr||{})[ct.id]||0,e=s+0.9*f,v=e?e*attract(c,l,ct):0;w.push(v);den+=v}
+      ents.forEach(([c,l],i)=>{const s0=l.stores[ct.id]||0,s=c.strike>0?0:s0,f=(l.fr||{})[ct.id]||0;if(!s0&&!f){delete l.cs[ct.id];return}
+        c.d.up+=s0*I.up*ct.rent*(0.5+0.5*(c.wage??1))*(1-0.03*ex(c,'coo'));
+        const sold=(s+f)?Math.min(D*w[i]/den,(s+f)*I.cap):0,own=s+0.9*f?s/(s+0.9*f):0,so=sold*own,sf=sold-so,uc=unitCost(c,l)*cm*supMult(c,k);
+        c.d.rev+=so*l.price+sf*l.price*ROY;c.d.cogs+=so*uc;G.icogs[k]=(G.icogs[k]||0)+sold*I.cost;l.du+=sold;
+        l.cs[ct.id]={sold,share:sold/D,util:(s+f)?sold/((s+f)*I.cap):0}})}}
+  {const mine=L.filter(c=>c.owner==='player'),tr=mine.reduce((a,c)=>a+Math.max(c.lm.rev,1),0);G.hsh={};for(const c of mine)G.hsh[c.id]=Math.max(c.lm.rev,1)/tr}
+  for(const c of L){c.d.mk=c.mkt;c.d.up+=execPay(c)/365;c.d.pr=c.d.rev-c.d.cogs-c.d.up-c.d.mk;c.cash+=c.d.pr;
+    for(const k in c.d)c.m[k]+=c.d[k];c.ph.push(c.d.pr);if(c.ph.length>90)c.ph.shift();
+    const ref=upRef(c)*0.6*Math.sqrt(storesOf(c)+frOf(c)*0.5+1)/(1+0.15*ex(c,'cmo')),bT=0.9*(1-Math.exp(-c.mkt/ref));c.brand=clamp(c.brand+(bT-c.brand)*0.012,0,1);
+    if((c.camps||[]).some(x=>x.type==='tv'&&x.until>G.day))c.brand=Math.min(1,c.brand+0.005);
+    if(c.camps)c.camps=c.camps.filter(x=>x.until>G.day);
+    const mT=clamp(0.65+1.2*((c.wage??1)-1),0.05,1);c.morale=(c.morale??0.65)+(mT-(c.morale??0.65))*0.02;if(c.strike>0){c.strike--;if(!c.strike&&c.owner==='player')news(`The strike at ${c.name} is over. Locations reopen.`,'good')}}
+}
+function day(){
+  G.day++;simDay();sportsDay();
+  for(const c of live()){const t=target(c);if(c.pub)c.sp=Math.max(0.01,c.sp+(t-c.sp)*0.03+c.sp*gauss()*0.014);else c.sp=t;c.hist.push(c.sp);if(c.hist.length>365)c.hist.shift()}
+  for(const k of G.cry){const d=CRY.find(x=>x.id===k.id);k.p*=Math.exp(0.0004-0.003*Math.log(k.p/d.p0)+d.vol*gauss());k.h.push(k.p);if(k.h.length>365)k.h.shift()}
+  for(const k in COL)G.col.idx[k]*=Math.exp(0.00012+COL[k].vol*gauss());
+  G.re=clamp(G.re*Math.exp(0.00025+0.004*gauss()),0.4,5);
+  G.mods=G.mods.filter(m=>m.until>G.day);
+  if(G.day%7===0){tycoons();tyGrow()}
+  if(G.day%30===0)month();
+  if(R()<1/22)rollEvent();
+  checkControl();
+  const N=nw();if(G.day%5===0){G.p.nwh.push(N);if(G.p.nwh.length>400)G.p.nwh.shift()}
+  for(const m of [1e6,1e7,1e8,1e9,1e10])if(!G.ms[m]&&N>=m){G.ms[m]=1;news(`Milestone: your net worth passed ${fm(m)}. You are now a ${title(m)}.`,'good');toast(`You're now a ${title(m)}!`,'good')}
+  checkAch(N);
+}
+function month(){
+  const P=G.p;let rent=0,lux=0;for(const k in P.props)rent+=P.props[k]*PROPS[k].rent*G.re;for(const k in P.lux)lux+=P.lux[k]*(LUX[k]?.price||0)*0.005;
+  const intr=P.loan*0.07/12;P.cash+=rent-lux-intr;let mp=0,fee=0;
+  for(const c of live()){c.lm=c.m;c.m=z();if(c.owner==='player')mp+=c.lm.pr;
+    const wasNeg=c.neg;if(c.cash<0){c.neg++;if(c.owner==='player'&&c.neg<3)news(`${c.name} is out of cash. Invest capital or close locations: ${3-c.neg} month(s) until bankruptcy.`,'bad');
+      else if(c.owner==='ai'&&!wasNeg)news(`${c.name} is in financial distress. It can be rescued cheaply on the Stock market tab.`,'warn')}else c.neg=0;
+    if(c.neg>=3){c.dead=true;c.stores={};c.lines=[];news(`${c.name} has gone bankrupt. Its shares are worthless.`,'bad');continue}
+    if(c.owner==='ai'){aiManage(c);if((c.own.P||0)/c.shares>=0.2)fee+=0.003*c.lm.rev}
+    if(c.owner==='player'&&(c.morale??0.65)<0.4&&!c.strike&&storesOf(c)&&R()<(0.4-c.morale)*2.5){c.strike=7+Math.floor(R()*8);G.stat.strikes++;news(`STRIKE: workers at ${c.name} walk out over low pay. Locations closed for ${c.strike} days.`,'bad');toast(`Workers at ${c.name} are on strike!`,'bad')}
+    if(c.owner==='player'&&c.cands&&G.day-c.candDay>=30)delete c.cands;if(G.hold&&G.hold.cands&&G.day-G.hold.candDay>=30)delete G.hold.cands}
+  if(fee>0){P.cash+=fee}
+  tyMonth();aiRescues();boardAttacks();supMonth();colMonth();
+  sportsMonth();
+  if(P.cash<0){P.loan+=-P.cash;P.cash=0;news('Personal cash ran dry, so the bank covered it with a loan.','bad')}
+  toast(`Month closed · your companies ${fm(mp)} · rent ${fm(rent)}${fee?` · board fees ${fm(fee)}`:''}`,mp>=0?'good':'bad');save(true);
+}
+function bestCity(c,max=Infinity){const I=IND[c.ind];let best=CITIES[0],bs=-1;for(const ct of CITIES){if(openCost(c,ct)>max)continue;const D=ct.pop*I.per*Math.sqrt(ct.wealth);let all=0;for(const o of live())for(const l of lines(o))if(l.ind===c.ind)all+=(l.stores[ct.id]||0)+((l.fr||{})[ct.id]||0);const sc=(D/I.cap)/(all+1)*Math.sqrt(ct.wealth)/ct.rent*(0.8+R()*0.4);if(sc>bs){bs=sc;best=ct}}return best}
+function aiManage(c){const I=IND[c.ind],tot=lnStores(c);
+  if(c.lm.pr>0&&c.cash>I.open*1.8&&!(c.freeze>G.day)){let n=Math.min(3,1+Math.floor(c.cash/(I.open*8)));while(n--){const ct=bestCity(c),k=openCost(c,ct);if(c.cash<k*1.3)break;c.cash-=k;c.stores[ct.id]=(c.stores[ct.id]||0)+1}}
+  else if(c.lm.pr<0&&tot>1){let worst=null,wu=9;for(const id in c.stores){const u=c.cs[id]?.util??0;if(u<wu){wu=u;worst=id}}if(worst&&wu<0.55){c.stores[worst]--;if(!c.stores[worst])delete c.stores[worst];c.cash+=openCost(c,city(worst))*0.3}}
+  const mono=monoCities(c).length>0;c.price=clamp(c.price*(1+(R()-0.5)*0.05)*(mono?1.06:1),I.price*0.75,I.price*(mono?3:1.6));
+  if(c.quality<10&&c.cash>rdCost(c,c)*2.5&&R()<0.35){c.cash-=rdCost(c,c);c.quality++}
+  c.mkt=Math.min(I.up*0.6*Math.sqrt(storesOf(c)+1)*(0.6+R()*0.8),Math.max(I.up*0.1,0.06*c.lm.rev/30));
+  const keep=I.open*10;if(c.cash>keep*1.5)payDiv(c,(c.cash-keep)*0.4);
+}
+
+/* ---------- mergers, dividends, trading ---------- */
+const coVal=c=>(c.pub?c.sp:target(c))*c.shares;
+function mergePrev(acq,tgt,prem){const pA=coVal(acq)/acq.shares,n=Math.round(coVal(tgt)*(1+prem)/pA),tot=acq.shares+n,own={};
+  for(const h in acq.own)own[h]=(own[h]||0)+acq.own[h];for(const h in tgt.own)own[h]=(own[h]||0)+n*tgt.own[h]/tgt.shares;
+  let top=null,tv=0;for(const h in own)if(h!=='P'&&own[h]>tv){tv=own[h];top=h}
+  return{n,pA,me0:(acq.own.P||0)/acq.shares,me:(own.P||0)/tot,top,topPct:tv/tot,own,tot}}
+const MCH={0:1,0.1:0.2,0.25:0.6,0.5:0.95};
+function absorbLine(acq,l){const e=lines(acq).find(x=>x.ind===l.ind);
+  if(e){for(const k in l.stores)e.stores[k]=(e.stores[k]||0)+l.stores[k];e.fr=e.fr||{};for(const k in l.fr||{})e.fr[k]=(e.fr[k]||0)+l.fr[k];e.quality=Math.max(e.quality,l.quality)}
+  else acq.lines.push({ind:l.ind,price:l.price,quality:l.quality,stores:{...l.stores},fr:{...(l.fr||{})},cs:{},du:0})}
+function doMerge(acq,tgt,prem){const m=mergePrev(acq,tgt,prem),sA=storesOf(acq),sT=storesOf(tgt);
+  if(tgt.owner!=='player'){G.mcool=G.mcool||{};if(G.mcool[tgt.id]>G.day){toast(`${bossName(tgt)} won't talk again until ${dstr(G.mcool[tgt.id])}`,'bad');return}
+    if(R()>MCH[prem]){G.mcool[tgt.id]=G.day+30;news(`${bossName(tgt)} rejected ${acq.name}'s merger offer for ${tgt.name}.`,'warn');toast('Offer rejected. Try a bigger premium in 30 days.','bad');return}}
+  const wasPub=acq.pub;acq.lines=acq.lines||[];
+  for(const l of lines(tgt))absorbLine(acq,l);
+  acq.brand=(acq.brand*(sA+1)+tgt.brand*(sT+1))/(sA+sT+2);acq.cash+=tgt.cash;acq.mkt+=tgt.mkt;
+  const L=Math.max(acq.ph.length,tgt.ph.length),ph=[];for(let i=0;i<L;i++)ph.push((acq.ph[acq.ph.length-L+i]||0)+(tgt.ph[tgt.ph.length-L+i]||0));acq.ph=ph.slice(-90);
+  for(const k in acq.lm){acq.lm[k]+=tgt.lm[k]||0;acq.m[k]+=tgt.m[k]||0}
+  for(const h in m.own)m.own[h]=Math.round(m.own[h]);acq.own=m.own;acq.shares=m.tot;
+  acq.pub=acq.pub||tgt.pub;if(acq.pub&&!wasPub){acq.sp=m.pA;acq.hist=[m.pA]}
+  for(const s of G.sup)if(s.owner===tgt.id)s.owner=acq.id;
+  tgt.dead=true;tgt.merged=acq.id;tgt.stores={};tgt.lines=[];tgt.own={};G.stat.merges++;
+  if(acq.owner==='player'&&m.top&&m.topPct>0.5){acq.owner='ai';acq.boss=m.top}
+  news(`MERGER: ${tgt.name} merges into ${acq.name}${prem?` at a ${prem*100}% premium`:''}. Combined: ${storesOf(acq)} locations.`,'good');toast(`${tgt.name} merged into ${acq.name}`,'good')}
+function payDiv(c,amt){c.cash-=amt;let mine=0;for(const h in c.own){const v=amt*c.own[h]/c.shares;addCash(h,v);if(h==='P')mine+=v}if(mine>1000&&c.owner!=='player')news(`${c.name} paid a dividend. Your cut: ${fm(mine)}.`,'good');return mine}
+const BP={0.1:0.35,0.25:0.65,0.5:0.9};
+function blockOdds(c,h,q,prem){const t=G.ty.find(x=>x.id===h),n=Math.floor((c.own[h]||0)*q);let o=BP[prem];
+  if(c.boss===h&&c.owner==='ai'){const meAfter=((c.own.P||0)+n)/c.shares,themAfter=(c.own[h]-n)/c.shares;if(meAfter>0.5||meAfter>themAfter)o*=0.3;else o*=0.7}
+  if(target(c)>c.sp*(1+prem))o*=0.6;if(t&&t.aggr>0.7)o*=1.1;return clamp(o,0.02,0.97)}
+function maxAfford(c,cash){const a=0.8*c.sp/c.shares,b=c.sp;return Math.floor((-b+Math.sqrt(b*b+4*a*cash))/(2*a))}
+function trade(who,c,n){if(!c.pub||c.dead||!n)return 0;const held=c.own[who]||0,fl=c.shares-ownedSum(c);
+  if(n>0)n=Math.min(n,Math.floor(fl),maxAfford(c,getCash(who)));else n=-Math.min(-n,held);
+  if(!n||n!==n)return 0;const p0=c.sp,p1=Math.max(0.01,p0*(1+1.6*n/c.shares)),val=(p0+p1)/2*Math.abs(n);
+  addCash(who,n>0?-val:val);c.own[who]=held+n;if(c.own[who]<=0)delete c.own[who];c.sp=p1;return n}
+const costFor=(c,n)=>n*c.sp*(1+0.8*n/c.shares);
+function tycoons(){const pubs=live().filter(c=>c.pub);if(!pubs.length)return;
+  for(const t of G.ty){
+    for(const c of pubs){if(c.boss!==t.id||c.owner!=='ai')continue;const pP=(c.own.P||0)/c.shares,mine=(c.own[t.id]||0)/c.shares;
+      if(pP>0.3&&mine<pP+0.05&&t.cash>1e4){const got=trade(t.id,c,Math.floor((pP+0.06-mine)*c.shares));if(got>0)news(`${t.name} is buying ${c.name} shares to fend off your stake.`,'warn')}}
+    const pk=pick(pubs),r=target(pk)/pk.sp,mine=pk.own[t.id]||0;
+    if(r>1.12&&t.cash>1e5&&pk.owner!=='player')trade(t.id,pk,Math.floor(t.cash*0.12*(0.5+t.aggr)/pk.sp));
+    else if(r<0.88&&mine>0&&pk.boss!==t.id)trade(t.id,pk,-Math.floor(mine*0.5));
+    const pcs=pubs.filter(c=>c.owner==='player');
+    if(pcs.length&&R()<t.aggr*0.35){const c=pick(pcs),got=trade(t.id,c,Math.floor(t.cash*0.2*t.aggr/c.sp));
+      if(got>0)news(`${t.name} bought ${pct(got/c.shares)} of ${c.name} and now holds ${pct((c.own[t.id]||0)/c.shares)}.`,'warn')}
+  }}
+function checkControl(){for(const c of live()){if(!c.pub)continue;for(const h in c.own){if(c.own[h]<=c.shares*0.5)continue;
+  if(h==='P'&&c.owner!=='player'){c.owner='player';c.boss=null;G.stat.takeovers++;news(`TAKEOVER: you seized control of ${c.name}. It's yours to run.`,'good');toast(`You now control ${c.name}!`,'good')}
+  else if(h!=='P'&&(c.owner==='player'||c.boss!==h)){const was=c.owner==='player';c.owner='ai';c.boss=h;if(was){news(`HOSTILE TAKEOVER: ${tyName(h)} seized control of ${c.name}.`,'bad');toast(`${tyName(h)} took ${c.name} from you!`,'bad')}}}}}
+
+/* ---------- distressed companies & boards ---------- */
+const distressed=c=>!c.dead&&c.neg>=1&&c.owner==='ai';
+const rescueCost=c=>Math.round(assetVal(c)*0.3+Math.max(0,-c.cash)+IND[c.ind].open*0.5);
+function rescue(c,who){const cost=rescueCost(c),pay=assetVal(c)*0.3;addCash(who,-cost);for(const h in c.own)if(h!==who)addCash(h,pay*c.own[h]/c.shares);
+  c.cash=IND[c.ind].open*0.5;c.neg=0;c.shares=1e6;c.own={[who]:1e6};
+  if(who==='P'){c.owner='player';c.boss=null;c.pub=false;c.hist=[target(c)];c.sp=c.hist[0];G.stat.rescues++}else{c.owner='ai';c.boss=who}}
+function aiRescues(){for(const c of live().filter(c=>distressed(c)&&c.neg>=2)){if(R()>0.35)continue;const t=G.ty.filter(x=>x.cash>rescueCost(c)).sort(()=>R()-0.5)[0];if(!t)continue;
+  const held=(c.own.P||0)>0;rescue(c,t.id);c.pub=true;c.sp=target(c);c.shares=1e6;news(`${t.name} rescues ${c.name} and takes it private${held?'. Your shares were bought out at a discount':''}.`,'warn')}}
+const seat=c=>c.owner==='ai'&&!c.dead&&(c.own.P||0)/c.shares>=0.1995;
+function voteSetup(c,chal,def){const fl=Math.max(0,(c.shares-ownedSum(c))/c.shares),s=h=>(c.own[h]||0)/c.shares;let others=0;for(const h in c.own)if(h!==chal&&h!==def)others+=s(h);
+  const lo=0.35+(c.lm.pr<0?0.1:0)+(chg(c.hist,90)<0?0.05:0),hi=lo+0.45;return{fl,s,others,lo,hi}}
+function voteOdds(c,chal,def){const v=voteSetup(c,chal,def),need=v.fl>0?(1-(v.s(chal)-v.s(def)-0.2*v.others)/v.fl)/2:(v.s(chal)+v.others*0.4>v.s(def)+v.others*0.6?-1:2);return clamp((v.hi-need)/(v.hi-v.lo),0,1)}
+function vote(c,chal,def){const v=voteSetup(c,chal,def),r=v.lo+R()*0.45,f=v.s(chal)+r*v.fl+v.others*0.4,a=v.s(def)+(1-r)*v.fl+v.others*0.6;return{pass:f>a,f:f/(f+a)}}
+function boardAttacks(){for(const c of myCos()){if(!c.pub)continue;for(const t of G.ty){const st=(c.own[t.id]||0)/c.shares;if(st<0.2||st<=(c.own.P||0)/c.shares||R()>0.25)continue;
+  const v=vote(c,t.id,'P');if(v.pass){c.owner='ai';c.boss=t.id;news(`BOARDROOM COUP: ${t.name} won a no-confidence vote (${pct(v.f)}) and took control of ${c.name}.`,'bad');toast(`${t.name} ousted you from ${c.name}!`,'bad')}
+  else news(`${t.name} tried to oust you at ${c.name} but lost the board vote (${pct(v.f)} for).`,'warn');break}}}
+
+/* ---------- collections ---------- */
+function lotName(cat){const y=a=>a+Math.floor(R()*30);switch(cat){
+  case'cars':return`${y(1952)} ${pick(['Stellar','Ravenna','Marquette','Halcyon','Vanteo','Brabury'])} ${pick(['GT Coupe','Spyder','Roadster','Berlinetta','Grand Tourer'])}`;
+  case'art':return`"${pick(['Harbor at Dusk','Composition in Blue','The Orchard','Portrait of a Lady','Red Field','Night Market','Study of Light'])}" by ${pick(['M. Varga','E. Lindqvist','A. Moreau','J. Okonkwo','R. Castellanos','H. Tanaka'])}`;
+  case'watch':return`${y(1948)} ${pick(['Aurelian','Kessler & Fils','Montclair','Ostrava'])} ${pick(['Chronograph','Perpetual Calendar','Tourbillon','Diver'])}`;
+  case'wine':return`${pick(['Château Belcourt','Domaine Lavalle','Tenuta Rossa','Bodega Alcázar'])} ${y(1945)+Math.floor(R()*30)}, case of 12`;
+  default:return`${pick(['Game-worn jersey','Signed championship ball','Rookie card','Locker room nameplate'])}, ${G.sports?pick(teams()).name:'classic team'}`}}
+function newLots(){G.col.lots=[];for(let i=0;i<6;i++){const cat=pick(Object.keys(COL)),C=COL[cat],base=Math.exp(Math.log(C.min)+R()*(Math.log(C.max)-Math.log(C.min)));G.col.lots.push({id:'L'+G.day+i,cat,name:lotName(cat),base,ask:base*(0.9+R()*0.4)})}}
+function initCol(){G.col={idx:{},lots:[],own:[]};for(const k in COL)G.col.idx[k]=1;newLots()}
+function colMonth(){newLots()}
+
+/* ---------- casino ---------- */
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const SYM=['7','BAR','★','♦','♣','♥'],SW=[1,2,3,4,5,5],TRI={'7':100,BAR:40,'★':25,'♦':12,'♣':8,'♥':8};
+function reel(){let r=R()*20;for(let i=0;i<6;i++){r-=SW[i];if(r<0)return SYM[i]}return'♥'}
+function settle(b,win,txt,show){G.p.cash+=win;const net=win-b;if(net>0)G.cas.won+=net;else G.cas.lost-=net;if(net>=1e7)G.stat.bigWin=1;if(-net>=1e7)G.stat.bigLoss=1;
+  G.cas.last={txt,net,show};toast(net>=0?`${txt} · you win ${fm(net)}`:`${txt} · you lose ${fm(-net)}`,net>=0?'good':'bad');if(net>=5e7)news(`${G.p.name||'You'} wins ${fm(net)} at the casino.`)}
+function betOk(){const b=G.bet||1e4;if(b<=0||G.p.cash<b){toast('Not enough personal cash for that bet','bad');return 0}G.p.cash-=b;return b}
+
+/* ---------- achievements ---------- */
+const ACH=[
+  ['first','Grand opening','Open your first location',()=>myCos().some(c=>storesOf(c))],
+  ['s100','Chain reaction','Run 100 locations',()=>myCos().reduce((a,c)=>a+storesOf(c),0)>=100],
+  ['s500','Everywhere at once','Run 500 locations',()=>myCos().reduce((a,c)=>a+storesOf(c),0)>=500],
+  ['m1','Millionaire','Reach a $1M net worth',N=>N>=1e6],['b1','Billionaire','Reach a $1B net worth',N=>N>=1e9],['p10','Plutocrat','Reach a $10B net worth',N=>N>=1e10],
+  ['top','Richest alive','Top the rich list',()=>leader()[0].id==='P'],
+  ['ipo','Ring the bell','Take a company public',()=>myCos().some(c=>c.pub)],
+  ['take','Hostile intent','Seize control of a rival by buying over 50%',()=>G.stat.takeovers>0],
+  ['merge','Better together','Complete a merger',()=>G.stat.merges>0],
+  ['seat','Seat at the table','Own 20% of a rival and join its board',()=>live().some(seat)],
+  ['coup','Boardroom coup','Win a no-confidence vote',()=>G.stat.coups>0],
+  ['vulture','Vulture','Rescue a distressed company',()=>G.stat.rescues>0],
+  ['cong','Conglomerate','Run businesses in 3 different industries',()=>new Set(myCos().map(c=>c.ind)).size>=3],
+  ['exec','Corner office','Fill all four executive roles at your holding company',()=>Object.keys(ROLES).every(r=>G.hold.exec[r])],
+  ['fran','Franchise king','Have 25 franchise locations',()=>myCos().reduce((a,c)=>a+frOf(c),0)>=25],
+  ['sup','Vertical integration','Own a supplier',()=>G.sup.some(s=>{const o=supOwner(s);return o&&o.owner==='player'})],
+  ['strike','Labor pains','Survive a strike',()=>G.stat.strikes>0],
+  ['team','Owner\'s box','Buy a sports team',()=>myTeams().length>0],
+  ['champ','Champions','Win a championship',()=>G.stat.champs>0],
+  ['slam','Grand slam','Own a team in every league',()=>Object.keys(LG).every(k=>myTeams().some(t=>t.lg===k))],
+  ['col','Collector','Own 10 collectibles',()=>G.col.own.length>=10],
+  ['set','Complete set','Own 3 pieces in one collection category',()=>Object.keys(COL).some(k=>G.col.own.filter(i=>i.cat===k).length>=3)],
+  ['yacht','Sea legs','Buy a superyacht',()=>(G.p.lux.yacht||0)>0],
+  ['high','High roller','Win $10M on a single bet',()=>G.stat.bigWin>0],
+  ['bad','Bad beat','Lose $10M on a single bet',()=>G.stat.bigLoss>0]
+];
+function checkAch(N){for(const [id,nm,,t] of ACH)if(!G.ach[id]&&t(N)){G.ach[id]=G.day;news(`Achievement unlocked: ${nm}.`,'good');toast(`Achievement: ${nm} (+25 prestige)`,'good')}}
+
+/* ---------- events ---------- */
+function addMod(type,ind,cid,mult,days){G.mods.push({type,ind,city:cid,mult,until:G.day+days})}
+function rollEvent(){const r=R(),ks=Object.keys(IND),k=pick(ks),I=IND[k],ct=pick(CITIES);
+  if(r<0.16){addMod('demand',k,ct.id,1.35,60);news(`${I.name} craze sweeps ${ct.name}: demand up 35% for two months.`)}
+  else if(r<0.27){addMod('demand',k,null,1.2,45);news(`${I.name} demand surges worldwide.`)}
+  else if(r<0.37){addMod('cost',k,null,1.3,45);news(`Supply shock: ${I.name.toLowerCase()} input costs jump 30%.`,'warn')}
+  else if(r<0.44){addMod('demand',null,null,0.85,90);addMod('sent',null,null,0.8,90);G.re*=0.93;news('RECESSION: consumer spending falls 15% and markets slump.','bad')}
+  else if(r<0.53){addMod('sent',null,null,1.2,60);news('Bull market: investors pile into stocks.','good')}
+  else if(r<0.62){const ai=live().filter(c=>c.owner==='ai');if(ai.length){const c=pick(ai);c.brand*=0.6;c.sp*=0.85;news(`Scandal at ${c.name}: brand trust collapses and the stock drops 15%.`,'warn')}}
+  else if(r<0.69){const c=pick(G.cry),up=R()<0.5;c.p*=up?1.4:0.6;news(`${CRY.find(x=>x.id===c.id).name} ${up?'moons 40%':'crashes 40%'} overnight.`,up?'good':'bad')}
+  else if(r<0.75){G.re*=1.06;news('Property boom: real estate values rise 6%.','good')}
+  else if(r<0.8){const cat=pick(Object.keys(COL)),up=R()<0.65;G.col.idx[cat]*=up?1.15:0.88;news(`${COL[cat].name} ${up?'set an auction record. Values up 15%':'cool off at auction. Values down 12%'}.`,up?'good':'warn')}
+  else if(r<0.88){if(live().filter(c=>c.owner==='ai').length<30){const c=spawnRival(k,pick(PRE)+' '+SUF[k]);for(let i=0;i<30;i++)c.ph.push(0);c.sp=target(c);c.hist=[c.sp];news(`IPO: ${c.name} lists on the market and enters ${I.name.toLowerCase()}.`)}}
+  else{const m=myCos().filter(c=>storesOf(c));if(m.length){const c=pick(m);c.brand=Math.min(1,c.brand+0.15);news(`${c.name} goes viral on TikTok. Brand awareness jumps!`,'good')}}
+}
+
+/* ---------- sports ---------- */
+const LG={
+  fb:{name:'Pro Football League',short:'Football',games:16,int:7,start:240,cap:50000,att:0.04,ref:110,bc:8.5e6,merch:4.5e6,pay:250e6,value:3e9,prize:50e6,pr:2500,pop:1,venue:'Stadium',nick:['Gushers','Skyliners','Comets','Ironworks','Barracudas','Squall','Gryphons','Ronin']},
+  bb:{name:'Pro Basketball Association',short:'Basketball',games:40,int:3,start:300,cap:18000,att:0.015,ref:90,bc:2.3e6,merch:3e6,pay:180e6,value:2e9,prize:30e6,pr:1800,pop:0.8,venue:'Arena',nick:['Hotshots','Bridges','Starlight','Gales','Riptide','Summit','Foxes','Dragons']},
+  base:{name:'Pro Baseball League',short:'Baseball',games:60,int:2,start:60,cap:35000,att:0.03,ref:45,bc:1.1e6,merch:2.2e6,pay:200e6,value:1.5e9,prize:25e6,pr:1500,pop:0.7,venue:'Park',nick:['Mustangs','Ferries','Palms','Stockyards','Flamingos','Lumberjacks','Beefeaters','Cranes']},
+  soc:{name:'Pro Soccer League',short:'Soccer',games:16,int:7,start:150,cap:40000,att:0.03,ref:60,bc:2.8e6,merch:1.8e6,pay:110e6,value:0.8e9,prize:20e6,pr:1000,pop:0.6,venue:'Ground',nick:['Orbit FC','Harbor FC','Coast FC','Lakeshore FC','Coral FC','Evergreen FC','Thames United','Sakura FC']}
+};
+const teams=()=>G.sports.teams;
+const HOME={'fb-lon':{name:'Buffalo',pop:1.2e6,nick:'Blizzard'}};
+const tC=t=>t.home||city(t.city);
+function fixHomes(){for(const t of teams()){const h=HOME[t.id];if(h&&!t.home){t.home={name:h.name,pop:h.pop};t.name=h.name+' '+h.nick}}}
+const team=id=>teams().find(t=>t.id===id);
+const myTeams=()=>teams().filter(t=>t.owner==='P');
+const rTarget=t=>{const L=LG[t.lg];return 35+55*Math.pow(t.pay/L.pay,0.8)+(t.stadium-1)*1.5+(t.star>0?6:0)};
+const tForm=t=>{const gp=t.w+t.l;return gp?t.w/gp:(t.lwp??0.5)};
+const vTarget=t=>{const L=LG[t.lg];return L.value*(0.6+0.8*t.fans)*(1+0.04*Math.min(t.titles,10))*(0.8+0.4*tForm(t))*Math.exp(0.03*G.day/360)};
+const tCap=t=>Math.round(LG[t.lg].cap*(1+0.15*(t.stadium-1)));
+const tAtt=t=>{const L=LG[t.lg];return Math.round(Math.min(tCap(t),tC(t).pop*L.att*t.fans*Math.pow(L.ref/t.ticket,1.4)*(0.7+t.rating/150)))};
+const venue=t=>{const c=t.sponsor&&getCo(t.sponsor);return(c&&!c.dead?c.name:tC(t).name)+' '+LG[t.lg].venue};
+const ownerName=t=>t.owner==='P'?'You':t.owner?tyName(t.owner):'Local investors';
+function lgPhase(k){const L=LG[k],len=L.games*L.int,d=((G.day%360)-L.start+360)%360;return{d,len}}
+function teamCash(t,v){t.yp+=v;if(t.owner==='P')G.p.cash+=v;else if(t.owner)addCash(t.owner,v)}
+function initSports(){G.sports={teams:[],lg:'fb'};G.tsel=null;
+  for(const k in LG){const L=LG[k];CITIES.forEach((ct,i)=>{const t={id:k+'-'+ct.id,lg:k,city:ct.id,name:ct.name+' '+L.nick[i],owner:null,
+    pay:L.pay*(0.4+R()*0.5),rating:50,fans:0.35+R()*0.35,stadium:1+Math.floor(R()*3),ticket:Math.round(L.ref*(0.9+R()*0.3)),w:0,l:0,titles:0,value:0,sponsor:null,star:0,yp:0,lyp:0,last:'—'};
+    t.rating=rTarget(t)+gauss()*4;t.value=vTarget(t);t.v0=t.value;G.sports.teams.push(t)})}fixHomes()}
+function playGame(h,a){const L=LG[h.lg],p=1/(1+Math.exp(-(h.rating+3-a.rating)/8)),hw=R()<p;(hw?h:a).w++;(hw?a:h).l++;(hw?h:a).value*=1.004;(hw?a:h).value*=0.996;
+  teamCash(h,tAtt(h)*h.ticket*1.3);teamCash(h,L.bc);teamCash(a,L.bc)}
+function playoffs(k,ts){const L=LG[k],seeds=[...ts].sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.rating-a.rating).slice(0,4);
+  const g=(x,y)=>R()<1/(1+Math.exp(-(x.rating-y.rating)/8))?x:y,f1=g(seeds[0],seeds[3]),f2=g(seeds[1],seeds[2]),ch=g(f1,f2);
+  for(const t of seeds)if(t.owner==='P'&&t!==ch)news(`${t.name} made the ${L.short.toLowerCase()} playoffs${t===f1||t===f2?' and reached the final':''}, but fell short.`,'warn');
+  ch.titles++;ch.fans=Math.min(1,ch.fans+0.1);ch.value*=1.08;teamCash(ch,L.prize);for(const t of seeds)t.value*=1.03;
+  const worst=[...ts].sort((a,b)=>(a.w-a.l)-(b.w-b.l)).slice(0,2);for(const t of worst)t.value*=0.95;
+  for(const t of ts){t.last=`${t.w}-${t.l}`;t.lwp=t.w/Math.max(1,t.w+t.l);const vc=t.value/(t.v0||t.value)-1;t.lvc=vc;if(t.owner==='P')news(`The ${t.name} finished ${t.last}. Team value ${vc>=0?'rose':'fell'} ${pct(Math.abs(vc))} this season${worst.includes(t)?' after a bottom-two finish':''}.`,vc>=0?'good':'bad')}
+  if(ch.owner==='P'){G.stat.champs++;news(`CHAMPIONS! Your ${ch.name} win the ${L.name} title and a ${fm(L.prize)} prize.`,'good');toast(`${ch.name} are champions!`,'good');const c=ch.sponsor&&getCo(ch.sponsor);if(c)c.brand=Math.min(1,c.brand+0.1)}
+  else news(`${ch.name} win the ${L.name} championship (owner: ${ownerName(ch)}).`)}
+function sportsDay(){if(!G.sports)initSports();
+  for(const k in LG){const L=LG[k],{d,len}=lgPhase(k),ts=teams().filter(t=>t.lg===k);
+    if(d===0){for(const t of ts){t.w=0;t.l=0;t.v0=t.value;if(t.owner!=='P')t.pay=clamp(t.pay*(0.85+R()*0.35),L.pay*0.3,L.pay)}if(myTeams().some(t=>t.lg===k))news(`The ${L.name} season kicks off.`)}
+    if(d<len&&d%L.int===0){const arr=[...ts].sort(()=>R()-0.5);for(let i=0;i+1<arr.length;i+=2)playGame(arr[i],arr[i+1])}
+    if(d===len)playoffs(k,ts);
+    for(const t of ts){t.rating+=(rTarget(t)-t.rating)*0.01;if(t.star>0)t.star--;t.value+=(vTarget(t)-t.value)*0.01;
+      const gp=t.w+t.l,wp=gp?t.w/gp:0.5,ft=clamp(0.2+0.6*wp+0.03*Math.min(t.titles,5)-0.25*Math.max(0,t.ticket/L.ref-1),0.05,1);t.fans=clamp(t.fans+(ft-t.fans)*0.004,0,1)}}
+  for(const t of myTeams())if(t.sponsor){const c=getCo(t.sponsor);if(c&&!c.dead&&c.owner==='player')c.brand=Math.min(1,c.brand+0.0012*t.fans*LG[t.lg].pop);else t.sponsor=null}
+  if(G.day%360===0)for(const t of teams()){t.lyp=t.yp;t.yp=0}}
+function sportsMonth(){for(const t of teams()){const L=LG[t.lg];teamCash(t,t.fans*L.merch*(0.6+tC(t).pop/5e6*0.4)-t.pay/12-L.value*0.0005*t.stadium)}
+  if(R()<0.15){const free=teams().filter(t=>!t.owner),ty=G.ty[Math.floor(R()*G.ty.length)];const t=free[Math.floor(R()*free.length)];if(t&&ty.cash>t.value*1.05){ty.cash-=t.value*1.05;t.owner=ty.id;news(`${ty.name} buys the ${t.name} for ${fm(t.value*1.05)}.`)}}}
+const teamPrice=t=>t.value*(t.owner?1.3:1.05);
+function vSports(){const k=G.sports.lg,L=LG[k],mine=myTeams();let t=team(G.tsel);
+  let h=`<div class="row between"><div><h2>Sports</h2><p class="mut">Own teams for prestige and fan income. Sponsor a team with one of your companies to boost its brand.</p></div></div>
+  ${mine.length?`<div class="chips">${mine.map(x=>`<button class="chip ${x===t?'on':''}" data-a="tsel" data-t="${x.id}"><b>${esc(x.name)}</b><span>${LG[x.lg].short} · ${x.w}-${x.l} · ${x.titles} titles</span></button>`).join('')}</div>`:''}`;
+  if(t){const TL=LG[t.lg],ph=lgPhase(t.lg),status=ph.d<ph.len?`Regular season · ${Math.floor(ph.d/TL.int)} of ${TL.games} games played`:`Off-season · next season in ${360-ph.d} days · last season ${t.last}`;
+    h+=`<section class="panel"><div class="row between"><div><h2>${esc(t.name)}</h2><p class="mut"><span class="tag ${t.owner==='P'?'me':''}">${TL.short}</span> · ${esc(venue(t))} · owner: ${esc(ownerName(t))}</p><p class="mut">${status}</p></div><div style="text-align:right"><div class="big" style="font-size:36px">${t.w}-${t.l}</div><span class="mut">${t.titles} championship${t.titles===1?'':'s'}</span></div></div>
+    <div class="kpis" style="margin:12px 0"><div><span>Team rating</span><b>${Math.round(t.rating)}</b></div><div><span>Fan support</span><b>${pct(t.fans)}</b></div><div><span>Team value</span><b>${fm(t.value)} <small class="${t.value>=(t.v0||t.value)?'up':'dn'}">${t.value>=(t.v0||t.value)?'▲':'▼'}${pct(Math.abs(t.value/(t.v0||t.value)-1))}</small></b></div><div><span>Attendance / capacity</span><b>${tAtt(t).toLocaleString()} / ${tCap(t).toLocaleString()}</b></div><div><span>Profit this year</span><b class="${t.yp>=0?'up':'dn'}">${fm(t.yp)}</b></div><div><span>Payroll / year</span><b>${fm(t.pay)}</b></div></div>`;
+    if(t.owner==='P'){const cos=myCos();
+      h+=`<div class="ctl">
+       <label>Ticket price: <span id="lTk" style="color:var(--ink)">${fp(t.ticket)}</span><input type="range" data-in="tTicket" data-t="${t.id}" min="${Math.round(TL.ref*0.4)}" max="${Math.round(TL.ref*3)}" step="1" value="${t.ticket}"><span class="mut">League average ${fp(TL.ref)}. High prices empty seats and anger fans.</span></label>
+       <label>Player payroll / year: <span id="lPay" style="color:var(--ink)">${fm(t.pay)}</span><input type="range" data-in="tPay" data-t="${t.id}" min="${Math.round(TL.pay*0.2)}" max="${TL.pay}" step="${TL.pay/200}" value="${t.pay}"><span class="mut">Rating heads toward <b id="lRt">${Math.round(rTarget(t))}</b> over the coming weeks.</span></label>
+       <label>Sponsor (naming rights)<select data-in="tspon" data-t="${t.id}"><option value="">No sponsor</option>${cos.map(c=>`<option value="${c.id}" ${t.sponsor===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><span class="mut">The sponsor's brand grows with this team's fans. Titles give it a big bump.</span></label>
+      </div>
+      <div class="row" style="margin-top:14px">${t.stadium<5?`<button class="b p" data-a="tStad" data-t="${t.id}" ${G.p.cash<TL.value*0.08*t.stadium?'disabled':''}>Upgrade ${TL.venue.toLowerCase()} to level ${t.stadium+1} · ${fm(TL.value*0.08*t.stadium)}</button>`:`<span class="tag">${TL.venue} maxed (level 5)</span>`}
+       <button class="b" data-a="tStar" data-t="${t.id}" ${t.star>0||G.p.cash<TL.pay*0.15?'disabled':''}>${t.star>0?`Star player signed (${t.star} days left)`:`Sign a star player · ${fm(TL.pay*0.15)}`}</button>
+       <button class="b" data-a="tSell" data-t="${t.id}">Sell team · ${fm(t.value*0.95)}</button></div>
+       <p class="mut">${TL.venue} level ${t.stadium}: each level adds 15% seats and a little team rating. A star adds +6 rating for 120 days.</p>`}
+    else{const pr=teamPrice(t),cool=(G.tcool||{})[t.id]>G.day;
+      h+=`<div class="row"><button class="b p" data-a="tBuy" data-t="${t.id}" ${G.p.cash<pr||cool?'disabled':''}>${cool?`${esc(ownerName(t))} won't sell until ${dstr(G.tcool[t.id])}`:`Buy for ${fm(pr)}`}</button><span class="mut">${t.owner?`${esc(ownerName(t))} wants a 30% premium and may say no (about 50% odds).`:'Local investors will sell at a 5% premium.'} Paid from personal cash.</span></div>`}
+    h+=`</section>`}
+  h+=`<section class="panel"><div class="row between"><h3>${L.name}</h3><div class="row">${Object.entries(LG).map(([kk,LL])=>`<button class="b ${kk===k?'p':''}" data-a="tlg" data-k="${kk}">${LL.short}</button>`).join('')}</div></div>
+  <div class="scroll"><table><thead><tr><th>Team</th><th class="n">W-L</th><th class="n">Last</th><th class="n">Rating</th><th class="n">Fans</th><th class="n">Titles</th><th class="n">Value</th><th class="n">Season</th><th>Owner</th><th></th></tr></thead><tbody>
+  ${teams().filter(x=>x.lg===k).sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.rating-a.rating).map(x=>`<tr class="${x.owner==='P'?'me':''}"><td><b>${esc(x.name)}</b></td><td class="n">${x.w}-${x.l}</td><td class="n">${x.last}</td><td class="n">${Math.round(x.rating)}</td><td class="n">${pct(x.fans)}</td><td class="n">${x.titles}</td><td class="n">${fm(x.value)}</td><td class="n ${x.value>=(x.v0||x.value)?'up':'dn'}">${pct(x.value/(x.v0||x.value)-1)}</td><td><span class="tag ${x.owner==='P'?'me':''}">${esc(ownerName(x))}</span></td><td><button class="b" data-a="tsel" data-t="${x.id}">${x.owner==='P'?'Manage':'View'}</button></td></tr>`).join('')}</tbody></table></div><p class="mut">Top 4 make the playoffs. Every win nudges a team's value up and every loss down. Playoff teams gain 3%, champions 8%, and the bottom two lose 5%. Football starts in September, basketball in November, baseball in March and soccer in June.</p></section>`;
+  return h}
+
+
+
+/* ---------- setup / save ---------- */
+function newGame(pn,cn,ind){
+  G={day:0,speed:1,tab:'cos',sel:null,msel:null,re:1,pb:0,mods:[],news:[],cos:[],nextId:1,ms:{},ach:{},stat:{takeovers:0,merges:0,rescues:0,coups:0,strikes:0,champs:0,bigWin:0,bigLoss:0},
+     ty:TYC.map((t,i)=>({id:'t'+i,name:t.name,style:t.style,aggr:t.aggr,cash:275e3})),cas:{won:0,lost:0,last:null},bet:1e4,ltab:'lux',
+     p:{name:pn,cash:25e3,loan:0,props:{},lux:{},crypto:{},nwh:[]},cry:CRY.map(c=>({id:c.id,p:c.p0,h:[c.p0]}))};
+  for(const k in IND)for(const n of RIV[k])spawnRival(k,n);
+  G.hold={name:(cn.split(' ')[0]||'My')+' Holdings',exec:{}};
+  const pc=mkCo(cn,ind,'player');pc.cash=250e3;pc.own={P:pc.shares};G.cos.push(pc);G.sel=pc.id;
+  initSup();
+  for(let i=0;i<30;i++)simDay();
+  for(const c of G.cos){c.lm=c.m;c.m=z();c.sp=target(c);c.hist=[c.sp]}
+  supMonth();initSports();initCol();
+  const st=['coffee','burgers','apparel'].sort(()=>R()-0.5);G.ty.forEach((t,i)=>{tyFound(t,st[i],250e3);t.cash=25e3});
+  G.p.nwh=[nw()];
+  news(`${pn||'A newcomer'} founds ${cn}. The tycoons barely notice.`);
+}
+function migrate(){
+  if(!G.hold){G.hold={name:'My Holdings',exec:{}};const pc=G.cos.find(c=>c.owner==='player');if(pc)G.hold.name=pc.name.split(' ')[0]+' Holdings';
+    for(const c of G.cos){if(c.owner==='player'&&c.exec)for(const r in c.exec){const e=c.exec[r];if(e&&(!G.hold.exec[r]||e.skill>G.hold.exec[r].skill))G.hold.exec[r]=e}if(c.owner==='player')c.exec={}}}
+  for(const c of [...G.cos]){if(c.dead||!c.lines||!c.lines.length)continue;for(const l of c.lines){const n=mkCo(c.name.split(' ')[0]+' '+SUF[l.ind],l.ind,c.owner);
+    Object.assign(n,{boss:c.boss,price:l.price,quality:l.quality,stores:{...l.stores},fr:{...(l.fr||{})},brand:c.brand,shares:c.shares,own:{...c.own},pub:c.pub,cash:0,wage:c.wage??1});n.sp=target(n);n.hist=[n.sp];G.cos.push(n)}
+    c.lines=[];if(c.owner==='player')news(`${c.name}'s other product lines were spun off into separate businesses.`)}
+  for(const c of G.cos){c.lines??=[];c.fr??={};c.exec??={};c.wage??=1;c.morale??=0.65;c.strike??=0;c.camps??=[];c.inflCd??=0;c.du??=0;c.cs??={};for(const l of c.lines){l.fr??={};l.cs??={}}}
+  for(const k in IND)if(!G.cos.some(c=>c.ind===k&&!c.dead))for(const n of RIV[k]){const c=spawnRival(k,n);for(let i=0;i<30;i++)c.ph.push(c.cash*0.004);c.sp=target(c);c.hist=[c.sp]}
+  G.ach??={};G.stat??={takeovers:0,merges:0,rescues:0,coups:0,strikes:0,champs:0,bigWin:0,bigLoss:0};G.cas??={won:0,lost:0,last:null};G.bet??=1e4;G.ltab??='lux';
+  if(!G.sup)initSup();if(!G.sports)initSports();else fixHomes();if(!G.col)initCol();
+  if(G.p.lux.team){G.p.cash+=G.p.lux.team*4.5e9;delete G.p.lux.team}}
+function save(quiet){try{localStorage.setItem(SAVE,JSON.stringify(G));if(!quiet)toast('Game saved','good')}catch(e){if(!quiet)toast('Saving is unavailable in this browser','bad')}}
+function hasSave(){try{return!!localStorage.getItem(SAVE)}catch(e){return false}}
+function load(){try{G=JSON.parse(localStorage.getItem(SAVE));if(!G)return false;migrate();return true}catch(e){console.error(e);return false}}
+
+/* ---------- rendering ---------- */
+function spark(h,w=96,ht=28){if(!h||h.length<2)return'';const a=h.slice(-60),mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
+  const pts=a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+','+(ht-2-(v-mn)/r*(ht-4)).toFixed(1)).join(' ');
+  return`<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${a[a.length-1]>=a[0]?'up':'dn'})" stroke-width="1.6"/></svg>`}
+function nwChart(){const h=G.p.nwh.slice(-120);if(h.length<2)return'<p class="lbl">Chart fills in as days pass.</p>';const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;
+  const pts=h.map((v,i)=>(i/(h.length-1)*300).toFixed(1)+','+(76-(v-mn)/r*70).toFixed(1));
+  return`<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Net worth trend"><polygon points="0,80 ${pts.join(' ')} 300,80" fill="#e0115f" opacity=".22"/><polyline points="${pts.join(' ')}" fill="none" stroke="#ff4f8f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function skyline(){const mine=myCos(),cnt=CITIES.map(ct=>mine.reduce((a,c)=>a+lines(c).reduce((b,l)=>b+(l.stores[ct.id]||0)+((l.fr||{})[ct.id]||0),0),0)),mx=Math.max(1,...cnt);
+  let s=`<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Skyline: your locations by city"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f4b"/><stop offset="1" stop-color="#1d3d8c"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#2c52b0"/><stop offset=".55" stop-color="#1d3b86"/><stop offset="1" stop-color="#122860"/></linearGradient></defs><rect width="800" height="300" fill="url(#sk)"/>`;
+  for(let i=0;i<20;i++)s+=`<circle cx="${hs(i,9)*800}" cy="${hs(i,8)*120}" r="${0.6+hs(i,7)}" fill="#fff" opacity="${0.3+hs(i,6)*0.5}"/>`;
+  for(let i=0;i<42;i++){const w=14+hs(i,1)*24,hh=26+hs(i,2)*95;s+=`<rect x="${i*19.5-6}" y="${262-hh}" width="${w}" height="${hh}" fill="#102864"/>`}
+  CITIES.forEach((ct,i)=>{const x=i*100+22,w=56,n=cnt[i],hh=n?50+165*Math.pow(n/mx,0.6):22,y=262-hh,lit=n?Math.min(.95,.3+n/mx*.6):0.04,rows=Math.floor((hh-14)/13);
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#tw)"/><rect x="${x}" y="${y}" width="3" height="${hh}" fill="#7d9cec" opacity=".7"/><rect x="${x+w-10}" y="${y}" width="10" height="${hh}" fill="#0a1a45" opacity=".45"/>`;
+    for(let r=0;r<rows;r++)for(let k=0;k<3;k++)if(hs(i*97+r*7+k,3)<lit)s+=`<rect x="${x+8+k*14}" y="${y+10+r*13}" width="8" height="6" fill="#fff4f8" opacity=".92"/>`;
+    if(n)s+=`<rect x="${x+w/2-1}" y="${y-16}" width="2" height="16" fill="#9fb3e6"/><circle cx="${x+w/2}" cy="${y-17}" r="4.5" fill="#e0115f"/><text x="${x+w/2}" y="${y-27}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Red Hat Display">${n}</text>`;
+    s+=`<text x="${x+w/2}" y="286" text-anchor="middle" fill="#c9d4f0" font-size="13" font-family="Red Hat Text">${ct.name}</text>`});
+  return s+`<rect y="262" width="800" height="4" fill="#e0115f" opacity=".75"/></svg>`}
+
+function vEmpire(){const N=nw(),h=G.p.nwh,prev=h.length>6?h[h.length-7]:h[0]||N,ch=prev>0?N/prev-1:0,mine=myCos(),b=leader(),rank=b.findIndex(x=>x.id==='P')+1;
+  const stores=mine.reduce((a,c)=>a+storesOf(c),0),fr=mine.reduce((a,c)=>a+frOf(c),0),mp=mine.reduce((a,c)=>a+c.lm.pr,0);let rent=0;for(const k in G.p.props)rent+=G.p.props[k]*PROPS[k].rent*G.re;
+  return`<section class="hero"><div class="sky">${skyline()}</div><div class="hv"><span class="lbl">Net worth</span><div class="big">${fm(N)}</div>
+  <p class="${ch>=0?'upw':'dnw'}">${ch>=0?'▲':'▼'} ${pct(Math.abs(ch))} past month</p><p>${title(N)} · rank ${rank} of ${b.length}</p>${nwChart()}</div></section>
+  <div class="kpis"><div><span>Companies run</span><b>${mine.length}</b></div><div><span>Locations</span><b>${stores}${fr?` + ${fr} fr.`:''}</b></div><div><span>Company profit last month</span><b class="${mp>=0?'up':'dn'}">${fm(mp)}</b></div><div><span>Rent income / month</span><b>${fm(rent)}</b></div><div><span>Prestige</span><b>${prestige()}</b></div><div><span>Achievements</span><b>${Object.keys(G.ach).length} / ${ACH.length}</b></div></div>
+  <div class="grid g2"><div class="panel"><h3>Your companies</h3>${mine.length?`<div class="scroll"><table><thead><tr><th>Company</th><th class="n">Locations</th><th class="n">Cash</th><th class="n">Last month</th><th class="n">Stake</th></tr></thead><tbody>${mine.map(c=>`<tr><td><button class="b" data-a="go" data-c="${c.id}">${esc(c.name)}</button> <span class="mut">${sector(c)}</span>${c.strike?' <span class="tag dn">strike</span>':''}</td><td class="n">${storesOf(c)}</td><td class="n ${c.cash<0?'dn':''}">${fm(c.cash)}</td><td class="n ${c.lm.pr>=0?'up':'dn'}">${fm(c.lm.pr)}</td><td class="n">${pct((c.own.P||0)/c.shares)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">You don't run any companies. <button class="b p" data-a="foundM">Found one</button></p>`}</div>
+  <div class="panel"><h3>Headlines</h3>${newsList(6)}</div></div>`}
+
+function vCos(){const mine=myCos();if(!mine.find(c=>c.id===G.sel))G.sel=mine[0]?.id;
+  const head=holdUI()+`<div class="row between"><h2>Your businesses</h2><button class="b p" data-a="foundM">Found a company</button></div>
+  <div class="chips">${mine.map(c=>`<button class="chip ${c.id===G.sel?'on':''}" data-a="sel" data-c="${c.id}"><b>${esc(c.name)}</b><span>${sector(c)} · ${storesOf(c)} locations</span></button>`).join('')}</div>`;
+  if(!mine.length)return head+`<div class="panel empty">No companies yet. Found one with your personal cash, buy more than 50% of a rival, or rescue a distressed company on the Stock market tab.</div>`;
+  const c=getCo(G.sel),Ls=lines(c);let li=0;const l=Ls[li],I=IND[l.ind],tot=storesOf(c),P=G.p,stake=(c.own.P||0)/c.shares;
+  const units=Ls.reduce((a,x)=>a+x.du,0);
+  let h=head+`<section class="panel">${c.strike?`<div class="banner">Workers are on strike for ${c.strike} more days. Your own locations are closed (franchises stay open). Raise wages to keep morale up.</div>`:''}
+  <div class="row between" style="margin-top:${c.strike?10:0}px"><div><h2>${esc(c.name)}</h2><p class="mut">${Ls.map(x=>`<span class="tag me">${IND[x.ind].name}</span>`).join(' ')} · ${c.pub?'Public, '+fp(c.sp)+' a share':'Private'} · you own ${pct(stake)}${c.neg?` · <b class="dn">out of cash (${3-c.neg} months to bankruptcy)</b>`:''}</p></div>
+  ${tot===0&&!c.pub&&!c.lines.length?`<div class="row"><select id="pvInd" style="width:auto">${Object.entries(IND).map(([k,J])=>`<option value="${k}" ${k===c.ind?'selected':''} ${J.open*0.9>c.cash&&k!==c.ind?'disabled':''}>${J.name}</option>`).join('')}</select><button class="b" data-a="pivot" data-c="${c.id}">Switch industry</button></div>`:''}</div>
+  <div class="kpis" style="margin-top:12px"><div><span>Company cash</span><b class="${c.cash<0?'dn':''}">${fm(c.cash)}</b></div><div><span>Profit today</span><b class="${c.d.pr>=0?'up':'dn'}">${fm(c.d.pr)}</b></div><div><span>Revenue last month</span><b>${fm(c.lm.rev)}</b></div><div><span>Profit last month</span><b class="${c.lm.pr>=0?'up':'dn'}">${fm(c.lm.pr)}</b></div><div><span>Locations / franchises</span><b>${tot} / ${frOf(c)}</b></div><div><span>Company value</span><b>${fm(c.sp*c.shares)}</b></div></div></section>`;
+  h+=`<section class="panel"><h3>Strategy</h3>
+  <div class="ctl" style="margin-top:10px">
+   <label>${I.name} price per ${I.u1}: <span id="lPrice" style="color:var(--ink)">${fp(l.price)}</span>
+     <span class="row" style="flex-wrap:nowrap"><input type="range" data-in="price" data-c="${c.id}" data-l="${li}" min="${I.price*0.5}" max="${priceMax(l)}" step="${I.price/100}" value="${Math.min(l.price,priceMax(l))}" style="flex:1"><input type="number" id="priceN" data-in="priceN" data-c="${c.id}" data-l="${li}" min="0.01" max="${priceMax(l)}" step="${I.price<5?0.01:I.price<100?0.25:1}" value="${+l.price.toFixed(2)}" style="width:120px" aria-label="Type a price"></span>
+     <span class="mut">Market reference ${fp(I.price)} · unit cost ${fp(unitCost(c,l))} · max ${fp(priceMax(l))}</span>
+     ${monoCities(l).length?`<span class="tag me" style="justify-self:start">Monopoly in ${monoCities(l).length===CITIES.length?'every city':monoCities(l).map(ct=>ct.name).join(', ')}</span><span class="mut">You're the only ${I.name.toLowerCase()} seller there, so customers have nowhere else to go. You can charge up to 10x the market rate, and sales fall off far more slowly as you raise it.</span>`:''}</label>
+   <div><label>${I.name} quality ${l.quality} / 10</label><div class="meter" style="margin:8px 0"><i style="width:${l.quality*10}%"></i></div>${l.quality<10?`<button class="b p" data-a="rd" data-c="${c.id}" data-l="${li}" ${c.cash<rdCost(c,l)?'disabled':''}>R&amp;D to level ${l.quality+1} · ${fm(rdCost(c,l))}</button>`:'<p class="mut">Maxed out.</p>'}</div>
+   <label>Everyday marketing per day: <span id="lMkt" style="color:var(--ink)">${fm(c.mkt)}</span>${(()=>{const mmax=Math.round(upRef(c)*4*Math.sqrt(tot+4));return`<input type="range" data-in="mkt" data-c="${c.id}" min="0" max="${mmax}" step="${Math.max(1,Math.round(mmax/200))}" value="${Math.min(c.mkt,mmax)}">`})()}<span class="mut">Brand awareness ${pct(c.brand)}</span><div class="meter"><i style="width:${c.brand*100}%"></i></div></label>
+  </div></section>`;
+  // campaigns + staff
+  const camps=c.camps||[];
+  h+=`<div class="grid g2"><section class="panel"><h3>Ad campaigns</h3><p class="mut">One-off pushes on top of everyday marketing. Paid from company cash.</p>
+   <div class="grid" style="gap:10px">
+    <div class="row between"><span><b>TV campaign</b><br><span class="mut">Brand grows fast for 30 days</span></span><button class="b p" data-a="camp" data-k="tv" data-c="${c.id}" ${c.cash<tvCost(c)||camps.some(x=>x.type==='tv')?'disabled':''}>${camps.some(x=>x.type==='tv')?'On air':fm(tvCost(c))}</button></div>
+    <div class="row between"><span><b>Billboards</b><br><span class="mut">+25% appeal in one city for 60 days</span></span><span class="row"><select id="bbCity" style="width:auto">${CITIES.map(ct=>`<option value="${ct.id}">${ct.name} · ${fm(bbCost(c,ct))}</option>`).join('')}</select><button class="b p" data-a="camp" data-k="bb" data-c="${c.id}">Book</button></span></div>
+    <div class="row between"><span><b>Influencer deal</b><br><span class="mut">Cheap gamble: small or huge brand bump</span></span><button class="b p" data-a="camp" data-k="inf" data-c="${c.id}" ${c.cash<inflCost(c)||c.inflCd>G.day?'disabled':''}>${c.inflCd>G.day?`Ready ${dstr(c.inflCd)}`:fm(inflCost(c))}</button></div>
+   </div>${camps.length?`<p class="mut" style="margin-top:10px">Running: ${camps.map(x=>x.type==='tv'?`TV until ${dstr(x.until)}`:`billboards in ${city(x.city).name} until ${dstr(x.until)}`).join(' · ')}</p>`:''}</section>
+  <section class="panel"><h3>Staff</h3><p class="mut">Executives are hired at your holding company (top of this tab) and work for every business you run.</p>
+   <label style="margin-top:12px">Staff wages: <span id="lWage" style="color:var(--ink)">${Math.round((c.wage??1)*100)}% of market rate</span><input type="range" data-in="wage" data-c="${c.id}" min="0.7" max="1.5" step="0.05" value="${c.wage??1}"><span class="mut">Wages are half of location upkeep. Cheap labor cuts costs but drops morale, and low morale leads to strikes.</span></label>
+   <p style="margin:8px 0 2px">Morale ${pct(c.morale??0.65)}</p><div class="meter"><i style="width:${(c.morale??0.65)*100}%;background:${(c.morale??0.65)<0.4?'var(--dn)':'var(--acc)'}"></i></div>
+  </section></div>`;
+  // locations
+  const need=Math.ceil(Math.min(...CITIES.map(ct=>openCost(l,ct)))-c.cash),mv=Math.min(P.cash,need);
+  h+=`<section class="panel"><div class="row between"><h3>${I.name} locations</h3><span>Company cash <b class="${c.cash<0?'dn':''}">${fm(c.cash)}</b> · Personal cash <b>${fm(P.cash)}</b></span></div>
+  <p class="mut">Locations are paid from <b>company cash</b>. Franchising lets partners open locations with their own money: you get an up-front fee of 20% of the build cost and ${ROY*100}% of their sales. Franchises need 20% brand awareness and one of your own ${I.loc}s in the city.</p>
+  ${need>0?`<div class="row" style="margin-bottom:10px"><span class="dn">This company needs ${fm(need)} more to open its next ${I.loc}.</span>${mv>0?`<button class="b p" data-a="inv" data-c="${c.id}" data-amt="${mv}">Move ${fm(mv)} from personal cash</button>`:''}${P.cash>need?`<button class="b" data-a="inv" data-c="${c.id}" data-amt="${Math.floor(P.cash)}">Move all ${fm(P.cash)}</button>`:''}</div>`:''}
+  <div class="scroll"><table><thead><tr><th>City</th><th class="n">Pop.</th><th class="n">Own</th><th class="n">Fran.</th><th class="n">Sold / day</th><th class="n">Util.</th><th class="n">Share</th><th class="n">Build cost</th><th></th></tr></thead><tbody>
+  ${CITIES.map(ct=>{const s=l.stores[ct.id]||0,f=(l.fr||{})[ct.id]||0,st=l.cs[ct.id],oc=openCost(l,ct),canF=c.brand>=0.2&&s>=1&&f<s*2;return`<tr><td>${ct.name}${(s||f)&&isMonoCity(l.ind,ct.id)?' <span class="tag me">only seller</span>':''}</td><td class="n">${(ct.pop/1e6).toFixed(1)}M</td><td class="n"><b>${s}</b></td><td class="n">${f}</td><td class="n">${st?Math.round(st.sold).toLocaleString():'—'}</td><td class="n">${st?pct(st.util):'—'}</td><td class="n">${st?pct(st.share):'—'}</td><td class="n">${fm(oc)}</td>
+  <td><div class="acts"><button class="b p" data-a="open" data-c="${c.id}" data-l="${li}" data-ct="${ct.id}" ${c.cash<oc?`disabled title="Needs ${fm(oc)} company cash"`:''}>Open</button><button class="b" data-a="open" data-q="5" data-c="${c.id}" data-l="${li}" data-ct="${ct.id}" ${c.cash<oc*5?'disabled':''}>+5</button><button class="b" data-a="close" data-c="${c.id}" data-l="${li}" data-ct="${ct.id}" ${s?'':'disabled'}>Close</button><button class="b" data-a="fran" data-c="${c.id}" data-l="${li}" data-ct="${ct.id}" ${canF?'':`disabled title="Needs 20% brand, one of your own ${I.loc}s here, and at most 2 franchises per own location"`}>Franchise +${fm(oc*0.2)}</button><button class="b" data-a="unfran" data-c="${c.id}" data-l="${li}" data-ct="${ct.id}" ${f&&c.cash>=oc*0.3?'':'disabled'}>Buy back</button></div></td></tr>`}).join('')}</tbody></table></div></section>`;
+  // competition + suppliers
+  const comp=[];for(const o of live())for(const x of lines(o))if(x.ind===l.ind)comp.push([o,x]);const totalD=CITIES.reduce((a,ct)=>a+ct.pop*I.per*Math.sqrt(ct.wealth),0);
+  h+=`<div class="grid g2"><section class="panel"><h3>Competition in ${I.name.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Company</th><th class="n">Own</th><th class="n">Fran.</th><th class="n">Quality</th><th class="n">Brand</th><th class="n">Price</th><th class="n">World share</th></tr></thead><tbody>
+  ${comp.sort((a,b)=>b[1].du-a[1].du).map(([o,x])=>`<tr class="${o.owner==='player'?'me':''}"><td>${esc(o.name)}${distressed(o)?' <span class="tag">distressed</span>':''}</td><td class="n">${lnStores(x)}</td><td class="n">${lnFr(x)}</td><td class="n">${x.quality}</td><td class="n">${pct(o.brand)}</td><td class="n">${fp(x.price)}</td><td class="n">${pct(x.du/totalD)}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="panel"><h3>${I.name} suppliers</h3><p class="mut">Owning a supplier cuts your ${I.name.toLowerCase()} costs 12% and pays you 3% of the industry's spending. Squeeze rivals to raise their costs 8%.</p><div class="scroll"><table><thead><tr><th>Supplier</th><th>Owner</th><th class="n">Income / mo</th><th></th></tr></thead><tbody>
+  ${G.sup.filter(s=>s.ind===l.ind).map(s=>{const o=supOwner(s),mine=o&&o.owner==='player',pr=supPrice(s)*(o?1.5:1),cool=(G.scool||{})[s.id]>G.day;return`<tr class="${mine?'me':''}"><td><b>${esc(s.name)}</b>${s.sq?' <span class="tag">squeezing</span>':''}</td><td>${o?esc(o.name):'Independent'}</td><td class="n">${fm(s.ic)}</td><td><div class="acts">${mine?`<button class="b" data-a="sq" data-s="${s.id}">${s.sq?'Stop squeezing':'Squeeze rivals'}</button><button class="b" data-a="supSell" data-s="${s.id}">Sell ${fm(supPrice(s)*0.9)}</button>`:`<button class="b p" data-a="supBuy" data-s="${s.id}" data-c="${c.id}" ${c.cash<pr||cool?'disabled':''}>${cool?'Refused':`${o?'Offer':'Buy'} ${fm(pr)}`}</button>`}</div></td></tr>`}).join('')}</tbody></table></div><p class="mut">Bought with ${esc(c.name)}'s cash. Owned suppliers belong to the company that bought them.</p></section></div>`;
+  // finance
+  h+=`<section class="panel"><div class="row between"><h3>Finance</h3><button class="b" data-a="sellM" data-c="${c.id}">Sell this business · ${fm(saleVal(c)*(c.own.P||0)/c.shares)}</button></div><div class="grid g2"><div>
+   <p class="mut">Move personal cash into the company (you get new shares, raising your stake). Dividends pay every shareholder by stake.</p>
+   <div class="row">${[1e4,1e5,1e6,1e7,1e8,1e9].map(a=>`<button class="b" data-a="inv" data-c="${c.id}" data-amt="${a}" ${P.cash<a?'disabled':''}>Invest ${fm(a)}</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><button class="b" data-a="div" data-c="${c.id}" data-f="0.25" ${c.cash<=0?'disabled':''}>Dividend 25% of cash</button><button class="b" data-a="div" data-c="${c.id}" data-f="0.5" ${c.cash<=0?'disabled':''}>Dividend 50%</button></div>
+   ${c.pub?`<p class="mut" style="margin-top:12px">Public company. Keep your stake above 50% or a tycoon can take it. Any tycoon with 20% sits on your board and can call a no-confidence vote if they own more than you.</p><div class="own">${ownBar(c)}</div><div class="legend">${ownLegend(c)}</div>`:
+   `<h3 style="margin-top:16px">Go public (IPO)</h3><p class="mut">Sell new shares to raise cash. Needs 3+ locations. Once listed, rivals can buy in.</p><div class="row">${[0.1,0.25,0.4,0.49].map(p=>`<button class="b" data-a="ipo" data-c="${c.id}" data-f="${p}" ${tot<3?'disabled':''}>Float ${p*100}% · raise ~${fm(target(c)*0.95*c.shares*p/(1-p))}</button>`).join('')}</div>`}
+  </div><div>${mergeUI(c)}</div></div></section>`;
+  return h}
+
+const saleVal=c=>Math.max(0,(c.pub?c.sp:target(c))*c.shares);
+function sellModal(c){const v=saleVal(c),mine=v*(c.own.P||0)/c.shares,others=Object.keys(c.own).filter(h=>h!=='P'&&c.own[h]>0);
+  modal(`<h2>Sell ${esc(c.name)}?</h2><p>A buyer takes the whole business off your hands for ${fm(v)}, its current value. Every location closes for good and the business disappears from the game.</p>
+  <div class="kpis"><div><span>Your stake</span><b>${pct((c.own.P||0)/c.shares)}</b></div><div><span>You receive</span><b class="up">${fm(mine)}</b></div><div><span>Locations closing</span><b>${storesOf(c)+frOf(c)}</b></div></div>
+  ${others.length||c.pub?'<p class="mut">Other shareholders, tycoons included, are paid for their shares too.</p>':''}<p class="mut">The money goes to your personal cash. This can't be undone.</p>
+  <div class="row"><button class="b p" data-a="sellCo" data-c="${c.id}">Sell for ${fm(mine)}</button><button class="b" data-a="closeM">Keep it</button></div>`)}
+function holdUI(){const H=G.hold,mine=myCos(),rev=mine.reduce((a,c)=>a+c.lm.rev,0),pr=mine.reduce((a,c)=>a+c.lm.pr,0),val=mine.reduce((a,c)=>a+(c.own.P||0)*(c.pub?c.sp:target(c)),0),inds=new Set(mine.map(c=>c.ind)).size;
+  return`<section class="panel"><div class="row between"><div><h2>${esc(H.name)}</h2><p class="mut">Your holding company. It owns your stake in every business you run, and its executive team works for all of them.</p></div><div class="row" style="align-items:flex-end">${mine.length?`<button class="b" data-a="sellAllM">Sell all businesses · ${fm(mine.reduce((a,c)=>a+saleVal(c)*(c.own.P||0)/c.shares,0))}</button>`:''}<label style="min-width:220px">Rename<input id="holdName" maxlength="32" value="${esc(H.name)}"></label></div></div>
+  <div class="kpis" style="margin:12px 0"><div><span>Businesses</span><b>${mine.length}</b></div><div><span>Industries</span><b>${inds}</b></div><div><span>Locations</span><b>${mine.reduce((a,c)=>a+storesOf(c),0)}</b></div><div><span>Revenue last month</span><b>${fm(rev)}</b></div><div><span>Profit last month</span><b class="${pr>=0?'up':'dn'}">${fm(pr)}</b></div><div><span>Value of your stakes</span><b>${fm(val)}</b></div></div>
+  <h3>Executive team</h3><p class="mut">Salaries (${fm(holdPay())} a year in total) are split across your businesses by revenue. Severance comes from personal cash.</p>
+  <div class="scroll"><table><tbody>${Object.entries(ROLES).map(([r,R0])=>{const e=H.exec[r];return`<tr><td><b>${R0.name}</b><br><span class="mut">${R0.fx}, at every business</span></td><td>${e?`${esc(e.name)}<br><span class="mut">${stars(e.skill)} · ${fm(e.sal)}/yr</span>`:'<span class="mut">Vacant</span>'}</td><td><div class="acts"><button class="b ${e?'':'p'}" data-a="hireM" data-r="${r}">${e?'Replace':'Hire'}</button>${e?`<button class="b" data-a="fire" data-r="${r}">Fire</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div></section>`}
+const buyoutCost=c=>(c.shares-(c.own.P||0))*c.sp*1.3;
+const buyoutOdds=c=>{if(c.owner==='player')return 1;const b=c.boss?(c.own[c.boss]||0)/c.shares:0;return b>=0.2?0.45:1};
+function buyoutUI(c){if((c.own.P||0)>=c.shares)return'';const cost=buyoutCost(c),od=buyoutOdds(c),cool=(G.bocool||{})[c.id]>G.day,b=c.boss?(c.own[c.boss]||0)/c.shares:0;
+  return`<h3 style="margin-top:20px">Buy the whole business</h3><p class="mut">Offer every shareholder 30% over the market price and take ${esc(c.name)} private under ${esc(G.hold.name)}. ${c.owner!=='player'&&b>=0.2?`${esc(tyName(c.boss))} owns ${pct(b)} and may refuse.`:'No owner big enough to block it, so the deal goes through.'}</p>
+  <div class="row"><button class="b p" data-a="buyout" data-c="${c.id}" ${G.p.cash<cost||cool?'disabled':''}>${cool?`Rejected. Try after ${dstr(G.bocool[c.id])}`:`Buy it all · ${fm(cost)}`}</button><span class="mut">${Math.round(od*100)}% odds · paid from personal cash</span></div>`}
+function mergeUI(c){const opts=live().filter(o=>o.id!==c.id&&o.ind===c.ind&&(o.owner==='player'||o.pub));
+  let h=`<h3>Mergers</h3><p class="mut">Fold another ${IND[c.ind].name.toLowerCase()} business into ${esc(c.name)}. Locations, suppliers and cash combine. You pay in new shares, so its owners become your shareholders. To own businesses in other industries, buy them whole on the Stock market tab instead.</p>`;
+  if(!opts.length)return h+'<p class="mut">No companies available to merge with.</p>';
+  G.mt=G.mt||{};let t=getCo(G.mt[c.id]);if(!t||!opts.includes(t)){t=opts[0];G.mt[c.id]=t.id}
+  h+=`<label>Merge with<select data-in="mtgt" data-c="${c.id}">${opts.map(o=>`<option value="${o.id}" ${o===t?'selected':''}>${esc(o.name)} · ${sector(o)} · ${storesOf(o)} loc. · ${o.owner==='player'?'yours':'run by '+esc(ctrlName(o))}</option>`).join('')}</select></label>`;
+  const prems=t.owner==='player'?[0]:[0.1,0.25,0.5],cool=t.owner!=='player'&&(G.mcool||{})[t.id]>G.day;
+  h+=`<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Offer</th><th class="n">Your stake after</th><th class="n">Biggest rival after</th><th class="n">Odds</th><th></th></tr></thead><tbody>${prems.map(p=>{const m=mergePrev(c,t,p),lose=m.topPct>0.5;
+    return`<tr><td>${p?`+${p*100}%`:'Even swap'}</td><td class="n ${m.me<0.5?'dn':''}">${pct(m.me0)} → ${pct(m.me)}</td><td class="n ${lose?'dn':''}">${m.top?esc(tyName(m.top))+' '+pct(m.topPct):'—'}</td><td class="n">${t.owner==='player'?'Certain':Math.round(MCH[p]*100)+'%'}</td><td><button class="b ${lose?'':'p'}" data-a="merge" data-c="${c.id}" data-t="${t.id}" data-f="${p}" ${cool?'disabled':''}>${lose?'Merge (lose control)':'Merge'}</button></td></tr>`}).join('')}</tbody></table></div>`;
+  if(cool)h+=`<p class="dn">${esc(bossName(t))} rejected your last offer. Try again after ${dstr(G.mcool[t.id])}.</p>`;
+  return h}
+
+function ownBar(c){const segs=[['P',c.own.P||0],...G.ty.map(t=>[t.id,c.own[t.id]||0])];const fl=c.shares-ownedSum(c);
+  return segs.filter(s=>s[1]>0).map(s=>`<i style="width:${s[1]/c.shares*100}%;background:${tyCol(s[0])}" title="${esc(tyName(s[0]))}"></i>`).join('')+`<i style="width:${Math.max(0,fl)/c.shares*100}%;background:var(--line)"></i>`}
+function ownLegend(c){const fl=c.shares-ownedSum(c);return[['P',c.own.P||0],...G.ty.map(t=>[t.id,c.own[t.id]||0])].filter(s=>s[1]>0).map(s=>`<span><b style="background:${tyCol(s[0])}"></b>${esc(tyName(s[0]))} ${pct(s[1]/c.shares)}</span>`).join('')+`<span><b style="background:var(--line)"></b>Public float ${pct(Math.max(0,fl)/c.shares)}</span>`}
+
+function blockUI(c){const hs=G.ty.filter(t=>(c.own[t.id]||0)>0);
+  let h=`<h3 style="margin-top:20px">Buy directly from a tycoon</h3><p class="mut">Make a private offer for a rival's shares. It doesn't move the market price and works even when no public shares are left.</p>`;
+  if(!hs.length)return h+'<p class="mut">No tycoons hold shares in this company.</p>';
+  const prem=G.bprem??0.25;
+  h+=`<div class="row" style="margin:8px 0"><span class="mut">Offer premium over market price:</span>${[0.1,0.25,0.5].map(p=>`<button class="b ${p===prem?'p':''}" data-a="bprem" data-f="${p}">+${p*100}%</button>`).join('')}</div>`;
+  h+=`<div class="scroll"><table><thead><tr><th>Tycoon</th><th class="n">Their stake</th><th>Offer</th><th class="n">Price</th><th class="n">Odds</th><th></th></tr></thead><tbody>`;
+  for(const t of hs)for(const q of [0.5,1]){const n=Math.floor(c.own[t.id]*q),cost=n*c.sp*(1+prem),cool=(G.bcool||{})[c.id+t.id]>G.day,od=blockOdds(c,t.id,q,prem);
+    h+=`<tr><td>${q===0.5?`<span class="dot" style="background:${tyCol(t.id)}"></span>${esc(t.name)}${c.boss===t.id&&c.owner==='ai'?' <span class="tag">runs it</span>':''}`:''}</td><td class="n">${q===0.5?pct(c.own[t.id]/c.shares):''}</td><td>${q===1?'All their shares':'Half their shares'} (${pct(n/c.shares)})</td><td class="n">${fm(cost)}</td><td class="n">${cool?'—':Math.round(od*100)+'%'}</td><td><button class="b p" data-a="block" data-c="${c.id}" data-h="${t.id}" data-q="${q}" ${G.p.cash<cost||cool||!n?'disabled':''}>${cool?'Wait':'Offer'}</button></td></tr>`}
+  return h+`</tbody></table></div>`}
+function boardUI(c){if(c.owner!=='ai')return'';const pP=(c.own.P||0)/c.shares;
+  if(pP<0.2)return`<h3 style="margin-top:20px">Board of directors</h3><p class="mut">Own 20% (you have ${pct(pP)}) to join the board. Directors earn fees and can force votes.</p>`;
+  const cd=(G.bdc||{})[c.id]>G.day,boss=(c.own[c.boss]||0)/c.shares;
+  return`<h3 style="margin-top:20px">Board of directors <span class="tag me">You have a seat</span></h3><p class="mut">You earn a director's fee of 0.3% of revenue each month. ${c.boss?`${esc(bossName(c))} controls ${pct(boss)}.`:'No single owner controls it, so a vote is easy to win.'} Board moves have a 60-day cooldown.</p>
+  <div class="row"><button class="b" data-a="bd" data-k="div" data-c="${c.id}" ${cd||c.cash<=0?'disabled':''}>Demand a dividend · ${Math.round(Math.min(0.95,0.35+pP)*100)}%</button>
+  <button class="b" data-a="bd" data-k="freeze" data-c="${c.id}" ${cd?'disabled':''}>Freeze expansion 90 days · ${Math.round(Math.min(0.95,0.3+pP*1.5)*100)}%</button>
+  <button class="b p" data-a="bd" data-k="vote" data-c="${c.id}" ${cd?'disabled':''}>Call a no-confidence vote · ${Math.round(voteOdds(c,'P',c.boss)*100)}%</button></div>
+  <p class="mut">A no-confidence vote pits your shares against ${esc(bossName(c))}'s. Public shareholders lean your way when the company is losing money or its stock is falling, and other tycoons mostly back the boss. Win and you take control without owning 50%.</p>${cd?`<p class="mut">Next board move after ${dstr(G.bdc[c.id])}.</p>`:''}`}
+
+function vMarket(){const pubs=live().filter(c=>c.pub).sort((a,b)=>b.sp*b.shares-a.sp*a.shares);const c=getCo(G.msel)&&!getCo(G.msel).dead&&getCo(G.msel).pub?getCo(G.msel):pubs[0];
+  const dist=live().filter(distressed);
+  let h='';
+  if(dist.length)h+=`<section class="panel"><h3>Distressed companies</h3><p class="mut">These companies are out of cash. Rescue one to buy it outright for 30% of its asset value plus its debts. Shareholders, tycoons included, get paid out. If no one steps in, tycoons may grab them, and after three months broke they go bankrupt.</p><div class="scroll"><table><thead><tr><th>Company</th><th>Sector</th><th class="n">Locations</th><th class="n">Debt</th><th class="n">Months broke</th><th class="n">Rescue price</th><th></th></tr></thead><tbody>
+  ${dist.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${sector(d)}</td><td class="n">${storesOf(d)}</td><td class="n dn">${fm(Math.max(0,-d.cash))}</td><td class="n">${d.neg} / 3</td><td class="n">${fm(rescueCost(d))}</td><td><button class="b p" data-a="rescue" data-c="${d.id}" ${G.p.cash<rescueCost(d)?'disabled':''}>Rescue</button></td></tr>`).join('')}</tbody></table></div></section>`;
+  if(!c)return h+'<div class="panel empty">No listed companies.</div>';
+  const fv=target(c),held=c.own.P||0,ann=c.ph.reduce((a,b)=>a+b,0)/(c.ph.length||1)*365,pe=ann>0?c.sp*c.shares/ann:0;
+  const btn=(f,lbl)=>{const n=Math.floor(c.shares*f);return`<button class="b p" data-a="buy" data-c="${c.id}" data-f="${f}" ${G.p.cash<costFor(c,Math.min(n,Math.max(1,maxAfford(c,G.p.cash))))?'disabled':''}>${lbl} · ${fm(costFor(c,n))}</button>`};
+  h+=`<section class="panel"><div class="row between"><div><h2>${esc(c.name)} <span class="tag">${sym(c)}</span>${distressed(c)?' <span class="tag dn">distressed</span>':''}</h2><p class="mut">${sector(c)} · controlled by ${esc(ctrlName(c))} · ${storesOf(c)} locations · quality ${c.quality}</p></div><div style="text-align:right"><div class="big" style="font-size:36px">${fp(c.sp)}</div><span class="${chg(c.hist,30)>=0?'up':'dn'}">${pct(chg(c.hist,30))} 30d</span></div></div>
+  <div class="kpis" style="margin:12px 0"><div><span>Market cap</span><b>${fm(c.sp*c.shares)}</b></div><div><span>Analyst fair value</span><b class="${fv>=c.sp?'up':'dn'}">${fp(fv)}</b></div><div><span>P/E</span><b>${pe?pe.toFixed(1):'n/a'}</b></div><div><span>Profit last month</span><b class="${c.lm.pr>=0?'up':'dn'}">${fm(c.lm.pr)}</b></div><div><span>Your shares</span><b>${held.toLocaleString()}</b></div><div><span>Your stake value</span><b>${fm(held*c.sp)}</b></div></div>
+  <div class="own">${ownBar(c)}</div><div class="legend">${ownLegend(c)}</div>
+  <p class="mut" style="margin-top:10px">Own more than 50% to seize control, or 20% for a board seat. Big orders move the price, and controlling tycoons buy back when you pass 30%.</p>
+  <div class="row">${btn(0.01,'Buy 1%')}${btn(0.05,'Buy 5%')}${btn(0.1,'Buy 10%')}<button class="b" data-a="buyMax" data-c="${c.id}" ${G.p.cash<c.sp?'disabled':''}>Buy max</button>
+  <button class="b" data-a="sell" data-c="${c.id}" data-f="0.01" ${held?'':'disabled'}>Sell 1%</button><button class="b" data-a="sell" data-c="${c.id}" data-f="0.05" ${held?'':'disabled'}>Sell 5%</button><button class="b" data-a="sell" data-c="${c.id}" data-f="all" ${held?'':'disabled'}>Sell all</button></div>${boardUI(c)}${buyoutUI(c)}${blockUI(c)}</section>
+  <section class="panel"><h3>Listed companies</h3><div class="scroll"><table><thead><tr><th>Company</th><th>Sector</th><th class="n">Price</th><th class="n">30d</th><th>Trend</th><th class="n">Mkt cap</th><th class="n">Your stake</th><th>Control</th></tr></thead><tbody>
+  ${pubs.map(o=>{const ch=chg(o.hist,30);return`<tr class="${o.owner==='player'?'me':''}"><td><button class="b" data-a="msel" data-c="${o.id}">${esc(o.name)}</button>${seat(o)?' <span class="tag me">board</span>':''}${distressed(o)?' <span class="tag dn">distressed</span>':''}</td><td>${sector(o)}</td><td class="n">${fp(o.sp)}</td><td class="n ${ch>=0?'up':'dn'}">${pct(ch)}</td><td>${spark(o.hist)}</td><td class="n">${fm(o.sp*o.shares)}</td><td class="n">${o.own.P?pct(o.own.P/o.shares):'—'}</td><td><span class="tag ${o.owner==='player'?'me':''}">${esc(ctrlName(o))}</span></td></tr>`}).join('')}</tbody></table></div></section>`;
+  return h}
+
+function vInvest(){const P=G.p,base=nw()+P.loan,lim=Math.max(5e4,base*0.4),room=Math.max(0,lim-P.loan),amt=G.cryAmt||1e6;
+  const pv=Object.entries(P.props).reduce((a,[k,n])=>a+n*PROPS[k].price*G.re*0.97,0),cv=G.cry.reduce((a,c)=>a+(P.crypto[c.id]||0)*c.p,0);
+  return`<section class="panel"><div class="row between"><div><h2>Investments</h2><p class="mut">Properties ${fm(pv)} · crypto ${fm(cv)}</p></div><div class="row"><button class="b" data-a="sellInv" data-k="props" ${pv?'':'disabled'}>Sell all properties</button><button class="b" data-a="sellInv" data-k="cry" ${cv?'':'disabled'}>Sell all crypto</button><button class="b p" data-a="sellInvM" ${pv+cv?'':'disabled'}>Sell all investments · ${fm(pv+cv)}</button></div></div></section>
+  <div class="grid g2"><section class="panel"><h3>Real estate</h3><p class="mut">Monthly rent lands in personal cash. Property index ${(G.re*100).toFixed(0)}.</p><div class="scroll"><table><thead><tr><th>Property</th><th class="n">Price</th><th class="n">Rent / mo</th><th class="n">Owned</th><th></th></tr></thead><tbody>
+  ${Object.entries(PROPS).map(([k,p])=>{const pr=p.price*G.re,n=P.props[k]||0;return`<tr><td>${p.name}</td><td class="n">${fm(pr)}</td><td class="n">${fm(p.rent*G.re)}</td><td class="n">${n}</td><td><div class="acts"><button class="b p" data-a="prop" data-k="${k}" data-s="1" ${P.cash<pr?'disabled':''}>Buy</button><button class="b" data-a="prop" data-k="${k}" data-s="1" data-q="10" ${P.cash<pr*10?'disabled':''}>Buy 10</button><button class="b" data-a="prop" data-k="${k}" data-s="1" data-q="max" ${P.cash<pr?'disabled':''}>Buy max</button><button class="b" data-a="prop" data-k="${k}" data-s="-1" ${n?'':'disabled'}>Sell</button><button class="b" data-a="prop" data-k="${k}" data-s="-1" data-q="all" ${n>1?'':'disabled'}>Sell all</button></div></td></tr>`}).join('')}</tbody></table></div></section>
+  <section class="panel"><h3>Crypto</h3><p class="mut">Wild swings, no income. Pure speculation.</p>
+  <label>Amount per buy ($)<input id="cryAmt" type="number" min="0" step="1000" value="${Math.floor(amt)}"></label>
+  <div class="row" style="margin:8px 0 6px">${[1e4,1e6,1e7,1e8,1e9,1e10,1e11].map(a=>`<button class="b ${amt===a?'p':''}" data-a="cryAmt" data-amt="${a}">${fm(a)}</button>`).join('')}<button class="b" data-a="cryAmt" data-amt="max">All my cash</button></div>
+  <div class="scroll"><table><thead><tr><th>Coin</th><th class="n">Price</th><th>Trend</th><th class="n">Holding</th><th></th></tr></thead><tbody>
+  ${G.cry.map(c=>{const d=CRY.find(x=>x.id===c.id),q=P.crypto[c.id]||0;return`<tr><td>${d.name}</td><td class="n">${fp(c.p)}</td><td>${spark(c.h,80)}</td><td class="n">${fm(q*c.p)}</td><td><div class="acts"><button class="b p" data-a="cry" data-k="${c.id}" data-amt="${amt}" ${P.cash<amt||amt<=0?'disabled':''}>Buy ${fm(amt)}</button><button class="b" data-a="cry" data-k="${c.id}" data-amt="-0.5" ${q?'':'disabled'}>Sell half</button><button class="b" data-a="cry" data-k="${c.id}" data-amt="-1" ${q?'':'disabled'}>Sell all</button></div></td></tr>`}).join('')}</tbody></table></div>
+  <h3 style="margin-top:20px">Bank</h3><p class="mut">Borrow up to 40% of your net worth at 7% a year. Interest is charged monthly.</p>
+  <div class="kpis"><div><span>Loan</span><b>${fm(P.loan)}</b></div><div><span>Can borrow</span><b>${fm(room)}</b></div></div>
+  <div class="row" style="margin-top:10px">${[1e5,1e6,1e7,1e8,1e9,1e10].map(a=>`<button class="b" data-a="loan" data-amt="${a}" ${room<a?'disabled':''}>Borrow ${fm(a)}</button>`).join('')}<button class="b p" data-a="loan" data-amt="-1" ${P.loan&&P.cash>0?'':'disabled'}>Repay what I can</button></div></section></div>`}
+
+function vLife(){const P=G.p,pr=prestige(),t=G.ltab||'lux';
+  let h=`<section class="panel"><div class="row between"><div><h2>Lifestyle</h2><p class="mut">Status sells. Prestige from luxuries, collections, teams and achievements lifts brand appeal for all your companies.</p></div><div class="kpis" style="min-width:280px"><div><span>Prestige</span><b>${pr}</b></div><div><span>Brand bonus</span><b>+${pct(presBonus())}</b></div></div></div>
+  <div class="row" style="margin-top:12px">${[['lux','Luxuries'],['col','Collections'],['cas','Casino'],['ach',`Achievements ${Object.keys(G.ach).length}/${ACH.length}`]].map(([k,n])=>`<button class="b ${t===k?'p':''}" data-a="ltab" data-k="${k}">${n}</button>`).join('')}</div></section>`;
+  if(t==='lux')h+=`<section class="panel"><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Price</th><th class="n">Prestige</th><th class="n">Upkeep / mo</th><th class="n">Owned</th><th></th></tr></thead><tbody>
+  ${Object.entries(LUX).map(([k,l])=>{const n=P.lux[k]||0;return`<tr><td><b>${l.name}</b></td><td class="n">${fm(l.price)}</td><td class="n">+${l.pr}</td><td class="n">${fm(l.price*0.005)}</td><td class="n">${n}</td><td><div class="acts"><button class="b p" data-a="lux" data-k="${k}" data-s="1" ${P.cash<l.price?'disabled':''}>Buy</button><button class="b" data-a="lux" data-k="${k}" data-s="-1" ${n?'':'disabled'}>Sell (70%)</button></div></td></tr>`}).join('')}</tbody></table></div><p class="mut">Sports teams have their own tab.</p></section>`;
+  if(t==='col'){const own=G.col.own,next=30-G.day%30;
+    h+=`<section class="panel"><h3>Auction house</h3><p class="mut">New lots every month (next in ${next} days). Collectible values move with their market. Own 3 in a category to complete a set (+50 prestige).</p><div class="scroll"><table><thead><tr><th>Lot</th><th>Category</th><th class="n">Estimate</th><th class="n">Price</th><th></th></tr></thead><tbody>
+    ${G.col.lots.length?G.col.lots.map(l=>`<tr><td><b>${esc(l.name)}</b></td><td>${COL[l.cat].name}</td><td class="n">${fm(l.base)}</td><td class="n">${fm(l.ask)}</td><td><button class="b p" data-a="colBuy" data-k="${l.id}" ${P.cash<l.ask?'disabled':''}>Win it</button></td></tr>`).join(''):'<tr><td colspan="5" class="mut">Sold out. New lots next month.</td></tr>'}</tbody></table></div></section>
+    <section class="panel"><h3>Your collection</h3><div class="row" style="margin-bottom:10px">${Object.entries(COL).map(([k,C])=>{const n=own.filter(i=>i.cat===k).length;return`<span class="tag ${n>=3?'me':''}">${C.name} ${n}/3${n>=3?' set':''}</span>`}).join('')}</div>
+    ${own.length?`<div class="scroll"><table><thead><tr><th>Piece</th><th>Category</th><th class="n">Paid</th><th class="n">Value now</th><th class="n">Change</th><th></th></tr></thead><tbody>${own.map((it,i)=>{const v=colVal(it),ch=v/it.paid-1;return`<tr><td><b>${esc(it.name)}</b></td><td>${COL[it.cat].name}</td><td class="n">${fm(it.paid)}</td><td class="n">${fm(v)}</td><td class="n ${ch>=0?'up':'dn'}">${pct(ch)}</td><td><button class="b" data-a="colSell" data-k="${i}">Sell ${fm(v*0.9)}</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">Nothing yet. Win a lot at auction to start.</p>'}</section>`}
+  if(t==='cas'){const b=G.bet||1e4,L=G.cas.last;
+    h+=`<section class="panel"><div class="row between"><h3>Casino</h3><span class="mut">Lifetime: won <b class="up">${fm(G.cas.won)}</b> · lost <b class="dn">${fm(G.cas.lost)}</b></span></div>
+    <label>Bet ($)<input id="betAmt" type="number" min="1" step="1000" value="${Math.floor(b)}"></label>
+    <div class="row" style="margin:8px 0">${[1e3,1e5,1e6,1e7,1e8].map(a=>`<button class="b ${b===a?'p':''}" data-a="bet" data-amt="${a}">${fm(a)}</button>`).join('')}<button class="b" data-a="bet" data-amt="max">All in</button></div>
+    ${L?`<div class="reels">${L.show}</div><p style="text-align:center;font-weight:700" class="${L.net>=0?'up':'dn'}">${esc(L.txt)} · ${L.net>=0?'won '+fm(L.net):'lost '+fm(-L.net)}</p>`:''}
+    <div class="grid g2" style="margin-top:10px"><div><h3>Roulette</h3><p class="mut">Red, black, odd or even pays 1 to 1. A single number pays 35 to 1. Zero is green and the house wins.</p>
+     <div class="row">${['red','black','odd','even'].map(k=>`<button class="b p" data-a="rou" data-k="${k}" ${P.cash<b?'disabled':''}>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+     <div class="row" style="margin-top:8px"><input id="rNum" type="number" min="0" max="36" value="${G.rNum??7}" style="width:90px"><button class="b p" data-a="rou" data-k="num" ${P.cash<b?'disabled':''}>Bet on number</button></div></div>
+     <div><h3>Slots</h3><p class="mut">Three 7s pay 100x, BAR 40x, ★ 25x, ♦ 12x, ♣ or ♥ 8x. Two 7s pay 5x. Any other pair returns 90% of your bet.</p><button class="b p" data-a="slot" ${P.cash<b?'disabled':''}>Pull the lever · ${fm(b)}</button></div></div>
+    <p class="mut" style="margin-top:12px">The house always has an edge. Bets come from personal cash.</p></section>`}
+  if(t==='ach')h+=`<section class="panel"><h3>Achievements</h3><p class="mut">Each one adds 25 prestige.</p><div class="ach">${ACH.map(([id,n,d])=>`<div class="${G.ach[id]!=null?'got':'lock'}"><b>${n}</b><br><span class="mut">${d}</span><br><span class="mut">${G.ach[id]!=null?'Unlocked '+dstr(G.ach[id]):'Locked'}</span></div>`).join('')}</div></section>`;
+  return h}
+
+function vRivals(){const b=leader();
+  return`<section class="panel"><h2>Rich list</h2><div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>Name</th><th>Title</th><th class="n">Net worth</th><th class="n">Companies run</th></tr></thead><tbody>
+  ${b.map((x,i)=>`<tr class="${x.id==='P'?'me':''}"><td>${i+1}</td><td><span class="dot" style="background:${tyCol(x.id)}"></span><b>${esc(x.name)}</b></td><td>${title(x.nw)}</td><td class="n">${fm(x.nw)}</td><td class="n">${live().filter(c=>x.id==='P'?c.owner==='player':c.owner==='ai'&&c.boss===x.id).length}</td></tr>`).join('')}</tbody></table></div></section>
+  <div class="grid g2">${G.ty.map((t,i)=>{const hold=live().filter(c=>c.own[t.id]).sort((a,b)=>b.own[t.id]*b.sp-a.own[t.id]*a.sp).slice(0,6);
+   return`<section class="panel"><h3><span class="dot" style="background:${TYC[i].col}"></span>${esc(t.name)}</h3><p class="mut">${t.style} · cash ${fm(t.cash)}${teams().some(x=>x.owner===t.id)?` · owns ${teams().filter(x=>x.owner===t.id).map(x=>esc(x.name)).join(', ')}`:''}</p><table><tbody>${hold.map(c=>`<tr><td>${esc(c.name)}${c.boss===t.id&&c.owner==='ai'?' <span class="tag">runs it</span>':''}${c.owner==='player'?' <span class="tag me">yours</span>':''}</td><td class="n">${pct(c.own[t.id]/c.shares)}</td><td class="n">${fm(c.own[t.id]*c.sp)}</td></tr>`).join('')}</tbody></table></section>`}).join('')}</div>`}
+
+function newsList(n){const a=G.news.slice(0,n);return a.length?`<ul class="news">${a.map(x=>`<li><time>${dstr(x.d)}</time><span class="${x.k}">${esc(x.t)}</span></li>`).join('')}</ul>`:'<p class="mut">Quiet day on the wires.</p>'}
+const vNews=()=>`<section class="panel"><h2 style="margin-bottom:10px">Business wire</h2>${newsList(150)}</section>`;
+const VIEWS={empire:vEmpire,cos:vCos,market:vMarket,invest:vInvest,life:vLife,sports:vSports,rivals:vRivals,news:vNews};
+
+function render(){if(!G)return;$('#main').innerHTML=VIEWS[G.tab]();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===G.tab));lastR=Date.now()}
+function renderTop(){if(!G)return;const N=nw();$('#hDate').textContent=dstr(G.day);$('#hCash').textContent=fm(G.p.cash);$('#hNW').textContent=fm(N);$('#hTitle').textContent=title(N);
+  document.querySelectorAll('#speed [data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===G.speed));
+  if(G.day%10===0||!$('#tk').innerHTML){const it=live().filter(c=>c.pub).map(c=>{const ch=chg(c.hist,30);return`<span class="ti"><b>${sym(c)}</b> ${fp(c.sp)} <em class="${ch>=0?'u':'d'}">${ch>=0?'▲':'▼'}${pct(Math.abs(ch))}</em></span>`}).join('');$('#tk').innerHTML=it+it}}
+const busy=()=>ptr||Date.now()-lastIn<1500||(document.activeElement&&['text','number'].includes(document.activeElement.type));
+function tick(){day();renderTop();if(Date.now()-lastR>450&&!busy())render()}
+function setSpeed(s){G.speed=s;clearInterval(timer);timer=null;if(s>0&&$('#modal').hidden)timer=setInterval(tick,[0,1000,333,100][s]);renderTop()}
+
+/* ---------- modals ---------- */
+function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;clearInterval(timer);timer=null}
+function hideM(){$('#modal').hidden=true;if(G)setSpeed(G.speed)}
+function startModal(){modal(`<h2>Board<span style="color:var(--acc)">room</span></h2>
+  <p>Start with one shop and $275K. Grow a chain, go public, buy out rivals on the stock market, and spend the winnings on yachts. Three rival tycoons start with exactly what you have: $25K and a $250K company. Race them to the top.</p>
+  <label>Your name<input id="sName" maxlength="24" placeholder="Your name"></label>
+  <label>Company name<input id="sCo" maxlength="28" value="Alright Coffee Co." data-auto="1"></label>
+  <fieldset class="pick"><legend>Starting industry</legend>${Object.entries(IND).filter(([,I])=>I.start).map(([k,I],i)=>`<label class="opt"><input type="radio" name="sInd" value="${k}" ${i?'':'checked'}><span><b>${I.name}</b> · ${fm(I.open)} per ${I.loc}<br><span class="mut">${I.start}</span></span></label>`).join('')}</fieldset>
+  <div class="row"><button class="b p" data-a="start">Start my empire</button>${hasSave()?'<button class="b" data-a="cont">Continue saved game</button>':''}</div>`)}
+function helpModal(){modal(`<h2>How to play</h2>
+  <p><b>Run companies.</b> Open locations city by city, set prices, marketing and R&amp;D. Each business is separate and sits under your holding company, whose executives work for all of them. Run ad campaigns, sell franchises, buy suppliers, and buy whole businesses outright on the Stock market tab.</p>
+  <p><b>Go public.</b> An IPO raises cash, but tycoons can then buy your shares. Drop below 50% and a raider can take your company. A tycoon with 20% sits on your board.</p>
+  <p><b>Play the market.</b> Buy shares below fair value, take a board seat at 20%, seize control at 50%, or rescue distressed companies cheaply.</p>
+  <p><b>Own teams.</b> Buy football, basketball, baseball or soccer teams in the Sports tab.</p>
+  <p><b>Spend it.</b> Real estate pays rent, crypto swings, and luxuries, collections and achievements build prestige that boosts every brand you own. The casino is there if you're feeling lucky.</p>
+  <p><b>Win.</b> Top the rich list and reach Plutocrat ($10B). The game autosaves monthly in this browser.</p>
+  <div class="row"><button class="b p" data-a="closeM">Back to work</button><button class="b" data-a="save">Save now</button><button class="b" data-a="restart">New game</button></div>`)}
+function foundModal(){modal(`<h2>Found a company</h2><p class="mut">Seed money comes from your personal cash (${fm(G.p.cash)}). You'll own 100%.</p>
+  <label>Industry<select id="fInd">${Object.entries(IND).map(([k,I])=>`<option value="${k}">${I.name} · min seed ${fm(I.open*1.2)}</option>`).join('')}</select></label>
+  <label>Name<input id="fName" maxlength="28" placeholder="Company name"></label>
+  <label>Seed money ($)<input id="fSeed" type="number" min="0" step="10000" value="${Math.floor(Math.min(G.p.cash,500000))}"></label>
+  <div class="row"><button class="b p" data-a="found">Found it</button><button class="b" data-a="closeM">Cancel</button></div>`)}
+function hireModal(r){const c=G.hold;if(!c.cands||!c.cands[r])genCands(c,myCos().reduce((a,x)=>a+x.lm.rev,0)*12);modal(`<h2>Hire a ${ROLES[r].name} for ${esc(c.name)}</h2><p class="mut">${ROLES[r].fx}, at every business you run. Salary is split across your businesses by revenue. New candidates each month.</p>
+  ${c.exec[r]?`<p class="mut">Replacing ${esc(c.exec[r].name)} costs a severance of 3 months' salary (${fm(c.exec[r].sal/4)}).</p>`:''}
+  <div class="scroll"><table><tbody>${c.cands[r].map((x,i)=>`<tr><td><b>${esc(x.name)}</b><br><span class="mut">${stars(x.skill)}</span></td><td class="n">${fm(x.sal)}/yr</td><td><button class="b p" data-a="hire" data-r="${r}" data-i="${i}">Hire</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="b" data-a="closeM">Cancel</button></div>`)}
+
+/* ---------- actions ---------- */
+const LN=(d)=>{const c=getCo(d.c);return[c,lines(c)[+(d.l||0)]]};
+const ACT={
+  tab:d=>{G.tab=d.t},sp:d=>setSpeed(+d.s),sel:d=>{G.sel=d.c},go:d=>{G.sel=d.c;G.tab='cos'},msel:d=>{G.msel=d.c},lsel:d=>{G.lsel=G.lsel||{};G.lsel[d.c]=+d.l},ltab:d=>{G.ltab=d.k},
+  open:d=>{const [c,l]=LN(d),ct=city(d.ct);let q=+(d.q||1),n=0;while(q--&&c.cash>=openCost(l,ct)){c.cash-=openCost(l,ct);l.stores[ct.id]=(l.stores[ct.id]||0)+1;n++}if(n)toast(`Opened ${n} ${IND[l.ind].loc}${n>1?'s':''} in ${ct.name}`)},
+  close:d=>{const [c,l]=LN(d),ct=city(d.ct);if(l.stores[ct.id]>0){l.stores[ct.id]--;c.cash+=openCost(l,ct)*0.3;if(!l.stores[ct.id])delete l.stores[ct.id];toast(`Closed a ${IND[l.ind].loc} in ${ct.name} (30% refunded)`)}},
+  fran:d=>{const [c,l]=LN(d),ct=city(d.ct),s=l.stores[ct.id]||0;l.fr=l.fr||{};const f=l.fr[ct.id]||0;if(c.brand<0.2||!s||f>=s*2)return;const fee=openCost(l,ct)*0.2;l.fr[ct.id]=f+1;c.cash+=fee;toast(`Sold a ${IND[l.ind].name.toLowerCase()} franchise in ${ct.name} for ${fm(fee)}`,'good')},
+  unfran:d=>{const [c,l]=LN(d),ct=city(d.ct),k=openCost(l,ct)*0.3;if((l.fr||{})[ct.id]&&c.cash>=k){c.cash-=k;l.fr[ct.id]--;if(!l.fr[ct.id])delete l.fr[ct.id];toast(`Bought back a franchise in ${ct.name}`)}},
+  rd:d=>{const [c,l]=LN(d),k=rdCost(c,l);if(c.cash>=k&&l.quality<10){c.cash-=k;l.quality++;toast(`${IND[l.ind].name} quality is now ${l.quality}`,'good')}},
+  camp:d=>{const c=getCo(d.c);c.camps=c.camps||[];
+    if(d.k==='tv'){const k=tvCost(c);if(c.cash<k||c.camps.some(x=>x.type==='tv'))return;c.cash-=k;c.camps.push({type:'tv',until:G.day+30});toast(`${c.name} TV campaign is on air`,'good')}
+    if(d.k==='bb'){const ct=city($('#bbCity').value),k=bbCost(c,ct);if(c.cash<k)return toast('Not enough company cash','bad');c.cash-=k;c.camps=c.camps.filter(x=>!(x.type==='bb'&&x.city===ct.id));c.camps.push({type:'bb',city:ct.id,until:G.day+60});toast(`Billboards up across ${ct.name}`,'good')}
+    if(d.k==='inf'){const k=inflCost(c);if(c.cash<k||c.inflCd>G.day)return;c.cash-=k;c.inflCd=G.day+30;const g=0.02+Math.pow(R(),2)*0.18;c.brand=Math.min(1,c.brand+g);toast(g>0.12?`The influencer post blew up! Brand +${pct(g)}`:`Influencer post landed. Brand +${pct(g)}`,'good');if(g>0.12)news(`An influencer deal for ${c.name} goes viral.`,'good')}},
+  hireM:d=>hireModal(d.r),
+  hire:d=>{const c=G.hold,x=c.cands[d.r][+d.i];if(c.exec[d.r])G.p.cash-=c.exec[d.r].sal/4;c.exec[d.r]={...x};c.cands[d.r].splice(+d.i,1);toast(`${x.name} is the new ${ROLES[d.r].name} of ${c.name}`,'good');hideM()},
+  fire:d=>{const c=G.hold,e=c.exec[d.r];if(!e)return;G.p.cash-=e.sal/4;delete c.exec[d.r];toast(`${e.name} was let go (severance ${fm(e.sal/4)})`)},
+  supBuy:d=>{const s=G.sup.find(x=>x.id===d.s),c=getCo(d.c),o=supOwner(s),pr=supPrice(s)*(o?1.5:1);G.scool=G.scool||{};if(c.cash<pr||G.scool[s.id]>G.day)return;
+    if(o&&R()>0.4){G.scool[s.id]=G.day+30;news(`${o.name} refused to sell ${s.name}.`,'warn');return toast(`${o.name} won't sell. Try again in 30 days.`,'bad')}
+    c.cash-=pr;if(o)o.cash+=pr;s.owner=c.id;s.sq=false;news(`${c.name} buys supplier ${s.name}.`,'good');toast(`${c.name} now owns ${s.name}`,'good')},
+  supSell:d=>{const s=G.sup.find(x=>x.id===d.s),o=supOwner(s);if(!o||o.owner!=='player')return;o.cash+=supPrice(s)*0.9;s.owner=null;s.sq=false;toast(`Sold ${s.name}`)},
+  sq:d=>{const s=G.sup.find(x=>x.id===d.s);s.sq=!s.sq;if(s.sq)news(`${s.name} raises prices for everyone except its owner.`,'warn')},
+  ipo:d=>{const c=getCo(d.c);if(c.pub||storesOf(c)<3)return;const p=+d.f,px=target(c)*0.95,n=Math.round(c.shares*p/(1-p));c.cash+=n*px;c.shares+=n;c.pub=true;c.sp=px;c.hist=[px];news(`${c.name} goes public at ${fp(px)} a share, raising ${fm(n*px)}.`,'good');toast(`IPO raised ${fm(n*px)}`,'good')},
+  inv:d=>{const c=getCo(d.c),a=+d.amt;if(G.p.cash<a||a<=0)return;const n=Math.floor(a/(c.pub?c.sp:target(c)));G.p.cash-=a;c.cash+=a;c.shares+=n;c.own.P=(c.own.P||0)+n;toast(`Invested ${fm(a)} in ${c.name}`)},
+  div:d=>{const c=getCo(d.c),a=c.cash*(+d.f);if(a>0)toast(`Dividend paid · your cut ${fm(payDiv(c,a))}`,'good')},
+  buy:d=>{const c=getCo(d.c),got=trade('P',c,Math.floor(c.shares*(+d.f)));toast(got?`Bought ${got.toLocaleString()} ${sym(c)} shares`:'Not enough cash or no shares left to buy',got?'good':'bad')},
+  buyMax:d=>{const c=getCo(d.c),got=trade('P',c,1e15);toast(got?`Bought ${got.toLocaleString()} ${sym(c)} shares`:'Nothing to buy',got?'good':'bad')},
+  sell:d=>{const c=getCo(d.c),h=c.own.P||0,n=d.f==='all'?h:Math.min(h,Math.floor(c.shares*(+d.f)));const got=-trade('P',c,-n);if(got){toast(`Sold ${got.toLocaleString()} ${sym(c)} shares`);if(c.owner==='player'&&(c.own.P||0)<c.shares*0.5)toast(`Careful: you own under 50% of ${c.name}`,'bad')}},
+  rescue:d=>{const c=getCo(d.c);if(!distressed(c)||G.p.cash<rescueCost(c))return;const k=rescueCost(c);rescue(c,'P');G.sel=c.id;news(`RESCUE: you bought distressed ${c.name} outright for ${fm(k)}.`,'good');toast(`${c.name} is yours. Turn it around!`,'good')},
+  bd:d=>{const c=getCo(d.c),pP=(c.own.P||0)/c.shares;G.bdc=G.bdc||{};if(!seat(c)||G.bdc[c.id]>G.day)return;G.bdc[c.id]=G.day+60;
+    if(d.k==='div'){if(R()<Math.min(0.95,0.35+pP)){const got=payDiv(c,c.cash*0.3);toast(`The board approved a dividend. Your cut: ${fm(got)}`,'good')}else toast(`${bossName(c)} blocked your dividend demand`,'bad')}
+    if(d.k==='freeze'){if(R()<Math.min(0.95,0.3+pP*1.5)){c.freeze=G.day+90;toast(`${c.name} expansion frozen for 90 days`,'good');news(`The ${c.name} board freezes expansion at your urging.`)}else toast('The board voted down your freeze','bad')}
+    if(d.k==='vote'){const v=vote(c,'P',c.boss);if(v.pass){const was=c.boss;c.owner='player';c.boss=null;G.stat.coups++;news(`BOARDROOM COUP: you won a no-confidence vote (${pct(v.f)}) and ousted ${was?tyName(was):'the independent board'} from ${c.name}.`,'good');toast(`You took control of ${c.name}!`,'good')}
+      else{news(`Your no-confidence vote at ${c.name} failed (${pct(v.f)} for).`,'warn');toast(`Vote failed: ${pct(v.f)} for you`,'bad')}}},
+  bprem:d=>{G.bprem=+d.f},
+  block:d=>{const c=getCo(d.c),h=d.h,q=+d.q,prem=G.bprem??0.25,t=G.ty.find(x=>x.id===h);if(!c||!t||!c.own[h])return;G.bcool=G.bcool||{};if(G.bcool[c.id+h]>G.day)return;
+    const n=Math.floor(c.own[h]*q),cost=n*c.sp*(1+prem);if(G.p.cash<cost)return toast('Not enough personal cash','bad');
+    if(R()>blockOdds(c,h,q,prem)){G.bcool[c.id+h]=G.day+14;news(`${t.name} refused to sell ${c.name} shares to you.`,'warn');return toast(`${t.name} said no. Try again in 14 days.`,'bad')}
+    G.p.cash-=cost;t.cash+=cost;c.own[h]-=n;if(c.own[h]<=0)delete c.own[h];c.own.P=(c.own.P||0)+n;
+    news(`${t.name} sold ${pct(n/c.shares)} of ${c.name} to you for ${fm(cost)}.`,'good');toast(`Bought ${pct(n/c.shares)} of ${c.name} from ${t.name}`,'good');checkControl()},
+  buyout:d=>{const c=getCo(d.c),cost=buyoutCost(c);G.bocool=G.bocool||{};if(!c||G.p.cash<cost||G.bocool[c.id]>G.day)return;
+    if(R()>buyoutOdds(c)){G.bocool[c.id]=G.day+30;news(`${tyName(c.boss)} rejected your offer to buy all of ${c.name}.`,'warn');return toast(`${tyName(c.boss)} said no. Try again in 30 days.`,'bad')}
+    for(const h in c.own)if(h!=='P')addCash(h,c.own[h]*c.sp*1.3);G.p.cash-=cost;const was=c.owner;c.own={P:c.shares};c.owner='player';c.boss=null;c.pub=false;c.sp=target(c);c.hist=[c.sp];if(was!=='player')G.stat.takeovers++;G.sel=c.id;
+    news(`ACQUISITION: ${G.hold.name} buys all of ${c.name} for ${fm(cost)} and takes it private.`,'good');toast(`${c.name} now belongs to ${G.hold.name}`,'good')},
+  merge:d=>{const a=getCo(d.c),t=getCo(d.t);if(a&&t&&!a.dead&&!t.dead)doMerge(a,t,+d.f)},
+  prop:d=>{const p=PROPS[d.k],pr=p.price*G.re,P=G.p;if(+d.s>0){const n=Math.min(d.q==='max'?Infinity:+(d.q||1),Math.floor(P.cash/pr));if(n>0){P.cash-=pr*n;P.props[d.k]=(P.props[d.k]||0)+n;toast(n>1?`Bought ${n} ${p.name.toLowerCase()}s for ${fm(pr*n)}`:`Bought a ${p.name.toLowerCase()}`)}}else if(P.props[d.k]){const n=d.q==='all'?P.props[d.k]:1;P.props[d.k]-=n;P.cash+=pr*0.97*n;toast(n>1?`Sold ${n} ${p.name.toLowerCase()}s for ${fm(pr*0.97*n)}`:`Sold a ${p.name.toLowerCase()}`)}},
+  lux:d=>{const l=LUX[d.k],P=G.p;if(+d.s>0){if(P.cash>=l.price){P.cash-=l.price;P.lux[d.k]=(P.lux[d.k]||0)+1;toast(`New ${l.name.toLowerCase()}! Prestige +${l.pr}`,'good');if(l.price>=4e7)news(`${P.name||'You'} splashes ${fm(l.price)} on a ${l.name.toLowerCase()}.`)}}else if(P.lux[d.k]){P.lux[d.k]--;P.cash+=l.price*0.7}},
+  colBuy:d=>{const i=G.col.lots.findIndex(x=>x.id===d.k),l=G.col.lots[i];if(!l||G.p.cash<l.ask)return;G.p.cash-=l.ask;G.col.own.push({cat:l.cat,name:l.name,base:l.base,i0:G.col.idx[l.cat],paid:l.ask});G.col.lots.splice(i,1);toast(`Sold to you for ${fm(l.ask)}: ${l.name}`,'good');if(l.ask>2e7)news(`${G.p.name||'You'} wins ${l.name} at auction for ${fm(l.ask)}.`)},
+  colSell:d=>{const it=G.col.own[+d.k];if(!it)return;const v=colVal(it)*0.9;G.p.cash+=v;G.col.own.splice(+d.k,1);toast(`Sold ${it.name} for ${fm(v)}`)},
+  bet:d=>{G.bet=d.amt==='max'?Math.floor(G.p.cash):+d.amt},
+  rou:d=>{const num=Math.floor(+($('#rNum')?.value)||0);G.rNum=num;if(d.k==='num'&&(num<0||num>36))return toast('Pick a number from 0 to 36','bad');const b=betOk();if(!b)return;
+    const n=Math.floor(R()*37),col=n===0?'green':REDS.includes(n)?'red':'black';let w=0;
+    if((d.k==='red'&&col==='red')||(d.k==='black'&&col==='black')||(d.k==='odd'&&n%2===1)||(d.k==='even'&&n>0&&n%2===0))w=b*2;if(d.k==='num'&&n===num)w=b*36;
+    settle(b,w,`Roulette: ${n} ${col}`,`<span style="background:${col==='red'?'#c40f2e':col==='black'?'#111':'#0b8763'}">${n}</span>`)},
+  slot:()=>{const b=betOk();if(!b)return;const r=[reel(),reel(),reel()],c7=r.filter(x=>x==='7').length;let m=0;
+    if(r[0]===r[1]&&r[1]===r[2])m=TRI[r[0]];else if(c7===2)m=5;else if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2])m=0.9;
+    settle(b,b*m,`Slots: ${r.join(' ')}`,r.map(x=>`<span>${x}</span>`).join(''))},
+  cry:d=>{const c=G.cry.find(x=>x.id===d.k),nm=CRY.find(x=>x.id===d.k).name,P=G.p,a=+d.amt;if(a<0){const q=(P.crypto[c.id]||0)*-a;P.cash+=q*c.p;P.crypto[c.id]-=q;toast(`Sold ${fm(q*c.p)} of ${nm}`)}else if(a>0&&P.cash>=a){P.cash-=a;P.crypto[c.id]=(P.crypto[c.id]||0)+a/c.p;toast(`Bought ${fm(a)} of ${nm}`)}},
+  cryAmt:d=>{G.cryAmt=d.amt==='max'?Math.floor(G.p.cash):+d.amt},
+  loan:d=>{const P=G.p,a=+d.amt;if(a<0){const r=Math.min(P.cash,P.loan);P.cash-=r;P.loan-=r;toast(`Repaid ${fm(r)}`)}else{P.loan+=a;P.cash+=a;toast(`Borrowed ${fm(a)}`)}},
+  pivot:d=>{const c=getCo(d.c),k=$('#pvInd').value;if(storesOf(c)||c.pub||c.lines.length||k===c.ind)return;const J=IND[k];c.ind=k;c.price=J.price;c.quality=3;c.cs={};c.mkt=0;toast(`${c.name} is now a ${J.name.toLowerCase()} company`,'good')},
+  tsel:d=>{G.tsel=d.t;const t=team(d.t);if(t)G.sports.lg=t.lg},tlg:d=>{G.sports.lg=d.k},
+  tBuy:d=>{const t=team(d.t),pr=teamPrice(t);G.tcool=G.tcool||{};if(t.owner==='P'||G.p.cash<pr||G.tcool[t.id]>G.day)return;
+    if(t.owner&&R()>0.5){G.tcool[t.id]=G.day+30;news(`${ownerName(t)} refused to sell the ${t.name}.`,'warn');return toast(`${ownerName(t)} won't sell. Try again in 30 days.`,'bad')}
+    G.p.cash-=pr;if(t.owner)addCash(t.owner,pr);t.owner='P';news(`You bought the ${t.name} for ${fm(pr)}.`,'good');toast(`You own the ${t.name}!`,'good')},
+  tSell:d=>{const t=team(d.t);if(t.owner!=='P')return;const pr=t.value*0.95,buyer=G.ty.filter(x=>x.cash>pr).sort(()=>R()-0.5)[0];G.p.cash+=pr;if(buyer)buyer.cash-=pr;t.owner=buyer?buyer.id:null;t.sponsor=null;news(`You sold the ${t.name} to ${buyer?buyer.name:'local investors'} for ${fm(pr)}.`);G.tsel=null},
+  tStad:d=>{const t=team(d.t),L=LG[t.lg],k=L.value*0.08*t.stadium;if(t.stadium<5&&G.p.cash>=k){G.p.cash-=k;t.stadium++;toast(`${L.venue} upgraded to level ${t.stadium}`,'good')}},
+  tStar:d=>{const t=team(d.t),k=LG[t.lg].pay*0.15;if(!t.star&&G.p.cash>=k){G.p.cash-=k;t.star=120;news(`The ${t.name} sign a superstar. Fans are buzzing.`,'good');t.fans=Math.min(1,t.fans+0.03)}},
+  sellM:d=>sellModal(getCo(d.c)),
+  sellInvM:()=>{const P=G.p,pv=Object.entries(P.props).reduce((a,[k,n])=>a+n*PROPS[k].price*G.re*0.97,0),cv=G.cry.reduce((a,c)=>a+(P.crypto[c.id]||0)*c.p,0);
+    modal(`<h2>Sell all investments?</h2><p>Every property and every coin is sold at today's prices and the money goes to your personal cash.</p><div class="kpis"><div><span>Properties</span><b>${fm(pv)}</b></div><div><span>Crypto</span><b>${fm(cv)}</b></div><div><span>You receive</span><b class="up">${fm(pv+cv)}</b></div></div>
+    <div class="row"><button class="b p" data-a="sellInv" data-k="all">Sell everything for ${fm(pv+cv)}</button><button class="b" data-a="closeM">Keep them</button></div>`)},
+  sellInv:d=>{const P=G.p,c0=P.cash;if(d.k!=='cry'){for(const k in P.props)P.cash+=P.props[k]*PROPS[k].price*G.re*0.97;P.props={}}if(d.k!=='props'){for(const c of G.cry)P.cash+=(P.crypto[c.id]||0)*c.p;P.crypto={}}
+    toast(`Sold ${d.k==='props'?'all properties':d.k==='cry'?'all crypto':'all investments'} for ${fm(P.cash-c0)}`,'good');if(!$('#modal').hidden)hideM()},
+  sellAllM:()=>{const mine=myCos(),tot=mine.reduce((a,c)=>a+saleVal(c)*(c.own.P||0)/c.shares,0);modal(`<h2>Sell all ${mine.length} businesses?</h2><p>Every business ${esc(G.hold.name)} runs is sold at its current value and closes for good: ${mine.map(c=>esc(c.name)).join(', ')}.</p>
+    <div class="kpis"><div><span>You receive</span><b class="up">${fm(tot)}</b></div><div><span>Locations closing</span><b>${mine.reduce((a,c)=>a+storesOf(c)+frOf(c),0)}</b></div></div><p class="mut">Stocks you hold in companies you don't run, your properties, teams and everything else stay yours. This can't be undone.</p>
+    <div class="row"><button class="b p" data-a="sellAll">Sell everything for ${fm(tot)}</button><button class="b" data-a="closeM">Keep them</button></div>`)},
+  sellAll:()=>{const mine=myCos(),c0=G.p.cash;for(const c of mine)ACT.sellCo({c:c.id,quiet:1});toast(`Sold ${mine.length} businesses for ${fm(G.p.cash-c0)}`,'good');hideM()},
+  sellCo:d=>{const c=getCo(d.c);if(!c||c.dead||c.owner!=='player')return;const v=saleVal(c);let mine=0;for(const h in c.own){const x=v*c.own[h]/c.shares;addCash(h,x);if(h==='P')mine+=x}
+    c.dead=true;c.sold=true;c.stores={};c.fr={};c.lines=[];c.own={};for(const s2 of G.sup)if(s2.owner===c.id){s2.owner=null;s2.sq=false}if(G.sports)for(const t of teams())if(t.sponsor===c.id)t.sponsor=null;
+    news(`${G.hold.name} sells ${c.name} for ${fm(v)}. Its locations close for good.`,'good');if(!d.quiet)toast(`Sold ${c.name}. ${fm(mine)} added to your personal cash.`,'good');if(G.sel===c.id)G.sel=null;hideM()},
+  foundM:()=>foundModal(),help:()=>helpModal(),closeM:()=>hideM(),save:()=>save(false),restart:()=>startModal(),
+  found:()=>{const k=$('#fInd').value,I=IND[k],nm=$('#fName').value.trim()||pick(PRE)+' '+SUF[k],seed=Math.floor(+$('#fSeed').value||0);
+    if(seed<I.open*1.2)return toast(`${I.name} needs at least ${fm(I.open*1.2)} seed`,'bad');if(seed>G.p.cash)return toast('Not enough personal cash','bad');
+    G.p.cash-=seed;const c=mkCo(nm,k,'player');c.cash=seed;c.own={P:c.shares};c.sp=target(c);c.hist=[c.sp];G.cos.push(c);G.sel=c.id;G.tab='cos';news(`You founded ${nm}, a new ${I.name.toLowerCase()} company.`,'good');hideM()},
+  start:()=>{const ind=(document.querySelector('[name=sInd]:checked')||{}).value||'coffee',pn=$('#sName').value.trim(),cn=$('#sCo').value.trim()||DEFN[ind];newGame(pn,cn,ind);hideM();toast(`${cn} is a ${IND[ind].name.toLowerCase()} company. Open your first locations below.`,'good')},
+  cont:()=>{if(load()){hideM();toast('Welcome back','good')}}
+};
+const DEFN={coffee:'Alright Coffee Co.',burgers:'Alright Burgers',apparel:'Alright Apparel'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(!ACT[a])return;if(!G&&!['start','cont'].includes(a))return;ACT[a](b.dataset);if(G){render();renderTop()}});
+$('#main').addEventListener('input',e=>{const el=e.target,ds=el.dataset;
+  const tm=ds.t&&ds.in&&G.sports&&team(ds.t);if(tm){lastIn=Date.now();const v=el.value;
+    if(ds.in==='tTicket'){tm.ticket=+v;$('#lTk').textContent=fp(tm.ticket)}if(ds.in==='tPay'){tm.pay=+v;$('#lPay').textContent=fm(tm.pay);$('#lRt').textContent=Math.round(rTarget(tm))}
+    if(ds.in==='tspon'){tm.sponsor=v||null;lastIn=0;render();if(v)toast(`${getCo(v).name} now has naming rights: ${venue(tm)}`,'good')}return}
+  if(el.id==='cryAmt'){G.cryAmt=Math.max(0,Math.floor(+el.value||0));lastIn=Date.now();document.querySelectorAll('[data-a=cry]').forEach(b=>{if(+b.dataset.amt>0){b.dataset.amt=G.cryAmt;b.textContent='Buy '+fm(G.cryAmt);b.disabled=G.p.cash<G.cryAmt||!G.cryAmt}});return}
+  if(el.id==='holdName'){G.hold.name=el.value.trim()||'My Holdings';lastIn=Date.now();return}
+  if(el.id==='betAmt'){G.bet=Math.max(0,Math.floor(+el.value||0));lastIn=Date.now();return}
+  if(el.id==='rNum'){G.rNum=+el.value;lastIn=Date.now();return}
+  const c=ds.c&&getCo(ds.c);if(!c)return;lastIn=Date.now();
+  if(ds.in==='mtgt'){G.mt=G.mt||{};G.mt[c.id]=el.value;lastIn=0;render();return}
+  if(ds.in==='price'){const l=lines(c)[+(ds.l||0)];l.price=+el.value;$('#lPrice').textContent=fp(l.price);const n=$('#priceN');if(n)n.value=+l.price.toFixed(2)}
+  if(ds.in==='priceN'){const l=lines(c)[+(ds.l||0)],v=+el.value;if(v>0){l.price=Math.min(v,priceMax(l));$('#lPrice').textContent=fp(l.price);const r=document.querySelector('[data-in=price]');if(r)r.value=l.price}}
+  if(ds.in==='mkt'){c.mkt=+el.value;$('#lMkt').textContent=fm(c.mkt)}
+  if(ds.in==='wage'){c.wage=+el.value;$('#lWage').textContent=Math.round(c.wage*100)+'% of market rate'}});
+$('#mbox').addEventListener('input',e=>{if(e.target.id==='sCo')e.target.dataset.auto=''});
+$('#mbox').addEventListener('change',e=>{if(e.target.name==='sInd'){const n=$('#sCo');if(n&&n.dataset.auto)n.value=DEFN[e.target.value]}});
+document.addEventListener('pointerdown',()=>{ptr=true});document.addEventListener('pointerup',()=>{ptr=false;lastIn=Date.now()-1000});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&!$('#modal').hidden&&$('#sName')==null)hideM()});
+startModal();
+}
+</script>
+</body>
+</html>
