@@ -1,4 +1,4 @@
-/* Project Replays: default site content.
+/* Project Replay: default site content.
    The live site uses whatever you save in admin.html; this file is the
    starting point and the fallback if the saved version can't load. */
 window.DEFAULT_CONFIG = {
@@ -30,31 +30,31 @@ window.DEFAULT_CONFIG = {
   games: [
     { slug:"kingpin", title:"Kingpin", genre:"Crime", status:"live",
       desc:"A cyberpunk mafia RPG. Build your crew, run your turf and climb from street hustler to the top of the underworld.",
-      tags:["RPG","Crime","Multiplayer"], colors:["#4b0a2e","#c2185b"], accent:"#c2185b", glyph:"crown", url:"", logo:"", hidden:false },
+      tags:["RPG","Crime","Multiplayer"], colors:["#4b0a2e","#c2185b"], accent:"#c2185b", glyph:"crown", url:"/games/kingpin/", logo:"", hidden:false },
     { slug:"family-business", title:"Family Business", genre:"Crime", status:"beta",
       desc:"Pick a city and build a crime family. Promote captains, bribe detectives, outlast rivals and survive succession.",
-      tags:["Simulation","Crime"], colors:["#3a0d0d","#a3361f"], accent:"#a3361f", glyph:"building", url:"", logo:"", hidden:false },
+      tags:["Simulation","Crime"], colors:["#3a0d0d","#a3361f"], accent:"#a3361f", glyph:"building", url:"/games/family-business/", logo:"", hidden:false },
     { slug:"the-agency", title:"The Agency", genre:"Sports", status:"beta",
       desc:"Sports agent meets life sim. Recruit prospects, negotiate contracts across four pro leagues and build your rep.",
-      tags:["Sports","Life Sim"], colors:["#0b2e24","#1f8a66"], accent:"#1f8a66", glyph:"briefcase", url:"", logo:"", hidden:false },
+      tags:["Sports","Life Sim"], colors:["#0b2e24","#1f8a66"], accent:"#1f8a66", glyph:"briefcase", url:"/games/the-agency/", logo:"", hidden:false },
     { slug:"front-office", title:"Front Office", genre:"Sports", status:"live",
       desc:"Take over one of 32 pro football teams. Draft, sign, cut, then sim the season and see whether you keep your job.",
-      tags:["Sports","Management"], colors:["#0c1c44","#2a62c9"], accent:"#2a62c9", glyph:"clipboard", url:"", logo:"", hidden:false },
+      tags:["Sports","Management"], colors:["#0c1c44","#2a62c9"], accent:"#2a62c9", glyph:"clipboard", url:"/games/front-office/", logo:"", hidden:false },
     { slug:"president", title:"Commander in Chief", genre:"Strategy", status:"live",
       desc:"Win a 16-week campaign, debate your rivals, then govern month by month and try to survive re-election.",
-      tags:["Politics","Simulation"], colors:["#101a45","#b3202a"], accent:"#b3202a", glyph:"star", url:"", logo:"", hidden:false },
+      tags:["Politics","Simulation"], colors:["#101a45","#b3202a"], accent:"#b3202a", glyph:"star", url:"/games/president/", logo:"", hidden:false },
     { slug:"seven-crowns", title:"Seven Crowns", genre:"Strategy", status:"live",
       desc:"Rule a kingdom among scheming dynasties. Forge alliances, raise generals, conquer neighbors and secure your line.",
-      tags:["Strategy","Medieval"], colors:["#2e1a08","#b07a22"], accent:"#b07a22", glyph:"castle", url:"", logo:"", hidden:false },
+      tags:["Strategy","Medieval"], colors:["#2e1a08","#b07a22"], accent:"#b07a22", glyph:"castle", url:"/games/seven-crowns/", logo:"", hidden:false },
     { slug:"claim-the-crown", title:"Claim the Crown", genre:"Strategy", status:"beta",
       desc:"The monarch is dead. Rally the duchies, outmaneuver rival claimants and take the throne in a succession crisis.",
-      tags:["Strategy","Medieval"], colors:["#24103a","#7a3fb8"], accent:"#7a3fb8", glyph:"crown", url:"", logo:"", hidden:false },
+      tags:["Strategy","Medieval"], colors:["#24103a","#7a3fb8"], accent:"#7a3fb8", glyph:"crown", url:"/games/claim-the-crown/", logo:"", hidden:false },
     { slug:"two-of-us", title:"Two of Us", genre:"Casual & Party", status:"live",
       desc:"A game for couples. Daily check-ins plus quick, playful games to keep things fun between the two of you.",
-      tags:["Couples","Casual"], colors:["#3d0b1c","#d0436a"], accent:"#d0436a", glyph:"heart", url:"", logo:"", hidden:false },
+      tags:["Couples","Casual"], colors:["#3d0b1c","#d0436a"], accent:"#d0436a", glyph:"heart", url:"/games/two-of-us/", logo:"", hidden:false },
     { slug:"tycoon", title:"Untitled Tycoon", genre:"Strategy", status:"soon",
       desc:"Start small, open locations, crush competitors and build a business empire. Currently in the workshop.",
-      tags:["Tycoon","Business"], colors:["#16171b","#4a4e57"], accent:"#4a4e57", glyph:"chart", url:"", logo:"", hidden:false }
+      tags:["Tycoon","Business"], colors:["#16171b","#4a4e57"], accent:"#4a4e57", glyph:"chart", url:"/games/tycoon/", logo:"", hidden:false }
   ]
 };
 

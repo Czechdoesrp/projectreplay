@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Project Replays Admin</title>
+<title>Project Replay Admin</title>
 <link rel="icon" href="logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@
 </style>
 <div id="login">
   <div class="login-box">
-    <img src="logo.webp" alt="Project Replays">
+    <img src="logo.webp" alt="Project Replay">
     <h1>ADMIN PANEL</h1>
     <form id="loginForm">
       <label class="f"><span>Admin password</span><input type="password" id="pw" autocomplete="current-password" required></label>
@@ -94,7 +94,7 @@
 <div id="app">
   <div class="top">
     <div class="top-in">
-      <img src="logo.webp" alt="Project Replays">
+      <img src="logo.webp" alt="Project Replay">
       <span class="label">ADMIN</span>
       <span class="sp"></span>
       <span class="state" id="state">All changes saved</span>
@@ -310,7 +310,7 @@ $("glist").addEventListener("click", e => {
 
 $("addGame").addEventListener("click", () => {
   const slug = uniqueSlug("new-game");
-  cfg.games.push({ slug, title:"New Game", genre:"Strategy", status:"live", desc:"", tags:[], colors:["#1a1b20","#4a0a0d"], accent:"#e3121b", glyph:"star", url:"", logo:"", hidden:false });
+  cfg.games.push({ slug, title:"New Game", genre:"Strategy", status:"live", desc:"", tags:[], colors:["#1a1b20","#4a0a0d"], accent:"#e3121b", glyph:"star", url:`/games/${slug}/`, logo:"", hidden:false });
   sel = cfg.games.length-1; renderAllGames(); markDirty();
   const t = document.querySelector('#editor [data-k="title"]'); if (t) { t.focus(); t.select(); }
 });
@@ -332,7 +332,7 @@ function renderEditor(){
         <small style="color:var(--muted);font-size:12.5px;max-width:240px">A PNG with a transparent background looks best. It's resized automatically.</small>
       </div>
     </div>
-    <label class="f"><span>Game link (required)</span><input type="text" data-k="url" value="${esc(g.url||"")}" placeholder="https://... or /games/your-game/"><small>Where Play takes people: a full web address or a folder on this site</small></label>
+    <label class="f"><span>Game link (required)</span><input type="text" data-k="url" value="${esc(g.url||"")}" placeholder="https://... or /games/your-game/"><small>Games live in this site's <b>games</b> folder: put the game at games/${esc(g.slug)}/index.html. <button type="button" class="btn btn-sm" id="useFolder" style="margin-top:8px">Use /games/${esc(g.slug)}/</button></small></label>
     <span class="sec-lbl">Theme</span>
     <div class="theme">
       <label>Background 1<input type="color" data-c="0" value="${R.color(g.colors?.[0],"#1a1b20")}"></label>
@@ -380,6 +380,7 @@ $("editor").addEventListener("input", e => {
   else if (k === "slug") {
     const old = g.slug; g.slug = slugify(e.target.value);
     if (cfg.featured === old) cfg.featured = g.slug;
+    if (g.url === `/games/${old}/`) { g.url = `/games/${g.slug}/`; const u = document.querySelector('#editor [data-k="url"]'); if (u) u.value = g.url; }
   }
   else if (k) g[k] = e.target.value;
   renderList(); renderPreview(); renderNeed(); markDirty();
@@ -387,7 +388,7 @@ $("editor").addEventListener("input", e => {
 });
 $("editor").addEventListener("change", e => {
   // tidy the slug once you leave the box, and keep it unique
-  if (e.target.dataset.k === "slug") { const g=cfg.games[sel]; const old=g.slug; g.slug = uniqueSlug(slugify(g.slug), sel); if (cfg.featured===old) cfg.featured=g.slug; e.target.value=g.slug; renderFeatSel(); markDirty(); }
+  if (e.target.dataset.k === "slug") { const g=cfg.games[sel]; const old=g.slug; g.slug = uniqueSlug(slugify(g.slug), sel); if (cfg.featured===old) cfg.featured=g.slug; if (g.url===`/games/${old}/`) g.url=`/games/${g.slug}/`; e.target.value=g.slug; renderEditor(); renderFeatSel(); markDirty(); }
 });
 function shrinkImage(file, max = 640){
   return new Promise((res, rej) => {
@@ -418,6 +419,7 @@ $("editor").addEventListener("change", async e => {
   } catch (err) { toast(err.message, true); }
 });
 $("editor").addEventListener("click", e => {
+  if (e.target.id === "useFolder") { const g = cfg.games[sel]; g.url = `/games/${g.slug}/`; const i = document.querySelector('#editor [data-k="url"]'); if (i) i.value = g.url; renderList(); renderPreview(); renderNeed(); renderFeatSel(); markDirty(); return; }
   if (e.target.id === "logoRemove") { cfg.games[sel].logo = ""; renderAllGames(); markDirty(); return; }
   const gb = e.target.closest("[data-g]");
   if (gb) { cfg.games[sel].glyph = gb.dataset.g; document.querySelectorAll("#editor [data-g]").forEach(b=>b.classList.toggle("on",b===gb)); renderPreview(); markDirty(); return; }
