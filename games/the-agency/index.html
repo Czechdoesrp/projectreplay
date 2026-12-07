@@ -158,9 +158,12 @@ const LG={
  NHL:{rate:.03,min:800e3,max:14e6,endorse:4e6,pos:['C','LW','RW','D','D','G'],season:[41,15],fa:27,draft:26,rk:950e3,rkY:2,sport:'hockey'}};
 const LEAGUES=Object.keys(LG);
 const POSM={NFL:{QB:1,WR:.62,DL:.6,OL:.5,CB:.55,TE:.42,RB:.35,LB:.45,S:.4},NBA:{},MLB:{SP:1,RP:.45,C:.75,'1B':.85,'2B':.8,SS:.9,'3B':.85,OF:.9},NHL:{G:.9}};
-const US=['Dallas','Boston','Chicago','Denver','Seattle','Miami','Phoenix','Atlanta','Houston','Detroit','Portland','Nashville','Charlotte','Las Vegas','San Diego','Orlando','Tampa','Kansas City','St. Louis','Minneapolis','Philadelphia','New York','Los Angeles','Oakland','Cleveland','Pittsburgh','Baltimore','Milwaukee','Cincinnati','Indianapolis','Salt Lake City','San Antonio'];
-const TEAMS={NFL:US.slice(0,32),NBA:US.slice(0,29).concat(['Toronto']),MLB:US.slice(0,29).concat(['Toronto']),NHL:US.slice(0,25).concat(['Toronto','Montreal','Vancouver','Calgary','Edmonton','Winnipeg','Ottawa'])};
-const BIGMKT=['New York','Los Angeles','Chicago','Dallas','Boston','Miami','Toronto','Houston','Philadelphia'];
+const TEAMS={
+ NFL:['Buffalo','Miami','New England','New Jersey','Baltimore','Cincinnati','Cleveland','Pittsburgh','Houston','Indianapolis','Jacksonville','Tennessee','Denver','Kansas City','Las Vegas','Inglewood','Dallas','New York','Philadelphia','Washington','Chicago','Detroit','Green Bay','Minnesota','Atlanta','Carolina','New Orleans','Tampa Bay','Arizona','Los Angeles','San Francisco','Seattle'],
+ NBA:['Atlanta','Boston','Brooklyn','Charlotte','Chicago','Cleveland','Dallas','Denver','Detroit','Golden State','Houston','Indiana','Inglewood','Los Angeles','Memphis','Miami','Milwaukee','Minnesota','New Orleans','New York','Oklahoma City','Orlando','Philadelphia','Phoenix','Portland','Sacramento','San Antonio','Toronto','Utah','Washington'],
+ MLB:['Arizona','Atlanta','Baltimore','Boston','Chicago North','Chicago South','Cincinnati','Cleveland','Colorado','Detroit','Houston','Kansas City','Anaheim','Los Angeles','Miami','Milwaukee','Minnesota','Queens','Bronx','Sacramento','Philadelphia','Pittsburgh','San Diego','San Francisco','Seattle','St. Louis','Tampa Bay','Texas','Toronto','Washington'],
+ NHL:['Anaheim','Boston','Buffalo','Calgary','Carolina','Chicago','Colorado','Columbus','Dallas','Detroit','Edmonton','Florida','Los Angeles','Minnesota','Montreal','Nashville','New Jersey','Long Island','New York','Ottawa','Philadelphia','Pittsburgh','San Jose','Seattle','St. Louis','Tampa Bay','Toronto','Utah','Vancouver','Vegas','Washington','Winnipeg']};
+const BIGMKT=['New York','New Jersey','Brooklyn','Bronx','Queens','Long Island','Los Angeles','Inglewood','Anaheim','Chicago','Chicago North','Chicago South','Dallas','Texas','Houston','Boston','New England','Miami','Florida','Toronto','Philadelphia','Washington','San Francisco','Golden State'];
 const SCHOOLS={NFL:['Alabama','Ohio State','Georgia','LSU','Michigan','Texas','USC','Clemson','Oregon','Florida State','Miami','Penn State','Oklahoma','Texas A&M','Tennessee','Notre Dame','Houston','Utah','Jackson State','Boise State'],
  NBA:['Duke','Kentucky','Kansas','UConn','Gonzaga','North Carolina','Arizona','Houston','Baylor','Villanova','Michigan State','Memphis','Auburn','Creighton','Purdue'],
  MLB:['Vanderbilt','LSU','Florida','Texas','Stanford','Arkansas','Tennessee','Wake Forest','Oregon State','Ole Miss','TCU','Virginia','Texas Tech','Miami'],
@@ -193,10 +196,10 @@ const PROPS={duplex:{n:'Duplex',price:450e3,m:7500,ls:0,t:'Investment',d:'Two re
 const OFFICES=[{id:'kitchen',n:'Kitchen Table',price:0,wk:0,b:0,imp:0,d:'Free. Not exactly impressive.'},{id:'cowork',n:'Coworking Desk',price:0,wk:500,b:.03,imp:2,d:'A real desk and a conference room you can book.'},{id:'suite',n:'Downtown Suite',price:0,wk:3000,b:.09,imp:4,d:'Your name on the door. Good place to meet recruits.'},{id:'floor',n:'Full Office Floor',price:0,wk:9000,b:.14,imp:6,d:'Trophy wall, staff, city views.'},{id:'hq',n:'Agency Tower (owned)',price:30e6,wk:15000,b:.2,imp:9,d:'You own the building. Recruits feel it the second they walk in.'}];
 const STAFF={scout:{n:'Scout',wk:1500,max:2,d:'Shows exact potential on every player, and true mock-draft stock'},junior:{n:'Junior Agent',wk:2500,max:3,d:'+2 actions per month each'},pr:{n:'PR Manager',wk:2000,max:1,d:'Cheaper scandal cleanup'},lawyer:{n:'Contract Lawyer',wk:3000,max:2,d:'+4% max contract ceiling each'},assistant:{n:'Personal Assistant',wk:1000,max:2,d:'Less stress from work'}};
 const TRAINERS={
- coach:{n:'Position Coach',mo:3000,g:2,inj:1,d:'Film and technique work. About +2 OVR a year.'},
- sc:{n:'Strength & Conditioning',mo:6000,g:1.5,inj:.4,d:'About +1.5 OVR a year, and cuts injury risk by more than half.'},
- elite:{n:'Elite Skills Trainer',mo:15000,g:4,inj:.8,d:'Trains pros in the offseason. About +4 OVR a year.'},
- guru:{n:'Legendary Mentor',mo:40000,g:6,inj:.7,d:'A Hall of Famer takes him under his wing. About +6 OVR a year, plus trust.'}};
+ coach:{lv:1,n:'Position Coach',mo:3000,g:2,d:'Film and technique work.'},
+ skills:{lv:2,n:'Skills Trainer',mo:8000,g:3.5,d:'Daily one-on-one work on his weaknesses.'},
+ elite:{lv:3,n:'Elite Performance Coach',mo:20000,g:5,d:'Works with All-Stars. Full sports-science program.'},
+ guru:{lv:4,n:'Legendary Mentor',mo:50000,g:7,d:'A Hall of Famer takes him under his wing. Builds trust too.'}};
 const TIERS=[[0,'Hustler',3],[100,'Agent',4],[300,'Power Broker',6],[600,'Super Agent',8],[900,'Kingmaker',10]];
 const ACH={first_client:'First Client',first_draft:'Draft Day',first_r1:'First-Rounder',million:'Seven Figures',broker:'Power Broker',super:'Super Agent',kingtier:'Kingmaker Tier',mvp:'MVP Agent',kingmaker:'Four-Crown Kingmaker',promise10:'Man of His Word',lifer:'Ride or Die',empire:'Billionaire Empire',jet:'Wheels Up',buyout:'Hostile Takeover',owner:'Owner\'s Box',title:'Champion Owner',family:'Family Man'};
 
@@ -207,8 +210,8 @@ const PER={guarded:{n:'Guarded',promise:-8,flashy:-6,honest:6,personal:1,plan:3,
 const HINT={guarded:'Guarded: straight talk and plans land. Big promises and flash backfire.',cocky:'Cocky: he likes bold talk and big promises. Pure honesty bores him.',humble:'Humble: be sincere and personal. Flash turns him off.',anxious:'Anxious: give him a clear plan and reassurance.',charming:'Charismatic: build a real connection. Get personal.',analytical:'Analytical: bring a plan and the facts. Skip the sales pitch.'};
 const CON={injury:'Injury history',stock:'Draft stock / value',money:'Money tight at home',burned:'Burned by an agent before',pressure:'Overwhelmed by attention',image:'Off-field image'};
 const FAM={mom:['mom','his mom'],grandma:['grandma','his grandmother'],parents:['folks','his parents'],dad:['dad','his dad'],uncle:['uncle','his uncle']};
-const STORIES={walkon:'Walked on and earned a scholarship as a sophomore.',firstgen:'First in his family to go to college.',legacy:'His dad played two seasons in the pros.',acl:'Came back from a torn ACL as a junior.',transfer:'Transferred after his first school fired its coach.',smalltown:'Grew up in a town of 4,000 where everyone knows his name.',worked:'Worked night shifts at a warehouse in high school to help at home.',late:'Didn\'t play organized ball until he was 15.',twin:'Has a twin who plays for a rival school.',scholar:'Academic All-American studying engineering.'};
-const PRO_STORIES={journey:'Bounced between four teams before sticking.',vet:'A respected locker-room voice.',late:'A late bloomer who broke out at 26.',hometown:'Still lives in the house he grew up in every offseason.',comeback:'Fought back from a career-threatening injury.',grinder:'Undrafted, made it on effort alone.'};
+const STORIES={walkon:'Walked on and earned a scholarship as a sophomore.',firstgen:'First in his family to go to college.',legacy:'His dad played two seasons in the pros.',acl:'Started out at a junior college before a big school came calling.',transfer:'Transferred after his first school fired its coach.',smalltown:'Grew up in a town of 4,000 where everyone knows his name.',worked:'Worked night shifts at a warehouse in high school to help at home.',late:'Didn\'t play organized ball until he was 15.',twin:'Has a twin who plays for a rival school.',scholar:'Academic All-American studying engineering.'};
+const PRO_STORIES={journey:'Bounced between four teams before sticking.',vet:'A respected locker-room voice.',late:'A late bloomer who broke out at 26.',hometown:'Still lives in the house he grew up in every offseason.',comeback:'Got cut twice and fought his way back both times.',grinder:'Undrafted, made it on effort alone.'};
 const STRENGTHS=['explosiveness','instincts','work ethic','frame','footwork','competitiveness','vision','motor'];
 const WEAKS=['consistency','play strength','decision-making','durability','technique','top-end speed'];
 
@@ -458,8 +461,6 @@ const MOMENTS={
   o:[{t:'I\'m calling brands today. You\'ll have something within six months.',a:'promise',v:['fame','money'],pr:{k:'endorse'},fx:'pushbrands'},{t:'Brands come to winners. Keep stacking big games.',a:'honest',v:['winning']},{t:'Let\'s build your social presence first. Brands want reach.',a:'plan',v:['fame','future'],fx:'mktup'}]},
  rivalcall:{w:['trust'],q:['"Not gonna lie. {rival} called me. Said he could do more for me."','{first} mentions, casually, that {rivalShop} sent him courtside tickets.'],
   o:[{t:'Remind him what you\'ve built together.',a:'personal',v:['trust','family']},{t:'Offer to drop your commission to keep him.',a:'promise',v:['money'],fx:'halfcomm'},{t:'"You\'re free to talk to anyone. I\'m not worried."',a:'honest',v:['trust'],b:-1}]},
- injury:{w:['future','winning'],c:p=>p.team,q:['"My {joint}\'s been barking. Team wants me to play through it. What do I do?"','{first} admits he\'s been hiding pain from the trainers.'],
-  o:[{t:'Get a second opinion from our own doctor. ($8K)',a:'plan',v:['future','trust'],fx:'doc'},{t:'Play through it. This is a contract year mindset.',a:'flashy',v:['winning','money'],fx:'risk'},{t:'Tell the team the truth. Your body is the business.',a:'honest',v:['future']}]},
  sibling:{w:['family'],q:['"{sib} wants to work for me. Like, on payroll. Is that a bad idea?"','{first} asks if you can help {sib} find an internship.'],
   o:[{t:'I\'ll bring {sib} on at the agency as an intern.',a:'personal',v:['family'],fx:'intern'},{t:'Family and business is tricky. Let\'s set clear rules.',a:'plan',v:['future','family']},{t:'Bad idea. Keep family as family.',a:'honest',v:['trust'],b:-1}]},
  degree:{w:['future'],q:['"I want to finish my degree this offseason. Is that dumb?"','{first} has been taking online classes. He asks if you think it\'s worth it.'],
@@ -479,7 +480,13 @@ const CALLS={guarded:['{first} answers on the fourth ring. Short answers at firs
 let S=null,eventQueue=[],curEvent=null;
 const SAVE='theAgency_v2';
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
-function load(){try{const d=localStorage.getItem(SAVE);if(!d)return null;const o=JSON.parse(d);(o.players||[]).forEach(p=>{if(p.years>2)p.years=2});return o}catch(e){return null}}
+const OLDMAP={Minneapolis:'Minnesota','Salt Lake City':'Utah',Indianapolis:'Indiana',Tampa:'Tampa Bay',Oakland:'Sacramento',Phoenix:'Arizona',Nashville:'Tennessee',Charlotte:'Carolina','San Diego':'San Diego','St. Louis':'St. Louis'};
+function fixTeam(lg,t){if(!t||TEAMS[lg].includes(t))return t;const m=OLDMAP[t];if(m&&TEAMS[lg].includes(m))return m;const alt=TEAMS[lg].find(x=>x.startsWith(t.split(' ')[0]));return alt||TEAMS[lg][Math.floor(Math.random()*TEAMS[lg].length)]}
+function load(){try{const d=localStorage.getItem(SAVE);if(!d)return null;const o=JSON.parse(d);
+ (o.players||[]).forEach(p=>{if(p.years>2)p.years=2;p.injured=0;if(p.con==='injury')p.con='stock';if(p.trainer==='sc')p.trainer='skills';if(p.team)p.team=fixTeam(p.league,p.team);if(p.fab)p.fab=null;if(p.shop)p.shop=null});
+ if(o.own){o.own.team=fixTeam(o.own.lg,o.own.team)}
+ o.teamGM=o.teamGM||{};const ks=['cheap','desperate','genius','winnow','oldschool'];Object.keys(TEAMS).forEach(lg=>TEAMS[lg].forEach(t=>{if(!o.teamGM[lg+t])o.teamGM[lg+t]=ks[Math.floor(Math.random()*ks.length)]}));
+ return o}catch(e){return null}}
 const absW=()=>(S.year-2027)*52+S.week;
 const byId=id=>S.players.find(p=>p.id===id);
 const clients=()=>S.players.filter(p=>p.agent==='you');
@@ -494,14 +501,14 @@ function tl(p,t){(p.tl=p.tl||[]).unshift(`W${S.week} '${String(S.year).slice(2)}
 const first=p=>p.name.split(' ')[0];
 
 function posMult(p){return POSM[p.league][p.pos]??1}
-function value(p){const L=LG[p.league];const f=Math.pow(clamp((p.ovr-45)/54,0,1),2.6);let v=L.min+(L.max-L.min)*f*posMult(p);if(p.age>31)v*=Math.max(.4,1-(p.age-31)*.08);if(p.injured>0)v*=.85;return Math.max(L.min,Math.round(v/1e4)*1e4)}
+function value(p){const L=LG[p.league];const f=Math.pow(clamp((p.ovr-45)/54,0,1),2.6);let v=L.min+(L.max-L.min)*f*posMult(p);if(p.age>31)v*=Math.max(.4,1-(p.age-31)*.08);return Math.max(L.min,Math.round(v/1e4)*1e4)}
 function roundFor(lg,s){if(lg==='NFL')return s>=82?1:s>=77?2:s>=73?3:s>=69?4:s>=65?5:s>=61?6:s>=57?7:0;if(lg==='NBA')return s>=78?1:s>=70?2:0;if(lg==='MLB')return s>=60?clamp(Math.ceil((84-s)/2.5),1,10):0;return s>=58?clamp(Math.ceil((82-s)/3.5),1,7):0}
 const roundTxt=(lg,r)=>!r?'undrafted':lg==='NBA'?(r===1?'a first-rounder':'a second-rounder'):`a round ${r} pick`;
 function reqRep(p){if(p.college){const r=p.proj;return r===1?220:r===2?90:r&&r<=3?30:0}const o=p.ovr;return o<62?0:o<70?60:o<77?150:o<83?300:o<89?550:850}
 function persona(p,pro){p.home=pick(p.league==='NHL'?HOMES_HOCKEY:HOMES_TOWN);p.fam=pick(Object.keys(FAM));p.sib=pick(SIBS);
  const vs=shuffle(Object.keys(VALS));p.vals=[vs[0],vs[1]];p.per=pick(Object.keys(PER));
  p.story=pro?pick(Object.keys(PRO_STORIES)):pick(Object.keys(STORIES));
- const cs=pro?['injury','stock','burned','pressure','image']:Object.keys(CON);p.con=p.story==='acl'||p.story==='comeback'?'injury':pick(cs);
+ const cs=pro?['stock','burned','pressure','image']:Object.keys(CON).filter(k=>k!=='injury');p.con=pick(cs);
  p.joint=pick(['knee','ankle','shoulder','hamstring','back']);p.known={v:[],per:false,con:false};p.sc={};p.tl=[];p.promises=[];p.seenM=[]}
 function genPlayer(lg,o={}){const age=o.age??ri(21,35);const ovr=o.ovr??(45+Math.floor(Math.pow(R(),1.7)*53));const pot=clamp(ovr+Math.max(0,ri(0,Math.round(32-(age-20)*2.5))),ovr,99);
  const p={id:S.nextId++,name:pick(FIRST)+' '+pick(LAST),league:lg,pos:pick(LG[lg].pos),age,ovr,pot,mkt:ri(10,90),loyal:ri(15,95),ego:ri(5,95),risk:R()<.15?ri(60,95):ri(0,55),team:null,salary:0,years:0,agent:null,happy:60,rateMult:1,ss:0,gp:0,injured:0,fa:0,college:false};
@@ -638,13 +645,13 @@ function settle(p,pr,kept){pr.done=kept?'kept':'broken';if(kept){p.happy=clamp(p
  else{p.happy=clamp(p.happy-20,0,100);S.rep=Math.max(0,S.rep-4);S.stats.broken++;tl(p,`Promise BROKEN: ${promTxt(pr)}.`);log(`💔 Broken promise to ${p.name}: ${promTxt(pr)}. He won't forget. −4 rep.`,'bad')}}
 function openTraining(id){const p=byId(id);const cur=p.trainer;
  showModal(`<h3>Training for ${esc(first(p))}</h3><p class="dim">${p.ovr} OVR · ${potTxt(p)} · Age ${p.age}. Training is billed monthly to the agency. Younger players improve faster, and nobody improves past their potential.</p>
- <div class="choices">${Object.entries(TRAINERS).map(([k,t])=>`<button class="${cur===k?'gold':''}" onclick="setTrainer(${id},'${k}')"><b>${t.n}</b> <span class="gd">${money(t.mo)}/mo</span>${cur===k?' · current':''}<br><span class="dim">${t.d}</span></button>`).join('')}
+ <div class="choices">${Object.entries(TRAINERS).map(([k,t])=>{const af=p.age<=24?1.3:p.age<=28?1:p.age<=31?.6:.3;const est=Math.min(p.pot-p.ovr,Math.round(t.g*af*10)/10);return`<button class="${cur===k?'gold':''}" onclick="setTrainer(${id},'${k}')"><b>Level ${t.lv}: ${t.n}</b> <span class="gd">${money(t.mo)}/mo</span>${cur===k?' · current':''}<br><span class="dim">${t.d} About <b>+${t.g} OVR a year</b> for a typical player. For ${esc(first(p))}: ~+${Math.max(0,est)} this year.</span></button>`}).join('')}
  ${cur?`<button class="red" onclick="setTrainer(${id},'')">Stop training</button>`:''}<button onclick="closeModal()">Close</button></div>`)}
 function setTrainer(id,k){const p=byId(id);if(k&&p.ovr>=p.pot){toast(`${first(p)} is already at his potential.`);return}const was=p.trainer;p.trainer=k||null;
  if(k&&!was&&(has(p,'winning')||has(p,'future'))){p.happy=clamp(p.happy+5,0,100)}
  if(k){tl(p,`Started with a ${TRAINERS[k].n.toLowerCase()}.`);log(`${p.name} is now working with a ${TRAINERS[k].n.toLowerCase()} (${money(TRAINERS[k].mo)}/mo).`,'good')}else{tl(p,'Stopped private training.')}
  closeModal();render();save()}
-const NEAR={TX:['Dallas','Houston','San Antonio'],LA:['Houston','Dallas'],FL:['Miami','Orlando','Tampa'],CA:['Los Angeles','San Diego','Oakland'],MI:['Detroit'],IN:['Indianapolis','Chicago'],OH:['Cleveland','Cincinnati','Pittsburgh'],NJ:['New York','Philadelphia'],AL:['Atlanta','Nashville'],OK:['Dallas','Kansas City'],GA:['Atlanta'],MS:['Nashville','Houston'],MN:['Minneapolis','Winnipeg'],ND:['Minneapolis','Winnipeg'],ON:['Toronto','Ottawa','Montreal'],SK:['Calgary','Edmonton','Winnipeg'],AB:['Calgary','Edmonton']};
+const NEAR={TX:['Dallas','Houston','San Antonio','Texas'],LA:['New Orleans','Houston'],FL:['Miami','Orlando','Tampa Bay','Jacksonville','Florida'],CA:['Los Angeles','Inglewood','Anaheim','San Diego','San Francisco','Golden State','Sacramento','San Jose'],MI:['Detroit'],IN:['Indianapolis','Indiana','Chicago'],OH:['Cleveland','Cincinnati','Columbus'],NJ:['New Jersey','New York','Brooklyn','Bronx','Queens','Philadelphia'],AL:['Atlanta','Tennessee','Nashville'],OK:['Oklahoma City','Dallas','Kansas City'],GA:['Atlanta'],MS:['New Orleans','Memphis'],MN:['Minnesota','Winnipeg'],ND:['Minnesota','Winnipeg'],ON:['Toronto','Ottawa','Montreal','Buffalo'],SK:['Calgary','Edmonton','Winnipeg'],AB:['Calgary','Edmonton']};
 function homeTeams(p){const st=p.home.split(', ')[1];return(NEAR[st]||[]).filter(t=>TEAMS[p.league].includes(t))}
 function openTeamTalk(id){const p=byId(id);if(!p.team){toast('He\'s not on a team right now.');return}
  if(ownCtl()&&S.own.lg===p.league&&S.own.team===p.team){const V=value(p);showModal(`<h3>${p.team} is YOUR team</h3><p>You're his agent and his team's owner. Whatever you decide comes out of your team's payroll, but your commission goes up with it.</p><p class="dim">${money(p.salary)}/yr, ${p.years} yr left · Market ~${money(V)}/yr</p><div class="choices"><button onclick="ownClientDeal(${id},'pay')">Pay him market value: ${money(V)}/yr for 2 years</button><button onclick="ownClientDeal(${id},'over')">Overpay him: ${money(V*1.2)}/yr for 2 years (he'll love you)</button><button class="red" onclick="ownRelease(${id});closeModal()">Cut him</button><button onclick="closeModal()">Never mind</button></div>`);return}const g=GMS[S.teamGM[p.league+p.team]];const V=value(p);const under=p.salary<V*.95;const ht=homeTeams(p).filter(t=>t!==p.team);
@@ -916,9 +923,6 @@ const EVENTS=[
  ()=>{const p=cl(p=>p.ovr>=65&&!p.college);if(!p)return null;const r=pick(S.rivals);const gift=clamp(Math.round(p.salary*.004/1000)*1000,2000,40000);return{t:'Spotted at Dinner',x:`${p.name} was photographed having dinner with ${r.boss} of ${r.n}.`,c:[
   {l:`Send a gift (${money(gift)})`,f:()=>{S.cash-=gift;p.happy=clamp(p.happy+10,0,100);return'A handwritten note and a custom watch.'}},
   {l:'Trust him',f:()=>{if(R()*100<p.loyal*.6+p.happy*.6)return'He was just being polite. Your relationship held.';loseClient(p,`${p.name} left for ${r.n}.`);p.agent=r.id;S.rep-=3;return`He's gone to ${r.n}.`}}]}},
- ()=>{const p=cl(p=>inSeason(p.league)&&p.team&&!p.injured);if(!p)return null;const w=ri(4,16),d=ri(1,4);return{t:'Injury Report',x:`${p.name} went down at practice. Early word: ${w} weeks.`,c:[
-  {l:`Fly in a top surgeon (${money(surg(p))})`,f:()=>{S.cash-=surg(p);p.injured=Math.ceil(w/2);p.ovr-=Math.floor(d/2);p.happy=clamp(p.happy+12,0,100);tl(p,'Injured. You flew in a top surgeon.');return'Faster recovery. He knows you paid for it.'}},
-  {l:'Team doctors will handle it',f:()=>{p.injured=w;p.ovr-=d;tl(p,`Injured, ${w} weeks.`);return`He'll miss ${w} weeks.`}}]}},
  ()=>{const p=cl(p=>p.team&&p.years<=2&&p.ovr>=60);if(!p)return null;const V=value(p),sal=Math.round(V*rf(.78,.88)/1e4)*1e4;return{t:'Lowball Extension',x:`${p.team} offers ${p.name} a 2-year extension at ${money(sal)}/yr. Market is ~${money(V)}.`,c:[
   {l:'Take the security',f:()=>{p.salary=sal;p.years=2;p.happy+=has(p,'future')?6:-5;p.promises.filter(x=>x.k==='market'&&!x.done).forEach(x=>settle(p,x,false));tl(p,`Took a 2-year extension at ${money(sal)}.`);return'Done.'}},
   {l:'Turn it down',f:()=>'You\'ll test the market.'}]}},
@@ -947,9 +951,9 @@ function advanceMonth(){if(S.over||!document.getElementById('modal').classList.c
 const advanceWeek=advanceMonth;
 function weekTick(){
  LEAGUES.forEach(lg=>{const ps=S.players.filter(p=>p.league===lg);
-  if(inSeason(lg))ps.forEach(p=>{if(!p.team){return}if(p.injured>0){p.injured--;return}p.ss+=p.ovr+gauss()*6;p.gp++;if(R()<.004*(p.agent==='you'&&p.trainer?TRAINERS[p.trainer].inj:1)){p.injured=ri(2,10);if(p.agent==='you'){log(`${p.name} is injured (${p.injured} wks).`,'bad');tl(p,`Injured, ${p.injured} weeks.`)}}});
+  if(inSeason(lg))ps.forEach(p=>{if(!p.team){return}p.ss+=p.ovr+gauss()*6;p.gp++});
   ps.forEach(p=>{if(p.college){p.stock=clamp(p.stock+gauss()*.3,-7,7)}
-   if(p.agent==='you'&&p.trainer&&p.ovr<p.pot&&!p.injured){const tr=TRAINERS[p.trainer];const af=p.age<=24?1.3:p.age<=28?1:p.age<=31?.6:.3;if(R()<tr.g/52*af){p.ovr++;if(p.college)p.proj=roundFor(lg,p.ovr);if(p.ovr%3===0||p.ovr>=p.pot){log(`🏋️ ${p.name} is up to ${p.ovr} OVR working with his ${tr.n.toLowerCase()}.`,'good')}if(p.trainer==='guru'&&R()<.3)p.happy=clamp(p.happy+1,0,100)}}});
+   if(p.agent==='you'&&p.trainer&&TRAINERS[p.trainer]&&p.ovr<p.pot){const tr=TRAINERS[p.trainer];const af=p.age<=24?1.3:p.age<=28?1:p.age<=31?.6:.3;if(R()<tr.g/52*af){p.ovr++;if(p.college)p.proj=roundFor(lg,p.ovr);if(p.ovr%3===0||p.ovr>=p.pot){log(`🏋️ ${p.name} is up to ${p.ovr} OVR working with his ${tr.n.toLowerCase()}.`,'good')}if(p.trainer==='guru'&&R()<.3)p.happy=clamp(p.happy+1,0,100)}}});
   if(S.week===LG[lg].season[1])seasonEnd(lg);
   if(S.week===LG[lg].fa)offseason(lg);
   if(S.week===LG[lg].draft)runDraft(lg);
@@ -1069,7 +1073,7 @@ function chips(p){return`${p.known.per?`<span class="pill gd">${PER[p.per].n}</s
 function clientsTab(){const cs=clients().sort((a,b)=>value(b)-value(a));const slots=Math.max(0,cap()-cs.length);
  return`<p class="dim" style="margin-bottom:12px">${tier(S.rep)} agents can carry ${cap()} clients. Keep trust high: call them, answer when they reach out, and keep your word.</p><div class="grid g3">${cs.map(p=>{const en=S.endorse.filter(e=>e.pid===p.id);const cut=p.salary*LG[p.league].rate*p.rateMult+en.reduce((a,e)=>a+e.annual*.15,0);const open=p.promises.filter(x=>!x.done);
  return`<div class="card ${p.franchise?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${p.franchise?'⭐ ':''}${esc(p.name)}</h3>${ovrTag(p.ovr)}</div><div class="dim" style="font-size:13px">${lgTag(p.league)} ${p.pos} · ${p.age} · ${esc(p.home)}</div>
- <div style="margin:8px 0">${trustBar(p.happy)} ${potPill(p)}${p.trainer?` <span class="pill g">🏋️ ${TRAINERS[p.trainer].n}</span>`:''}</div><div class="row">${chips(p)}</div>
+ <div style="margin:8px 0">${trustBar(p.happy)} ${potPill(p)}${p.trainer?` <span class="pill g">🏋️ Lv${TRAINERS[p.trainer].lv} ${TRAINERS[p.trainer].n}</span>`:''}</div><div class="row">${chips(p)}</div>
  <div class="kv" style="margin-top:8px"><span>${p.college?'College':'Team'}</span><b>${p.college?esc(p.school)+' · '+projTxt(p):p.team?`${p.team} · ${money(p.salary)} × ${p.years}y`:'<span class="r">Free agent</span>'}</b></div>
  <div class="kv"><span>Your cut / yr</span><b class="g">${money(cut)}</b></div>${en.length?`<div class="kv"><span>Sponsors</span><b>${en.map(e=>esc(e.brand)).join(', ')}</b></div>`:''}
  ${open.length?`<div class="msg" style="font-size:12px">Promised: ${open.map(promTxt).join('; ')}</div>`:''}
