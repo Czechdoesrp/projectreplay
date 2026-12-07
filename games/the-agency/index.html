@@ -201,7 +201,7 @@ const TRAINERS={
  elite:{lv:3,n:'Elite Performance Coach',mo:20000,g:5,d:'Works with All-Stars. Full sports-science program.'},
  guru:{lv:4,n:'Legendary Mentor',mo:50000,g:7,d:'A Hall of Famer takes him under his wing. Builds trust too.'}};
 const TIERS=[[0,'Hustler',3],[100,'Agent',4],[300,'Power Broker',6],[600,'Super Agent',8],[900,'Kingmaker',10]];
-const ACH={first_client:'First Client',first_draft:'Draft Day',first_r1:'First-Rounder',million:'Seven Figures',broker:'Power Broker',super:'Super Agent',kingtier:'Kingmaker Tier',mvp:'MVP Agent',kingmaker:'Four-Crown Kingmaker',promise10:'Man of His Word',lifer:'Ride or Die',empire:'Billionaire Empire',jet:'Wheels Up',buyout:'Hostile Takeover',owner:'Owner\'s Box',title:'Champion Owner',family:'Family Man'};
+const ACH={first_client:'First Client',first_draft:'Draft Day',first_r1:'First-Rounder',million:'Seven Figures',broker:'Power Broker',super:'Super Agent',kingtier:'Kingmaker Tier',mvp:'MVP Agent',kingmaker:'Four-Crown Kingmaker',promise10:'Man of His Word',lifer:'Ride or Die',empire:'Billionaire Empire',jet:'Wheels Up',buyout:'Hostile Takeover',empire2:'Agency Empire',owner:'Owner\'s Box',title:'Champion Owner',family:'Family Man'};
 
 /* ================= PERSONA DATA ================= */
 const VALS={money:'Money',family:'Family',winning:'Winning',fame:'Fame',trust:'Loyalty',home:'Hometown',future:'The Future'};
@@ -485,12 +485,15 @@ function fixTeam(lg,t){if(!t||TEAMS[lg].includes(t))return t;const m=OLDMAP[t];i
 function load(){try{const d=localStorage.getItem(SAVE);if(!d)return null;const o=JSON.parse(d);
  (o.players||[]).forEach(p=>{if(p.years>2)p.years=2;p.injured=0;if(p.con==='injury')p.con='stock';if(p.trainer==='sc')p.trainer='skills';if(p.team)p.team=fixTeam(p.league,p.team);if(p.fab)p.fab=null;if(p.shop)p.shop=null});
  if(o.own){o.own.team=fixTeam(o.own.lg,o.own.team)}
+ const rids=new Set((o.rivals||[]).map(r=>r.id));(o.players||[]).forEach(p=>{if(p.agent&&p.agent!=='you'&&!rids.has(p.agent))p.agent=null;if(p.courted&&!rids.has(p.courted))p.courted=null});
  o.teamGM=o.teamGM||{};const ks=['cheap','desperate','genius','winnow','oldschool'];Object.keys(TEAMS).forEach(lg=>TEAMS[lg].forEach(t=>{if(!o.teamGM[lg+t])o.teamGM[lg+t]=ks[Math.floor(Math.random()*ks.length)]}));
  return o}catch(e){return null}}
 const absW=()=>(S.year-2027)*52+S.week;
 const byId=id=>S.players.find(p=>p.id===id);
 const clients=()=>S.players.filter(p=>p.agent==='you');
 const rival=id=>S.rivals.find(r=>r.id===id);
+const rivalsOut=()=>S.rivals.filter(r=>!r.owned);
+const subs=()=>S.rivals.filter(r=>r.owned);
 const has=(p,v)=>p.vals.includes(v);
 const tierRow=rep=>{let t=TIERS[0];for(const x of TIERS)if(rep>=x[0])t=x;return t};
 const tier=rep=>tierRow(rep)[1];
@@ -514,7 +517,7 @@ function genPlayer(lg,o={}){const age=o.age??ri(21,35);const ovr=o.ovr??(45+Math
  const p={id:S.nextId++,name:pick(FIRST)+' '+pick(LAST),league:lg,pos:pick(LG[lg].pos),age,ovr,pot,mkt:ri(10,90),loyal:ri(15,95),ego:ri(5,95),risk:R()<.15?ri(60,95):ri(0,55),team:null,salary:0,years:0,agent:null,happy:60,rateMult:1,ss:0,gp:0,injured:0,fa:0,college:false};
  persona(p,true);return p}
 function genCollege(lg){const p=genPlayer(lg,{age:ri(20,22),ovr:52+Math.floor(Math.pow(R(),1.35)*34)});persona(p,false);p.college=true;p.school=pick(SCHOOLS[lg]);p.stock=rf(-2,2);p.proj=roundFor(lg,p.ovr);p.mkt=ri(15,70);p.pot=clamp(p.ovr+ri(3,18),p.ovr,99);
- if(p.proj&&p.proj<=2&&R()<.7)p.courted=pick(S.rivals).id;return p}
+ if(p.proj&&p.proj<=2&&R()<.7)p.courted=pick(rivalsOut()).id;return p}
 function sign(p,team,sal,yrs){p.team=team;p.salary=sal;p.years=yrs;p.fa=0}
 
 function newGame(agentName,agencyName,starLg){
@@ -542,7 +545,7 @@ const commissionWk=()=>clients().filter(p=>p.team).reduce((a,p)=>a+p.salary*LG[p
 const endorseWk=()=>S.endorse.reduce((a,e)=>a+e.annual*.15/52,0);
 const rentWk=()=>S.props.reduce((a,x)=>a+PROPS[x.t].m*12/52,0);
 function expensesWk(){let e=home().wk+office().wk+300+S.kids*1200+(S.rel==='married'?400:0);clients().forEach(p=>{if(p.trainer)e+=TRAINERS[p.trainer].mo*12/52});S.vehicles.forEach(v=>e+=VEH[v].wk);for(const k in S.staff)e+=S.staff[k]*STAFF[k].wk;return e}
-function netWorth(){let n=S.cash+home().price*.9;S.vehicles.forEach(v=>n+=VEH[v].price*.6);S.props.forEach(x=>n+=PROPS[x.t].price*.9);n+=office().price*.9;n+=S.own?S.own.value*S.own.stake/100:0;return n}
+function netWorth(){let n=S.cash+home().price*.9;S.vehicles.forEach(v=>n+=VEH[v].price*.6);S.props.forEach(x=>n+=PROPS[x.t].price*.9);n+=office().price*.9;n+=S.own?S.own.value*S.own.stake/100:0;S.rivals.forEach(r=>{n+=(r.owned?100:(r.stake||0))/100*buyoutCost(r)*.9});return n}
 function inSeason(lg,w=S.week){const[s,e]=LG[lg].season;return s<=e?(w>=s&&w<=e):(w>=s||w<=e)}
 const weeksTo=w=>((w-S.week)+52)%52;
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const MONTHW=[4,4,5,4,4,5,4,4,5,4,4,5];const MSTART=MONTHW.reduce((a,n,i)=>(a.push(i?a[i-1]+MONTHW[i-1]:1),a),[]);
@@ -553,7 +556,7 @@ const whenTxt=n=>n===0?'this month':n===1?'next month':`in ${n} months`;
 function lgStatus(lg){if(monthsTo(LG[lg].draft)===0)return['Draft month','gd'];if(inSeason(lg))return['In season','g'];const fa=LG[lg].fa;if(S.week>=fa&&S.week<fa+6)return['Free agency','gd'];return['Offseason','']}
 
 /* ---- text fill ---- */
-function fill(s,p,x={}){const r=x.rival||rival(p.courted||p.agent)||S.rivals[0];const c=clients().filter(c=>c.id!==p.id);
+function fill(s,p,x={}){const r0=x.rival||rival(p.courted||p.agent);const r=r0&&!r0.owned?r0:rivalsOut()[0];const c=clients().filter(c=>c.id!==p.id);
  return s.replace(/\{(\w+)\}/g,(m,k)=>({first:first(p),name:p.name,school:p.school||'',home:p.home,homeShort:p.home.split(',')[0],fam:FAM[p.fam][0],famShort:FAM[p.fam][1],sib:p.sib,lg:p.league,rate:LG[p.league].rate*100,
   round:roundTxt(p.league,p.proj),rival:r.boss.replace(/ ".*"/,''),rivalShop:r.n,agency:S.agencyName,cap:cap(),strength:p._str||(p._str=pick(STRENGTHS)),weak:p._wk||(p._wk=pick(WEAKS)),joint:p.joint,team:p.team||'his team',
   ovrWord:p.ovr>=85?'star-level':p.ovr>=75?'starting-caliber':p.ovr>=65?'solid rotation':'depth',client:c.length?c.sort((a,b)=>b.happy-a.happy)[0].name:'my clients'})[k]??m)}
@@ -604,14 +607,14 @@ function answer(i){const iv=S.ui.iv,p=byId(iv.pid),key=iv.cur.key;let you,d,extr
   if(VALS[key]&&!p.known.v.includes(key)&&p.vals.includes(key)&&d>=8&&R()<.5){p.known.v.push(key);extra+=` <span class="gd">(He lit up. ${VALS[key]} clearly matters to him.)</span>`}}
  iv.comfort=clamp(iv.comfort+d,0,100);iv.last={you,react:fill(pick(REACT[bucket(d)]),p)+extra};iv.r++;nextRound()}
 function vibe(c){return c<30?'Cold':c<45?'Skeptical':c<60?'Warming up':c<75?'Comfortable':'Sold'}
-function threshold(p){let t=64;if(p.college&&p.proj===1)t+=6;else if(p.ovr>=80)t+=6;if(p.courted||(p.agent&&p.agent!=='you'))t+=3+Math.round((rival(p.courted||p.agent)?.rep||300)/300);return t}
+function threshold(p){let t=64;if(p.college&&p.proj===1)t+=6;else if(p.ovr>=80)t+=6;{const cr=rival(p.courted||p.agent);if((p.courted||(p.agent&&p.agent!=='you'))&&!(cr&&cr.owned))t+=3+Math.round((cr?.rep||300)/300);}return t}
 function finishIV(){const iv=S.ui.iv,p=byId(iv.pid);const t=threshold(p)-(p.maybe?4:0);let res;
  p.ivYear=S.year;
  if(iv.comfort>=t)res='yes';else if(iv.comfort>=t-18&&!p.maybe)res='maybe';else res='no';
  const line=fill(pick(DECIDE[res]),p);iv.stage='done';iv.res=res;
  if(res==='yes')signClient(p,iv);
  else if(res==='maybe'){p.maybe=Math.round((iv.comfort-(t-18))/2)+4;p.maybeW=absW();S.inbox.push({id:S.uid++,type:'decision',pid:p.id,exp:1e9,fresh:1,c:iv.comfort,t});tl(p,'Interviewed. He wants to think about it.');log(`${p.name} wants to think it over.`,'info')}
- else{p.maybe=0;tl(p,'Interviewed. He passed.');log(`${p.name} turned you down after the interview.`,'bad');if(p.college&&!p.agent)p.agent=p.courted||pick(S.rivals).id}
+ else{p.maybe=0;tl(p,'Interviewed. He passed.');log(`${p.name} turned you down after the interview.`,'bad');if(p.college&&!p.agent)p.agent=p.courted||pick(rivalsOut()).id}
  iv.final=line;renderIV();save()}
 function signClient(p,iv){const was=p.agent;if(was&&rival(was)){rival(was).rep=Math.max(50,rival(was).rep-10);S.rep+=3;log(`You poached ${p.name} from ${rival(was).n}. Their rep drops 10.`,'good')}
  p.agent='you';p.maybe=0;p.happy=clamp(55+Math.round((iv?iv.comfort:60)-60)/2+10,40,90);p.rateMult=1;p.promises=(iv?iv.prom:[]).map(x=>({...x,made:absW(),due:x.k==='endorse'?absW()+26:x.k==='avail'?absW()+52:null}));p.nextM=absW()+ri(4,8);p.lastCall=absW();
@@ -632,14 +635,24 @@ function renderIV(){const iv=S.ui.iv,p=byId(iv.pid);const lv=Math.min(5,Math.flo
 function promTxt(x){return x.k==='round'?`drafted ${x.n===1?'in the first round':'by round '+x.n}`:x.k==='endorse'?'a brand deal within 6 months':x.k==='market'?'paid at least market value on his next deal':'you\'re always there for him'}
 function decisionCall(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid);if(clients().length>=cap()){toast('Roster full.');return}S.inbox=S.inbox.filter(i=>i.id!==iid);startInterview(p.id)}
 function decisionWait(iid){const it=S.inbox.find(i=>i.id===iid);S.inbox=S.inbox.filter(i=>i.id!==iid);resolveMaybe(byId(it.pid),it)}
-function resolveMaybe(p,it){if(!p)return;const ch=clamp((it.c-(it.t-18))/20+.15,.2,.85);if(clients().length<cap()&&R()<ch){signClient(p,{comfort:it.c,prom:[],fx:[]});toast(`${first(p)} called. He's in!`)}else{p.maybe=0;tl(p,'Decided to go elsewhere.');log(`${p.name} decided to sign elsewhere.`,'bad');if(p.college)p.agent=p.courted||pick(S.rivals).id}render();save()}
+function resolveMaybe(p,it){if(!p)return;const ch=clamp((it.c-(it.t-18))/20+.15,.2,.85);if(clients().length<cap()&&R()<ch){signClient(p,{comfort:it.c,prom:[],fx:[]});toast(`${first(p)} called. He's in!`)}else{p.maybe=0;tl(p,'Decided to go elsewhere.');log(`${p.name} decided to sign elsewhere.`,'bad');if(p.college)p.agent=p.courted||pick(rivalsOut()).id}render();save()}
 
 /* ---- client care ---- */
-function callClient(id){const p=byId(id);if(absW()-(p.lastCall||-9)<4){toast('You already talked to him this month.');return}if(!useAction())return;p.lastCall=absW();
- let gain=ri(2,5)+(has(p,'trust')||has(p,'family')?2:0);p.happy=clamp(p.happy+gain,0,100);let rev='';
+const callable=()=>clients().filter(p=>absW()-(p.lastCall||-9)>=4);
+const callAllCost=n=>Math.ceil(n/3);
+function callAll(){let ps=callable();if(!ps.length){toast('You\'ve already talked to everyone this month.');return}
+ const afford=Math.min(ps.length,S.actions*3);if(afford<=0){toast('No actions left. Go to next month.');return}
+ ps=ps.sort((a,b)=>a.happy-b.happy).slice(0,afford);const cost=callAllCost(ps.length);for(let i=0;i<cost;i++)useAction();
+ const rows=ps.map(p=>{const r=doCall(p,true);return`<div class="card" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="g" style="font-size:13px">Trust +${r.gain} → ${p.happy}</span></div><div class="react" style="margin-top:4px">${esc(r.line)}</div>${r.rev?`<div class="msg" style="margin:6px 0 0;font-size:13px">${r.rev}</div>`:''}</div>`}).join('');
+ const left=callable().length;
+ showModal(`<h3>Calling everyone</h3><p class="dim">${ps.length} call${ps.length===1?'':'s'} · ${cost} action${cost===1?'':'s'}${left?` · ${left} still to call (out of actions)`:''}</p>${rows}<div class="choices"><button class="gold" onclick="closeModal()">Done</button></div>`);render();save()}
+function doCall(p,batch){p.lastCall=absW();let gain=ri(2,5)+(has(p,'trust')||has(p,'family')?2:0)-(batch?1:0);gain=Math.max(1,gain);p.happy=clamp(p.happy+gain,0,100);let rev='';
  if(!p.known.per){p.known.per=true;rev=`You've got a read on him now: <b>${PER[p.per].n}</b>.`}else{const v=revealValue(p);if(v)rev=`It clicks: ${fill(VPHRASE[v],p)}.`;else if(!p.known.con){p.known.con=true;rev=`He opens up about something: <b>${CON[p.con]}</b>.`}}
- const k=`call:${p.per}:`;const line=lru(k,CALLS[p.per])[0];markSeen(k+line.i);tl(p,'Check-in call.');
- showModal(`<h3>Calling ${esc(first(p))}</h3><div class="quote">${esc(fill(line.it,p))}</div>${rev?`<div class="msg">${rev}</div>`:''}<p class="dim">Trust +${gain}</p><div class="choices"><button class="gold" onclick="closeModal()">Hang up</button></div>`);render();save()}
+ const k=`call:${p.per}:`;const line=lru(k,CALLS[p.per])[0];markSeen(k+line.i);tl(p,'Check-in call.');return{gain,rev,line:fill(line.it,p)}}
+function callClient(id){const p=byId(id);if(absW()-(p.lastCall||-9)<4){toast('You already talked to him this month.');return}if(!useAction())return;
+ const r=doCall(p,false);const gain=r.gain,rev=r.rev;
+ if(!p.known.per){p.known.per=true;rev=`You've got a read on him now: <b>${PER[p.per].n}</b>.`}else{const v=revealValue(p);if(v)rev=`It clicks: ${fill(VPHRASE[v],p)}.`;else if(!p.known.con){p.known.con=true;rev=`He opens up about something: <b>${CON[p.con]}</b>.`}}
+ showModal(`<h3>Calling ${esc(first(p))}</h3><div class="quote">${esc(r.line)}</div>${rev?`<div class="msg">${rev}</div>`:''}<p class="dim">Trust +${gain}</p><div class="choices"><button class="gold" onclick="closeModal()">Hang up</button></div>`);render();save()}
 function draftPrep(id){const p=byId(id);if(absW()-(p.prepW||-9)<4){toast('One training block per month.');return}if(S.cash<8000){toast('Need $8K.');return}if(!useAction())return;S.cash-=8000;p.prepW=absW();const g=rf(.8,2.6);p.stock+=g;tl(p,'Pre-draft training block.');toast(`Training went well. His stock is climbing.`);log(`${p.name} finished a pre-draft training block (+stock).`,'good');render();save()}
 function settle(p,pr,kept){pr.done=kept?'kept':'broken';if(kept){p.happy=clamp(p.happy+12,0,100);S.rep+=3;S.stats.kept++;tl(p,`Promise KEPT: ${promTxt(pr)}.`);log(`🤝 Promise kept to ${p.name}: ${promTxt(pr)}. +3 rep.`,'good');if(S.stats.kept>=10)unlock('promise10')}
  else{p.happy=clamp(p.happy-20,0,100);S.rep=Math.max(0,S.rep-4);S.stats.broken++;tl(p,`Promise BROKEN: ${promTxt(pr)}.`);log(`💔 Broken promise to ${p.name}: ${promTxt(pr)}. He won't forget. −4 rep.`,'bad')}}
@@ -692,7 +705,7 @@ function renameClient(id){const p=byId(id);showModal(`<h3>Rename ${esc(p.name)}<
 function saveName(id){const p=byId(id);const v=(document.getElementById('rnI').value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!v){toast('Name can\'t be empty.');return}if(v!==p.name){tl(p,`Now goes by ${v} (was ${p.name}).`);p.name=v;S.endorse.forEach(e=>{});}closeModal();render();save()}
 function dropClient(id){const p=byId(id);showModal(`<h3>Release ${esc(p.name)}?</h3><p>You'll lose his commission and endorsement cut, and any promises you made him count as broken.</p><div class="choices"><button class="red" onclick="confirmDrop(${id})">Release him</button><button onclick="closeModal()">Never mind</button></div>`)}
 function confirmDrop(id){const p=byId(id);p.promises.filter(x=>!x.done).forEach(x=>settle(p,x,false));loseClient(p,`You released ${p.name}.`);closeModal();render();save()}
-function loseClient(p,msg){p.agent=R()<.6?pick(S.rivals).id:null;p.rateMult=1;S.endorse=S.endorse.filter(e=>e.pid!==p.id);S.inbox=S.inbox.filter(i=>i.pid!==p.id);tl(p,'Left the agency.');log(msg,'bad')}
+function loseClient(p,msg){p.agent=R()<.6?pick(rivalsOut()).id:null;p.rateMult=1;S.endorse=S.endorse.filter(e=>e.pid!==p.id);S.inbox=S.inbox.filter(i=>i.pid!==p.id);tl(p,'Left the agency.');log(msg,'bad')}
 function gala(){const cost=10000+S.rep*100;if(S.cash<cost){toast(`Need ${money(cost)}.`);return}if(!useAction())return;S.cash-=cost;const g=2+Math.floor(lifestyle()/8)+ri(0,3);S.rep+=g;log(`You worked the room at a charity gala (${money(cost)}). +${g} rep.`,'good');render();save()}
 function sideGig(){if(!useAction())return;const n=S.gigs||0;const base=ri(9,14)*1000+S.rep*40;const g=Math.round(base*Math.pow(.75,n)/100)*100;S.gigs=n+1;S.cash+=g;S.stress=clamp(S.stress+6,0,100);
  const what=pick(['a two-week skills camp for high schoolers','private lessons for a few college hopefuls','a combine-prep clinic','a youth camp at the community center','speed and agility sessions for a travel team']);
@@ -867,7 +880,7 @@ function ownSeason(){const o=S.own;const lg=o.lg;const avg=TEAMS[lg].reduce((a,t
  if(champ){o.titles++;o.value*=1.15;S.rep+=40;unlock('title');txt+=` 🏆 CHAMPIONS! The parade goes down Main Street. Franchise value +15%, +40 rep.`;ownRoster().filter(p=>p.agent==='you').forEach(p=>{p.happy=clamp(p.happy+10,0,100);tl(p,`🏆 Won a title with YOUR team.`)})}
  else if(po){S.rep+=5;o.value*=1.04;txt+=' Made the playoffs. +5 rep.'}else{txt+=' Missed the playoffs.'}
  log(`🏟️ ${txt}`,champ?'money':po?'good':'bad');eventQueue.push({t:`${o.team} Season Recap`,noLog:true,x:`${txt}<br><br>Team strength ${Math.round(st)} (league avg ${Math.round(avg)}).`,c:[{l:'Next season',f:()=>'Back to work.'}]})}
-function ownAgentEvent(){if(!ownCtl()||R()>.18)return;const ps=ownRoster().filter(p=>p.agent&&p.agent!=='you'&&rival(p.agent));if(!ps.length)return;const p=pick(ps),r=rival(p.agent);const ask=Math.round(Math.max(p.salary*1.15,value(p)*1.05)/1e4)*1e4;
+function ownAgentEvent(){if(!ownCtl()||R()>.18)return;const ps=ownRoster().filter(p=>p.agent&&p.agent!=='you'&&rival(p.agent)&&!rival(p.agent).owned);if(!ps.length)return;const p=pick(ps),r=rival(p.agent);const ask=Math.round(Math.max(p.salary*1.15,value(p)*1.05)/1e4)*1e4;
  eventQueue.push({t:'An Agent Is Calling',x:`${r.boss} of ${r.n} says ${p.name} (${p.ovr} OVR) "deserves" a raise to ${money(ask)}/yr. He's making ${money(p.salary)}.`,c:[
   {l:`Pay him (${money(ask)}/yr)`,f:()=>{p.salary=ask;p.years=2;return`Done. ${r.boss} is smug about it.`}},
   {l:'Refuse',f:()=>{if(R()<.45){const t=pick(TEAMS[p.league].filter(x=>x!==S.own.team));p.team=t;return`${p.name} demanded a trade. You moved him to ${t}.`}return`${r.boss} backed down. ${p.name} is sulking, but he's staying.`}}]})}
@@ -903,14 +916,52 @@ const stakeCost=r=>Math.round(buyoutCost(r)*.25/1e5)*1e5;
 const needRep=r=>Math.min(Math.round(r.rep)+100,1000);
 const stakeRep=r=>Math.max(0,Math.round(r.rep)-250);
 const rivalProfit=r=>S.players.filter(p=>p.agent===r.id&&p.team).reduce((a,p)=>a+p.salary*LG[p.league].rate,0)*.4;
-const stakeWk=()=>S.rivals.reduce((a,r)=>a+(r.stake||0)/100*rivalProfit(r)/52,0);
+const stakeWk=()=>S.rivals.reduce((a,r)=>a+(r.owned?0:(r.stake||0)/100*rivalProfit(r)/52),0);
+const subWk=()=>subs().reduce((a,r)=>a+subProfitYr(r)/52,0);
 function buyStake(id){const r=rival(id),c=stakeCost(r);if((r.stake||0)>=75){toast('Buy the rest to take full control.');return}if(S.rep<stakeRep(r)){toast(`They won't sell a stake to anyone under ${stakeRep(r)} rep.`);return}if(S.cash<c){toast('Not enough cash.');return}
  S.cash-=c;r.stake=(r.stake||0)+25;log(`You bought a 25% stake in ${r.n} for ${money(c)}. You now own ${r.stake}%.${r.stake>=50?' As the majority owner, you\'re slowing their growth.':''}`,'money');render();save()}
 function buyout(id){const r=rival(id),c=remainCost(r);if(S.rep<needRep(r)){toast(`You need ${needRep(r)} rep to take full control.`);return}if(S.cash<c){toast('Not enough cash.');return}
- S.cash-=c;const ps=S.players.filter(p=>p.agent===r.id&&!p.college).sort((a,b)=>b.ovr-a.ovr);const room=Math.max(0,cap()-clients().length);ps.slice(0,room).forEach(p=>{p.agent='you';p.happy=50;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);tl(p,'Came over in the buyout.')});ps.slice(room).forEach(p=>p.agent=null);
- const rg=Math.round(r.rep/15);S.rep+=rg;unlock('buyout');log(`TAKEOVER: You bought ${r.stake?'the rest of ':''}${r.n} for ${money(c)}. Kept their top ${Math.min(room,ps.length)} clients; the rest are free agents. +${rg} rep.`,'money');
- const nn=pick(['Blue Chip Athletes','Vanguard Talent','Iron Gate Sports','Kingdom Management','Legacy Sports Partners']);S.rivals=S.rivals.filter(x=>x.id!==id);S.rivals.push({id:'r'+S.uid++,n:nn,boss:pick(FIRST)+' '+pick(LAST),rep:150});
- S.players.forEach(p=>{if(p.courted===id)p.courted=null});render();save()}
+ const pros=S.players.filter(p=>p.agent===r.id&&!p.college).length,col=S.players.filter(p=>p.agent===r.id&&p.college).length,room=Math.max(0,cap()-clients().length);
+ showModal(`<h3>Buy ${esc(r.n)}</h3><p>${money(c)} · ${pros} pro clients${col?` and ${col} college commits`:''} · ${Math.round(r.rep)} rep · ~${money(subProfitYr({...r,owned:true,mgr:null,strat:'balanced'},true))}/yr in profit</p>
+ <div class="choices"><button class="gold" onclick="doBuyout('${id}','keep')"><b>Keep it running as your agency</b><br><span style="font-weight:400">It keeps its name, all ${pros+col} clients and its reputation, and sends you its profits every month. Hire a manager to run it.</span></button>
+ <button onclick="doBuyout('${id}','absorb')"><b>Absorb it into ${esc(S.agencyName)}</b><br><span class="dim">You take their best ${room} client${room===1?'':'s'} (your open roster spots). Everyone else, college commits included, becomes free to recruit.${room===0?' <b class="r">Your roster is full, so you\'d get no clients.</b>':''}</span></button>
+ <button onclick="closeModal()">Not yet</button></div>`)}
+function doBuyout(id,mode){const r=rival(id),c=remainCost(r);if(S.cash<c){toast('Not enough cash.');return}S.cash-=c;const rg=Math.round(r.rep/15);S.rep+=rg;unlock('buyout');
+ if(mode==='keep'){r.owned=true;r.stake=100;r.mgr=null;r.strat='balanced';r.since=absW();r.boss='(no manager)';r.cands=null;
+  log(`TAKEOVER: You bought ${r.n} for ${money(c)} and kept it running as your own agency. Hire a manager to run it. +${rg} rep.`,'money');
+  if(subs().length>=2)unlock('empire2');}
+ else{const ps=S.players.filter(p=>p.agent===r.id&&!p.college).sort((a,b)=>b.ovr-a.ovr);const room=Math.max(0,cap()-clients().length);
+  ps.slice(0,room).forEach(p=>{p.agent='you';p.happy=50;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);tl(p,'Came over in the buyout.')});ps.slice(room).forEach(p=>p.agent=null);
+  S.players.forEach(p=>{if(p.agent===r.id)p.agent=null});
+  log(`TAKEOVER: You absorbed ${r.n} for ${money(c)}. Kept their top ${Math.min(room,ps.length)} clients; everyone else is free to recruit. +${rg} rep.`,'money');
+  S.rivals=S.rivals.filter(x=>x.id!==id)}
+ const used=S.rivals.map(x=>x.n);const nn=pick(['Blue Chip Athletes','Vanguard Talent','Iron Gate Sports','Kingdom Management','Legacy Sports Partners','Northbound Athletes','Summit Talent Group','Paramount Sports'].filter(x=>!used.includes(x)));
+ S.rivals.push({id:'r'+S.uid++,n:nn,boss:pick(FIRST)+' '+pick(LAST),rep:150});log(`A new upstart, ${nn}, has entered the market.`);
+ S.players.forEach(p=>{if(p.courted===id&&mode!=='keep')p.courted=null});closeModal();render();save()}
+
+/* ================= AGENCIES YOU OWN ================= */
+const MGR={vet:{n:'Steady Veteran',sal:15000,grow:1.0,margin:1.1,risk:.01,rec:.45,d:'Twenty years in the business. Reliable, never flashy.'},
+ hungry:{n:'Hungry Up-and-Comer',sal:7000,grow:2.0,margin:.95,risk:.06,rec:.75,d:'Grows the client list fast. Sometimes cuts corners.'},
+ closer:{n:'Big-Name Closer',sal:40000,grow:2.6,margin:1.2,risk:.02,rec:.65,d:'Signs better players and squeezes more out of every deal.'},
+ numbers:{n:'Numbers Guy',sal:12000,grow:.5,margin:1.35,risk:.01,rec:.3,d:'Not a recruiter. Runs a lean, very profitable shop.'}};
+const STRAT={grow:{n:'Grow',g:1.5,m:.7,d:'Spend to sign clients. Less profit now.'},balanced:{n:'Balanced',g:1,m:1,d:'Steady growth and profit.'},cash:{n:'Cash cow',g:.3,m:1.35,d:'Maximize profit. Rep slowly fades.'}};
+function subProfitYr(r,est){const m=r.mgr?MGR[r.mgr.k]:null;const base=rivalProfit(r)*(m?m.margin:.8)*STRAT[r.strat||'balanced'].m;return base-(m?m.sal*12:0)}
+function subWeek(r){const m=r.mgr?MGR[r.mgr.k]:null,st=STRAT[r.strat||'balanced'];
+ if(m){r.rep=clamp(r.rep+(m.grow*st.g-.6+gauss()*.8)*Math.max(.15,1-r.rep/1150),50,1000);const el=S.players.filter(p=>!p.agent&&!p.college&&reqRep(p)<=r.rep&&p.ovr>=56);if(el.length&&R()<m.rec*st.g*.8){const q=pick(el);q.agent=r.id;if(R()<.15)log(`${r.n} (yours) signed ${q.name}.`,'good')}
+  const cs=S.players.filter(p=>p.college&&!p.agent&&p.proj&&reqRep(p)<=r.rep);if(cs.length&&R()<.03*st.g*m.rec)pick(cs).agent=r.id}
+ else{r.rep=clamp(r.rep-1.2,50,1000);S.players.forEach(p=>{if(p.agent===r.id&&R()<.012)p.agent=null})}}
+function subMonth(){subs().forEach(r=>{if(!r.mgr){if(R()<.5)log(`${r.n} has no manager. Clients are drifting away and its rep is slipping.`,'bad');return}
+ const m=MGR[r.mgr.k];if(R()<m.risk){const fine=Math.round(Math.max(25000,rivalProfit(r)*.3)/1000)*1000;eventQueue.push({t:`Trouble at ${r.n}`,x:`Your manager ${esc(r.mgr.name)} got caught promising a college recruit "benefits" to sign. The league is asking questions.`,c:[
+  {l:`Fire ${r.mgr.name.split(' ')[0]}`,f:()=>{r.mgr=null;r.boss='(no manager)';r.rep=Math.max(50,r.rep-20);return`You cut ties. ${r.n} takes a hit, but your name stays clean.`}},
+  {l:`Back your manager (risk a ${money(fine)} fine)`,f:()=>{if(R()<.5){S.cash-=fine;S.rep=Math.max(0,S.rep-5);r.rep=Math.max(50,r.rep-10);return`The league fined you ${money(fine)}. −5 rep.`}return'The story died. Nobody could prove anything.'}}]})}})}
+function hireMenu(id){const r=rival(id);if(!r.cands||r.candW!==absW()){r.candW=absW();r.cands=shuffle(Object.keys(MGR)).slice(0,3).map(k=>({k,name:pick(FIRST)+' '+pick(LAST)}))}
+ showModal(`<h3>Hire a manager for ${esc(r.n)}</h3><p class="dim">Three people want the job this month. The manager decides how fast the agency grows, how much profit it makes, and how much risk it takes on.</p><div class="choices">${r.cands.map((c,i)=>{const m=MGR[c.k];return`<button onclick="hireMgr('${id}',${i})"><b>${esc(c.name)}</b>, ${m.n} <span class="gd">${money(m.sal)}/mo</span><br><span class="dim">${m.d} Growth ${'▮'.repeat(Math.round(m.grow*2))}${'▯'.repeat(6-Math.round(m.grow*2))} · Profit ${'▮'.repeat(Math.round((m.margin-.7)*10))}${'▯'.repeat(Math.max(0,7-Math.round((m.margin-.7)*10)))} · Risk ${m.risk>=.05?'high':'low'}</span></button>`}).join('')}<button onclick="closeModal()">Not now</button></div>`)}
+function hireMgr(id,i){const r=rival(id),c=r.cands[i];r.mgr={k:c.k,name:c.name};r.boss=c.name;r.cands=null;log(`${c.name} (${MGR[c.k].n}) now runs ${r.n} for you.`,'good');closeModal();render();save()}
+function fireMgr(id){const r=rival(id);if(!r.mgr)return;log(`You fired ${r.mgr.name} from ${r.n}.`,'bad');r.mgr=null;r.boss='(no manager)';render();save()}
+function setStrat(id,k){const r=rival(id);r.strat=k;render();save()}
+function promoteClient(pid){const p=byId(pid),r=rival(p.agent);if(clients().length>=cap()){toast('Your roster is full.');return}p.agent='you';p.happy=58;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);p.lastCall=absW();tl(p,`Moved from ${r.n} to ${S.agencyName}.`);log(`${p.name} moved from ${r.n} to your personal client list.`,'good');render();save()}
+function sellSub(id){const r=rival(id);const v=Math.round(buyoutCost(r)*.9/1e5)*1e5;showModal(`<h3>Sell ${esc(r.n)}?</h3><p>A buyer will pay ${money(v)}. It becomes a competitor again.</p><div class="choices"><button class="red" onclick="confirmSellSub('${id}')">Sell it</button><button onclick="closeModal()">Keep it</button></div>`)}
+function confirmSellSub(id){const r=rival(id);const v=Math.round(buyoutCost(r)*.9/1e5)*1e5;S.cash+=v;r.owned=false;r.stake=0;r.mgr=null;r.boss=pick(FIRST)+' '+pick(LAST);log(`You sold ${r.n} for ${money(v)}.`,'money');closeModal();render();save()}
 
 /* ================= DRAMA EVENTS ================= */
 function cl(f){const c=clients().filter(f||(()=>true));return c.length?pick(c):null}
@@ -920,7 +971,7 @@ const EVENTS=[
   {l:`Bail + lawyer (${money(S.staff.lawyer?5e3:bail(p))})`,f:()=>{S.cash-=S.staff.lawyer?5e3:bail(p);S.rep-=2;p.happy=clamp(p.happy+12,0,100);p.mkt=clamp(p.mkt-8,0,100);tl(p,'Arrested. You handled it.');return'Handled quietly. He owes you one.'}},
   {l:`PR damage control (${money(prCost())})`,f:()=>{S.cash-=prCost();S.rep-=S.staff.pr?1:4;p.mkt=clamp(p.mkt-5,0,100);return'Your statement got ahead of the story.'}},
   {l:'Cut him loose',f:()=>{loseClient(p,`You dropped ${p.name} after his arrest.`);S.rep+=2;return'Insiders respect the move. +2 rep.'}}]}},
- ()=>{const p=cl(p=>p.ovr>=65&&!p.college);if(!p)return null;const r=pick(S.rivals);const gift=clamp(Math.round(p.salary*.004/1000)*1000,2000,40000);return{t:'Spotted at Dinner',x:`${p.name} was photographed having dinner with ${r.boss} of ${r.n}.`,c:[
+ ()=>{const p=cl(p=>p.ovr>=65&&!p.college);if(!p)return null;const r=pick(rivalsOut());const gift=clamp(Math.round(p.salary*.004/1000)*1000,2000,40000);return{t:'Spotted at Dinner',x:`${p.name} was photographed having dinner with ${r.boss} of ${r.n}.`,c:[
   {l:`Send a gift (${money(gift)})`,f:()=>{S.cash-=gift;p.happy=clamp(p.happy+10,0,100);return'A handwritten note and a custom watch.'}},
   {l:'Trust him',f:()=>{if(R()*100<p.loyal*.6+p.happy*.6)return'He was just being polite. Your relationship held.';loseClient(p,`${p.name} left for ${r.n}.`);p.agent=r.id;S.rep-=3;return`He's gone to ${r.n}.`}}]}},
  ()=>{const p=cl(p=>p.team&&p.years<=2&&p.ovr>=60);if(!p)return null;const V=value(p),sal=Math.round(V*rf(.78,.88)/1e4)*1e4;return{t:'Lowball Extension',x:`${p.team} offers ${p.name} a 2-year extension at ${money(sal)}/yr. Market is ~${money(V)}.`,c:[
@@ -935,7 +986,7 @@ const EVENTS=[
  ()=>{if(S.rel!=='single'||R()<.6)return null;return{t:'Someone Special',x:'You met someone at a client\'s birthday party.',c:[{l:'Ask them out',f:()=>{S.rel='dating';S.family=60;return'You\'re dating!'}},{l:'Focus on work',f:()=>'The grind comes first.'}]}},
  ()=>{if(S.rel!=='married'||S.family<50||R()<.5)return null;return{t:'Big News',x:'You\'re going to be a parent!',c:[{l:'Best day ever',f:()=>{S.kids++;S.family=clamp(S.family+20,0,100);unlock('family');return'Welcome to the family.'}}]}},
  ()=>{if(S.cash<2e5)return null;return{t:'IRS Audit',x:'The IRS has questions about "client entertainment."',c:[{l:S.staff.lawyer?'Your lawyer handles it':'Fight it yourself',f:()=>{if(S.staff.lawyer||R()<.5)return'You won.';const l=Math.round(S.cash*.08);S.cash-=l;return`You lost ${money(l)}.`}},{l:'Settle (5%)',f:()=>{const l=Math.round(S.cash*.05);S.cash-=l;return`Paid ${money(l)}.`}}]}},
- ()=>{const r=pick(S.rivals);return{t:'Rival Scandal',x:`${r.n} is under investigation for improper payments to college players.`,c:[{l:'Grab the popcorn',f:()=>{r.rep=Math.max(50,r.rep-ri(40,90));S.players.forEach(p=>{if(p.college&&p.agent===r.id&&R()<.5)p.agent=null});return'Some of their college commits just became free again.'}}]}}];
+ ()=>{const r=pick(rivalsOut());return{t:'Rival Scandal',x:`${r.n} is under investigation for improper payments to college players.`,c:[{l:'Grab the popcorn',f:()=>{r.rep=Math.max(50,r.rep-ri(40,90));S.players.forEach(p=>{if(p.college&&p.agent===r.id&&R()<.5)p.agent=null});return'Some of their college commits just became free again.'}}]}}];
 function rollEvents(){if(R()<.35){for(let i=0;i<6;i++){const e=pick(EVENTS)();if(e){eventQueue.push(e);break}}}}
 function showNextEvent(){if(!eventQueue.length){curEvent=null;closeModal();render();return}curEvent=eventQueue.shift();showModal(`<h3>${esc(curEvent.t)}</h3><p>${curEvent.x}</p><div class="choices">${curEvent.c.map((c,i)=>`<button onclick="resolveEvent(${i})">${esc(c.l)}</button>`).join('')}</div>`)}
 function resolveEvent(i){const r=curEvent.c[i].f();if(!curEvent.noLog)log(`${curEvent.t}: ${r}`);save();showModal(`<h3>${esc(curEvent.t)}</h3><p>${esc(r)}</p><div class="choices"><button class="gold" onclick="showNextEvent()">Continue</button></div>`)}
@@ -947,7 +998,7 @@ function advanceMonth(){if(S.over||!document.getElementById('modal').classList.c
  if(S.cash<0){S.debt++;log(`You're in the red (${money(S.cash)}). ${3-S.debt} month${3-S.debt===1?'':'s'} until the bank shuts you down.`,'bad');if(S.debt>=3)return gameOver('bankrupt')}else S.debt=0;
  const nn=MONTHW[monthOf(S.week)];S.inbox.forEach(i=>{if(i.fresh){i.fresh=0;i.exp=absW()+nn-1}});
  S.actions=maxActions();S.rep=Math.min(1000,Math.round(S.rep));S.stats.peak=Math.max(S.stats.peak,S.rep);
- rollEvents();rollEvents();ownAgentEvent();save();render();if(eventQueue.length)showNextEvent()}
+ rollEvents();rollEvents();ownAgentEvent();subMonth();save();render();if(eventQueue.length)showNextEvent()}
 const advanceWeek=advanceMonth;
 function weekTick(){
  LEAGUES.forEach(lg=>{const ps=S.players.filter(p=>p.league===lg);
@@ -961,8 +1012,8 @@ function weekTick(){
  const aw=absW();
  // AI free agency + rivals
  S.players.forEach(p=>{if(p.team||p.college||p.agent==='you')return;if(R()<.05+(p.ovr-45)/400)sign(p,pick(TEAMS[p.league]),Math.max(LG[p.league].min,Math.round(value(p)*rf(.85,1.08)/1e4)*1e4),ri(1,2))});
- S.rivals.forEach(r=>{r.rep=clamp(r.rep+ri(-2,4)*Math.max(.08,1-r.rep/1150)*((r.stake||0)>=50?.4:1),50,1000);const el=S.players.filter(p=>!p.agent&&!p.college&&reqRep(p)<=r.rep&&p.ovr>=56);if(el.length&&R()<.6)pick(el).agent=r.id});
- S.players.forEach(p=>{if(!p.college||p.agent)return;const wk=weeksTo(LG[p.league].draft);if(wk<=16&&R()<(p.courted?.07:.03)*(p.proj&&p.proj<=2?1.5:1)){p.agent=p.courted||pick(S.rivals).id;if(p.sc.watch||p.sc.coach||p.sc.family||p.maybe)log(`${p.name} (${p.school}) signed with ${rival(p.agent).n}.`,'bad')}});
+ S.rivals.forEach(r=>{if(r.owned)return subWeek(r);r.rep=clamp(r.rep+ri(-2,4)*Math.max(.08,1-r.rep/1150)*((r.stake||0)>=50?.4:1),50,1000);const el=S.players.filter(p=>!p.agent&&!p.college&&reqRep(p)<=r.rep&&p.ovr>=56);if(el.length&&R()<.6)pick(el).agent=r.id});
+ S.players.forEach(p=>{if(!p.college||p.agent)return;const wk=weeksTo(LG[p.league].draft);if(wk<=16&&R()<(p.courted?.07:.03)*(p.proj&&p.proj<=2?1.5:1)){p.agent=p.courted||pick(rivalsOut()).id;if(p.sc.watch||p.sc.coach||p.sc.family||p.maybe)log(`${p.name} (${p.school}) signed with ${rival(p.agent).n}.`,'bad')}});
  // clients
  clients().forEach(p=>{
   if(!p.team&&!p.college){p.fa++;if(p.fa>4)p.happy-=2}
@@ -981,7 +1032,7 @@ function weekTick(){
   if(i.type==='decision')resolveMaybe(p,i);if(i.type==='endorse')log(`${i.brand}'s offer for ${p.name} expired.`,'bad');return false});
  S.endorse.forEach(e=>e.wl--);S.endorse=S.endorse.filter(e=>e.wl>0&&byId(e.pid)&&byId(e.pid).agent==='you');
  // money
- const com=commissionWk(),end=endorseWk(),rent=rentWk()+stakeWk()+ownWk(),exp=expensesWk();S.cash+=com+end+rent-exp;S.stats.earned+=com+end;S.mNet=(S.mNet||0)+com+end+rent-exp;
+ const com=commissionWk(),end=endorseWk(),rent=rentWk()+stakeWk()+ownWk()+subWk(),exp=expensesWk();S.cash+=com+end+rent-exp;S.stats.earned+=com+end;S.mNet=(S.mNet||0)+com+end+rent-exp;
  if(S.rel!=='single'){S.family=clamp(S.family-3,0,100);if(S.family<=10){if(S.rel==='married'){const l=Math.round(Math.max(0,S.cash)*.4);S.cash-=l;log(`Divorce. The settlement cost ${money(l)}.`,'bad')}else log('Your partner left.','bad');S.rel='single';S.family=50}}
  if(S.burnout>0)S.burnout--;S.stress=clamp(S.stress-6-S.staff.assistant*4-Math.floor(lifestyle()/20),0,100);if(S.stress>=95){S.burnout=4;S.stress=60;log('BURNOUT. You only get 2 actions next month.','bad')}
  S.week++;if(S.week>52){S.week=1;S.year++;if(S.own)S.own.value*=1.05;let g=0;clients().forEach(p=>{g+=clamp(Math.round((p.ovr-58)/4),0,10)+(p.happy>=75?3:p.happy>=50?1:0)});g+=Math.max(0,S.stats.kept-(S.stats.keptY||0))*2;S.stats.keptY=S.stats.kept;S.rep+=g;log(`— Happy New Year ${S.year}. Industry year-end review: your client list earned you +${g} rep. —`,'good')}
@@ -1049,7 +1100,7 @@ function overScreen(){return`<div class="title-screen"><h1><img class="logo" sty
  <div class="kv"><span>Clients drafted</span><b>${S.stats.drafted}</b></div><div class="kv"><span>Promises kept / broken</span><b>${S.stats.kept} / ${S.stats.broken}</b></div><div class="kv"><span>MVP clients</span><b>${S.stats.mvps}</b></div><div class="kv"><span>Contract value negotiated</span><b>${money(S.stats.total)}</b></div>
  <div style="margin-top:10px">${Object.keys(S.ach).map(k=>`<span class="ach on">🏅 ${ACH[k]}</span>`).join('')}</div>
  <button class="gold" style="width:100%;margin-top:14px;padding:12px" onclick="try{localStorage.removeItem(SAVE)}catch(e){};S=null;render()">New Career</button></div></div>`}
-function hqTab(){const nt=nextTier(S.rep),pt=tierRow(S.rep)[0];const prog=nt?(S.rep-pt)/(nt[0]-pt)*100:100;const cs=clients();const m=S.mvps[S.year]||{};const net=commissionWk()+endorseWk()+rentWk()+stakeWk()+ownWk()-expensesWk();
+function hqTab(){const nt=nextTier(S.rep),pt=tierRow(S.rep)[0];const prog=nt?(S.rep-pt)/(nt[0]-pt)*100:100;const cs=clients();const m=S.mvps[S.year]||{};const net=commissionWk()+endorseWk()+rentWk()+stakeWk()+ownWk()+subWk()-expensesWk();
  const drafts=LEAGUES.map(l=>[l,monthsTo(LG[l].draft)]).sort((a,b)=>a[1]-b[1]);
  return`${cs.length===0?`<div class="card" style="border-color:var(--gold);margin-bottom:14px"><h3 class="gd">How this works</h3><p class="dim">You can only carry <b>${cap()}</b> clients right now, so choose carefully. Open <b>Recruiting</b> and scout a college prospect: watch him play, talk to his coach, or meet his family to learn what he values. Then sit him down for an <b>interview</b>. Every player is different. Read him, say the right things, and don't make promises you can't keep.</p></div>`:''}
  <div class="grid g4"><div class="card"><div class="dim">Cash</div><div class="big ${S.cash<0?'r':'g'}">${money(S.cash)}</div><div class="dim">Last month <span class="${(S.last.net||0)>=0?'g':'r'}">${(S.last.net||0)>=0?'+':''}${money(S.last.net||0)}</span></div></div>
@@ -1058,7 +1109,7 @@ function hqTab(){const nt=nextTier(S.rep),pt=tierRow(S.rep)[0];const prog=nt?(S.
  <div class="card"><div class="dim">Next draft</div><div class="big">${lgTag(drafts[0][0])} ${drafts[0][1]===0?'This month':MONTHS[monthOf(LG[drafts[0][0]].draft)]}</div><div class="dim" style="font-size:12px">${drafts.slice(1).map(([l,w])=>`${l} ${MONTHS[monthOf(LG[l].draft)]}`).join(' · ')}</div></div></div>
  ${cs.length?`<div class="card section"><h2>Your People</h2>${cs.map(p=>`<div class="kv"><span>${lgTag(p.league)} <b>${esc(p.name)}</b> <span class="dim">${p.college?esc(p.school):p.team||'Free agent'}</span></span><span>${trustBar(p.happy)}</span></div>`).join('')}</div>`:''}
  <div class="grid g2 section"><div class="card"><h2>Monthly Ledger</h2>
- <div class="kv"><span>Contract commissions</span><b class="g">+${money(mo(commissionWk()))}</b></div><div class="kv"><span>Endorsement cuts (15%)</span><b class="g">+${money(mo(endorseWk()))}</b></div><div class="kv"><span>Property income</span><b class="g">+${money(mo(rentWk()))}</b></div>${S.own?`<div class="kv"><span>Team ownership (${S.own.stake}%)</span><b class="${ownWk()>=0?'g':'r'}">${ownWk()>=0?'+':''}${money(mo(ownWk()))}</b></div>`:''}${stakeWk()?`<div class="kv"><span>Agency stake dividends</span><b class="g">+${money(mo(stakeWk()))}</b></div>`:''}<div class="kv"><span>Expenses</span><b class="r">−${money(mo(expensesWk()))}</b></div>
+ <div class="kv"><span>Contract commissions</span><b class="g">+${money(mo(commissionWk()))}</b></div><div class="kv"><span>Endorsement cuts (15%)</span><b class="g">+${money(mo(endorseWk()))}</b></div><div class="kv"><span>Property income</span><b class="g">+${money(mo(rentWk()))}</b></div>${S.own?`<div class="kv"><span>Team ownership (${S.own.stake}%)</span><b class="${ownWk()>=0?'g':'r'}">${ownWk()>=0?'+':''}${money(mo(ownWk()))}</b></div>`:''}${subs().length?`<div class="kv"><span>Your agencies (${subs().length})</span><b class="${subWk()>=0?'g':'r'}">${subWk()>=0?'+':''}${money(mo(subWk()))}</b></div>`:''}${stakeWk()?`<div class="kv"><span>Agency stake dividends</span><b class="g">+${money(mo(stakeWk()))}</b></div>`:''}<div class="kv"><span>Expenses</span><b class="r">−${money(mo(expensesWk()))}</b></div>
  <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Projected net / month</span><b class="${net>=0?'g':'r'}">${money(mo(net))}</b></div>
  <h2 style="margin-top:16px">Personal</h2><div class="kv"><span>Stress</span><b>${S.stress}%${S.burnout?' · BURNED OUT':''}</b></div><div class="bar"><i style="width:${S.stress}%;background:${S.stress>75?'var(--red)':'var(--orange)'}"></i></div>
  <div class="row" style="margin-top:10px"><button onclick="rest()">Take time off</button>${S.rel!=='single'?'<button onclick="familyTime()">Family time</button>':''}<button onclick="sideGig()">Run a clinic (~${money(Math.round((11500+S.rep*40)*Math.pow(.75,S.gigs||0)/1000)*1000)})</button><button onclick="gala()">Work a gala (${money(10000+S.rep*100)})</button></div></div>
@@ -1071,7 +1122,7 @@ const newsRow=l=>`<div class="n-${l.type}"><span class="w">W${l.w} '${String(l.y
 function newsTab(){return`<div class="card"><h2>News Wire</h2><div class="news" style="max-height:none">${S.log.map(newsRow).join('')}</div></div>`}
 function chips(p){return`${p.known.per?`<span class="pill gd">${PER[p.per].n}</span>`:'<span class="pill">Personality ?</span>'}${p.vals.map(v=>p.known.v.includes(v)?`<span class="pill g">${VALS[v]}</span>`:'<span class="pill">Value ?</span>').join('')}${p.known.con?`<span class="pill r">${CON[p.con]}</span>`:''}`}
 function clientsTab(){const cs=clients().sort((a,b)=>value(b)-value(a));const slots=Math.max(0,cap()-cs.length);
- return`<p class="dim" style="margin-bottom:12px">${tier(S.rep)} agents can carry ${cap()} clients. Keep trust high: call them, answer when they reach out, and keep your word.</p><div class="grid g3">${cs.map(p=>{const en=S.endorse.filter(e=>e.pid===p.id);const cut=p.salary*LG[p.league].rate*p.rateMult+en.reduce((a,e)=>a+e.annual*.15,0);const open=p.promises.filter(x=>!x.done);
+ return`<div class="row" style="justify-content:space-between;margin-bottom:12px;gap:10px"><p class="dim" style="flex:1;min-width:220px">${tier(S.rep)} agents can carry ${cap()} clients. Keep trust high: call them, answer when they reach out, and keep your word.</p>${cs.length>1?(()=>{const n=callable().length;return`<button class="${n?'gold':''}" ${n?'':'disabled'} onclick="callAll()">📞 Call everyone${n?` (${n} · ${callAllCost(n)} action${callAllCost(n)===1?'':'s'})`:': all called this month'}</button>`})():''}</div><div class="grid g3">${cs.map(p=>{const en=S.endorse.filter(e=>e.pid===p.id);const cut=p.salary*LG[p.league].rate*p.rateMult+en.reduce((a,e)=>a+e.annual*.15,0);const open=p.promises.filter(x=>!x.done);
  return`<div class="card ${p.franchise?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${p.franchise?'⭐ ':''}${esc(p.name)}</h3>${ovrTag(p.ovr)}</div><div class="dim" style="font-size:13px">${lgTag(p.league)} ${p.pos} · ${p.age} · ${esc(p.home)}</div>
  <div style="margin:8px 0">${trustBar(p.happy)} ${potPill(p)}${p.trainer?` <span class="pill g">🏋️ Lv${TRAINERS[p.trainer].lv} ${TRAINERS[p.trainer].n}</span>`:''}</div><div class="row">${chips(p)}</div>
  <div class="kv" style="margin-top:8px"><span>${p.college?'College':'Team'}</span><b>${p.college?esc(p.school)+' · '+projTxt(p):p.team?`${p.team} · ${money(p.salary)} × ${p.years}y`:'<span class="r">Free agent</span>'}</b></div>
@@ -1102,7 +1153,7 @@ function recruitTab(){const full=clients().length>=cap();const lgF=S.ui.lg;
  <div class="row" style="margin:6px 0"><span class="pill gd">Proj. ${projTxt(p)}</span>${p.stock>2?'<span class="pill g">Rising</span>':p.stock<-2?'<span class="pill r">Falling</span>':''}${p.courted&&!taken?`<span class="pill r">Courted by ${esc(rival(p.courted)?.n||'rival')}</span>`:''}${p.referral?`<span class="pill g">Referred by ${esc(p.referral.split(' ')[0])}</span>`:''}${potPill(p)}${p.newY&&absW()-p.newY<13?'<span class="pill g">NEW</span>':''}</div>
  <p style="font-size:13px">${STORIES[p.story]}</p><div class="row" style="margin:6px 0">${chips(p)}</div>
  <div class="dim" style="font-size:12px">Draft ${whenTxt(wk)} · Needs ${reqRep(p)} rep</div>
- ${taken?`<div class="msg" style="font-size:12px">Signed with ${esc(rival(p.agent)?.n||'another agency')}.</div>`:p.agent==='you'?'<div class="msg" style="font-size:12px">Your client.</div>':`<div class="row" style="margin-top:8px"><button class="sm" ${p.sc.watch?'disabled':''} onclick="scout(${p.id},'watch')">Watch him play</button><button class="sm" ${p.sc.coach?'disabled':''} onclick="scout(${p.id},'coach')">Talk to coach</button><button class="sm" ${p.sc.family?'disabled':''} onclick="scout(${p.id},'family')">Meet family</button></div>
+ ${taken?`<div class="msg" style="font-size:12px">Signed with ${esc(rival(p.agent)?.n||'another agency')}${rival(p.agent)?.owned?' (your agency)':''}.</div>`:p.agent==='you'?'<div class="msg" style="font-size:12px">Your client.</div>':`<div class="row" style="margin-top:8px"><button class="sm" ${p.sc.watch?'disabled':''} onclick="scout(${p.id},'watch')">Watch him play</button><button class="sm" ${p.sc.coach?'disabled':''} onclick="scout(${p.id},'coach')">Talk to coach</button><button class="sm" ${p.sc.family?'disabled':''} onclick="scout(${p.id},'family')">Meet family</button></div>
  <button class="sm ${why?'':'gold'}" style="margin-top:6px;width:100%" ${why?'disabled':''} onclick="startInterview(${p.id})">${why||(p.maybe?'Follow-up interview':'Interview')}</button>`}</div>`}).join('')||'<p class="dim">No prospects match.</p>'}</div>
  <h2 class="section">Pro Players Open to Talk</h2><p class="dim" style="margin-bottom:8px">Unsigned free agents and rival clients who'll take your meeting at your rep level.</p>
  <div class="pros">${pros.map(p=>{const why=canRecruit(p);return`<div class="card ${p.franchise?'owned':''}"><div class="row" style="justify-content:space-between"><h3>${p.franchise?'⭐ ':''}${esc(p.name)}</h3>${ovrTag(p.ovr)}</div>
@@ -1125,7 +1176,17 @@ function lifeTab(){const ls=lifestyle();const M=x=>money(mo(x));
  <h2 class="section">Staff</h2><div class="grid g3">${Object.entries(STAFF).map(([k,v])=>`<div class="card ${S.staff[k]?'owned':''}"><h3>${v.n} <span class="pill">${S.staff[k]}/${v.max}</span></h3><p class="dim">${v.d}</p><div class="kv"><span>Salary</span><b>${M(v.wk)}/mo each</b></div><div class="row" style="margin-top:8px"><button class="sm gold" ${S.staff[k]>=v.max?'disabled':''} onclick="hire('${k}',1)">Hire</button><button class="sm" ${S.staff[k]?'':'disabled'} onclick="hire('${k}',-1)">Let go</button></div></div>`).join('')}</div>
  <h2 class="section">Personal Life</h2><div class="card"><div class="kv"><span>Relationship</span><b>${S.rel==='single'?'Single':S.rel==='dating'?'Dating':'Married'}${S.kids?` · ${S.kids} kid${S.kids>1?'s':''}`:''}</b></div>${S.rel!=='single'?`<div class="kv"><span>Family happiness</span><b>${S.family}%</b></div><div class="bar"><i style="width:${S.family}%;background:var(--green)"></i></div><p class="dim" style="font-size:12px;margin-top:4px">Drops about 13% a month.</p>`:''}
  <div class="row" style="margin-top:10px"><button onclick="rest()">Take time off</button>${S.rel!=='single'?'<button onclick="familyTime()">Family time</button>':''}${S.rel==='dating'?`<button class="gold" onclick="propose()">Propose (${money(Math.max(60e3,lifestyle()*8e3))})</button>`:''}<div class="grow"></div><button class="red" onclick="retire()">Retire & see legacy</button></div></div>`}
-function rivalsTab(){return`<p class="dim" style="margin-bottom:12px">Buy rival agencies whole, or a 25% stake at a time. Stakes pay you a share of their commissions every month. Owning 50% or more slows their growth, and poaching their clients cuts their rep (and their price).</p><div class="grid g3">${S.rivals.map(r=>{const ps=S.players.filter(p=>p.agent===r.id).sort((a,b)=>b.ovr-a.ovr);const st=r.stake||0,full=remainCost(r),sc=stakeCost(r),nr=needRep(r),sr=stakeRep(r);const div=st/100*rivalProfit(r);
+function subsSection(){const ss=subs();if(!ss.length)return'';const room=cap()-clients().length;
+ return`<h2>Your Agencies</h2><div class="grid g2" style="margin-bottom:8px">${ss.map(r=>{const ps=S.players.filter(p=>p.agent===r.id).sort((a,b)=>b.ovr-a.ovr);const pro=ps.filter(p=>!p.college),col=ps.filter(p=>p.college);const pf=subProfitYr(r);const m=r.mgr?MGR[r.mgr.k]:null;
+ return`<div class="card owned"><div class="row" style="justify-content:space-between"><h3>${esc(r.n)}</h3><span class="pill gd">You own it</span></div>
+ <div class="kv"><span>Rep</span><b>${Math.round(r.rep)} · ${tier(r.rep)}</b></div><div class="kv"><span>Clients</span><b>${pro.length} pros${col.length?` · ${col.length} college`:''}</b></div>
+ <div class="kv"><span>Profit to you</span><b class="${pf>=0?'g':'r'}">${money(pf/12)}/mo</b></div><div class="kv"><span>Value</span><b>${money(buyoutCost(r)*.9)}</b></div>
+ <div class="kv"><span>Manager</span><b>${m?`${esc(r.mgr.name)} · ${m.n} (${money(m.sal)}/mo)`:'<span class="r">Nobody. It\'s slipping.</span>'}</b></div>
+ <div class="row" style="margin:8px 0"><span class="dim" style="font-size:12px">Strategy:</span>${Object.entries(STRAT).map(([k,v])=>`<button class="sm ${(r.strat||'balanced')===k?'gold':''}" title="${v.d}" onclick="setStrat('${r.id}','${k}')">${v.n}</button>`).join('')}</div>
+ <div class="dim" style="font-size:12px;margin-bottom:6px">${STRAT[r.strat||'balanced'].d}</div>
+ <div style="margin:6px 0">${pro.slice(0,5).map(p=>`<div class="kv" style="font-size:12px;align-items:center"><span>${lgTag(p.league)} ${esc(p.name)} ${ovrTag(p.ovr)}</span>${room>0?`<button class="sm" onclick="promoteClient(${p.id})">Move to my list</button>`:''}</div>`).join('')}</div>
+ <div class="row"><button class="sm gold" onclick="hireMenu('${r.id}')">${m?'Replace manager':'Hire a manager'}</button>${m?`<button class="sm" onclick="fireMgr('${r.id}')">Fire manager</button>`:''}<button class="sm red" onclick="sellSub('${r.id}')">Sell agency</button></div></div>`}).join('')}</div>`}
+function rivalsTab(){return`<p class="dim" style="margin-bottom:12px">Buy rival agencies whole, or a 25% stake at a time. Stakes pay you a share of their commissions every month. Owning 50% or more slows their growth, and poaching their clients cuts their rep (and their price).</p>${subsSection()}<h2 class="section">Competitors</h2><div class="grid g3">${rivalsOut().map(r=>{const ps=S.players.filter(p=>p.agent===r.id).sort((a,b)=>b.ovr-a.ovr);const st=r.stake||0,full=remainCost(r),sc=stakeCost(r),nr=needRep(r),sr=stakeRep(r);const div=st/100*rivalProfit(r);
  return`<div class="card ${st?'owned':''}"><h3 class="gd">${esc(r.n)}</h3><p class="dim">Run by ${esc(r.boss)}</p><div class="kv"><span>Rep</span><b>${Math.round(r.rep)} · ${tier(r.rep)}</b></div><div class="kv"><span>Clients</span><b>${ps.length}</b></div><div class="kv"><span>Full value</span><b>${money(buyoutCost(r))}</b></div>
  <div class="kv"><span>Your stake</span><b class="${st?'gd':''}">${st}%${st?` · ${money(div)}/yr`:''}</b></div>${st?`<div class="bar"><i style="width:${st}%"></i></div>`:''}
  <div style="margin:8px 0">${ps.slice(0,4).map(p=>`<div class="kv" style="font-size:12px"><span>${lgTag(p.league)} ${esc(p.name)}</span>${ovrTag(p.ovr)}</div>`).join('')}</div>
@@ -1134,7 +1195,7 @@ function rivalsTab(){return`<p class="dim" style="margin-bottom:12px">Buy rival 
 
 
 /* expose handlers */
-Object.assign(window,{newGame,render,load,setTab,setUI,advanceWeek,advanceMonth,scout,startInterview,chooseSetting,answer,decisionCall,decisionWait,callClient,draftPrep,dropClient,confirmDrop,openMoment,resolveMoment,openProfile,openShop,startNeg,openExt,negYears,negCounter,negLeak,negWalk,negAccept,endorseAccept,endorseCounter,endorseDecline,buyout,buyStake,renameClient,saveName,openTraining,setTrainer,startENeg,openTeamTalk,teamAct,openFA,faPush,faWar,faSign,buyTeamStake,sellTeam,confirmSellTeam,ownFacilities,ownCoach,ownSign,ownRelease,ownClientDeal,sideGig,showNextEvent,resolveEvent,gala,rest,familyTime,propose,retire,gameOver,buyHome,buyVeh,sellVeh,buyProp,sellProp,setOffice,hire,closeModal});
+Object.assign(window,{newGame,render,load,setTab,setUI,advanceWeek,advanceMonth,scout,startInterview,chooseSetting,answer,decisionCall,decisionWait,callClient,draftPrep,dropClient,confirmDrop,openMoment,resolveMoment,openProfile,openShop,startNeg,openExt,negYears,negCounter,negLeak,negWalk,negAccept,endorseAccept,endorseCounter,endorseDecline,callAll,buyout,doBuyout,hireMenu,hireMgr,fireMgr,setStrat,promoteClient,sellSub,confirmSellSub,buyStake,renameClient,saveName,openTraining,setTrainer,startENeg,openTeamTalk,teamAct,openFA,faPush,faWar,faSign,buyTeamStake,sellTeam,confirmSellTeam,ownFacilities,ownCoach,ownSign,ownRelease,ownClientDeal,sideGig,showNextEvent,resolveEvent,gala,rest,familyTime,propose,retire,gameOver,buyHome,buyVeh,sellVeh,buyProp,sellProp,setOffice,hire,closeModal});
 Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v}});Object.defineProperty(window,'SAVE',{get:()=>SAVE});
 
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!curEvent&&!(S&&(S.ui.neg||S.ui.iv)))closeModal()});
