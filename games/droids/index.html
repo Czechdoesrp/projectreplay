@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Droidex — Droid Tycoon Collection Tracker</title>
+<meta name="claude:search" content="A fan-made Droidex for Fortnite's Star Wars Droid Tycoon mode. Browse every droid by rarity and class, see each droid's credits-per-second and fusion recipe, and check off the ones you own. Dark holo-terminal look with a collection progress bar, search, filters and a shareable collection code. Also: droid list, collection tracker, checklist, pokedex-style catalog.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: scrappy, loud, salvaged-metal arcade
+   IDEA: a beat-up droid shop terminal under a Coruscant sunset
+   PICTURE: the logo up top, droid cards as riveted metal plates
+   COLOUR+TYPE: dusk purple + magenta sky, scratched steel, orange glow text, blue neon strips; Russo One + Chakra Petch
+   LAYOUT: logo hero, sticky control rail, tiered card grids */
+:root{
+  --bg:#0c0712; --sky1:#2a1238; --sky2:#5a2350; --sunset:#e0705a;
+  --panel:#1a1420; --panel2:#241c2c; --line:#3a3040; --line2:#55495e;
+  --steel1:#d9d6d2; --steel2:#8f8a88; --steel3:#4b4648;
+  --txt:#efe9e4; --dim:#a497a8; --holo:#3fb8ff; --amber:#ff9a2e; --orange:#ff7a12;
+  --common:#b8b2ae; --rare:#3fb8ff; --epic:#c46bff; --legendary:#ff9a2e; --mythic:#ff4560; --iconic:#ffd23f;
+  --gold:#f5c542; --diamond:#8be9ff; --beskar:#b9c3cf;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{color:var(--txt);font-family:'Chakra Petch',sans-serif;font-size:16px;min-height:100vh;overflow-x:clip;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%,rgba(224,112,90,.35),transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 5%,rgba(150,50,120,.35),transparent 75%),
+    linear-gradient(180deg,var(--sky2) 0,var(--sky1) 340px,var(--bg) 760px);
+  background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+body>*{position:relative;z-index:1}
+button{font-family:inherit;cursor:pointer}
+
+header{padding:30px 24px 22px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:0 auto}
+.brand{display:flex;flex-direction:column;align-items:flex-start}
+.logo{display:block;width:clamp(280px,46vw,600px);height:auto;filter:drop-shadow(0 10px 30px rgba(255,122,18,.35)) drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.brand h1{display:none}
+.brand p{font-family:'Russo One',sans-serif;color:var(--holo);letter-spacing:.28em;text-transform:uppercase;font-size:14px;margin:4px 0 0 clamp(12px,3vw,48px);text-shadow:0 0 12px rgba(63,184,255,.6)}
+
+/* metal plate mixin-ish */
+.plate{background:linear-gradient(180deg,#3a3436,#221d21 60%,#1a1519);border:1px solid #5d5558;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.45)}
+.progress-wrap{min-width:280px;flex:1;max-width:460px;padding:16px 18px 14px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.prog-top{display:flex;justify-content:space-between;font-family:'Russo One';font-size:12px;letter-spacing:.14em;color:var(--steel2);margin-bottom:8px}
+.prog-top b{color:var(--amber);font-size:17px;text-shadow:0 0 10px rgba(255,122,18,.7)}
+.bar{height:12px;background:#0f0b12;border:1px solid #000;box-shadow:inset 0 0 6px #000;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffc061);box-shadow:0 0 12px var(--orange);transition:width .4s}
+.mini-stats{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.mini-stats span b{color:var(--txt)}
+
+.controls{max-width:1400px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg,rgba(28,22,32,.97),rgba(16,12,20,.97));border-top:1px solid #5d5558;border-bottom:1px solid #000;box-shadow:0 2px 0 rgba(63,184,255,.55),0 8px 24px rgba(0,0,0,.5)}
+.search{flex:1;min-width:200px;background:#0f0b12;border:1px solid var(--line2);color:var(--txt);padding:10px 14px;font-family:inherit;font-size:16px;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.search:focus{border-color:var(--holo);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 0 2px rgba(63,184,255,.25)}
+.seg{display:flex;border:1px solid #000;overflow:hidden;box-shadow:0 0 0 1px #5d5558}
+.seg button{background:linear-gradient(180deg,#3a3436,#241f23);color:var(--steel2);border:0;padding:10px 13px;font-size:14px;font-weight:700;letter-spacing:.05em;border-right:1px solid #000;min-height:42px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:linear-gradient(180deg,#4a2a14,#2a1508);color:var(--amber);text-shadow:0 0 8px rgba(255,122,18,.7);box-shadow:inset 0 -3px 0 var(--orange)}
+select{background:linear-gradient(180deg,#3a3436,#241f23);color:var(--txt);border:1px solid #5d5558;padding:10px;font-family:inherit;font-size:15px;min-height:42px}
+
+.variant-tabs{max-width:1400px;margin:0 auto;padding:18px 24px 0;display:flex;gap:6px;flex-wrap:wrap}
+.vtab{background:linear-gradient(180deg,#332d31,#1e191d);border:1px solid #5d5558;color:var(--steel2);padding:9px 16px;font-family:'Russo One';font-size:12px;letter-spacing:.14em;display:flex;gap:8px;align-items:center;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+.vtab .dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor}
+.vtab.on{color:var(--txt);border-color:var(--holo);box-shadow:inset 0 -3px 0 var(--holo),0 0 14px -2px var(--holo)}
+.vtab small{font-family:'Chakra Petch';color:var(--dim);font-size:13px;letter-spacing:0}
+
+main{max-width:1400px;margin:0 auto;padding:10px 24px 60px}
+.tier{margin-top:30px}
+.tier-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tier-head h2{font-family:'Russo One';font-size:20px;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 14px currentColor}
+.tier-head .ln{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,currentColor,transparent);box-shadow:0 0 8px currentColor;opacity:.7}
+.tier-head .ct{font-size:14px;color:var(--dim);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+
+.card{position:relative;padding:14px 10px 12px;text-align:center;cursor:pointer;transition:transform .12s,filter .12s;
+  background:linear-gradient(170deg,#4a4346 0%,#2b2528 45%,#1c171a 100%);
+  border:1px solid #625a5d;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.5);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.card::before{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.card::after{content:"";position:absolute;top:6px;left:18px;width:5px;height:5px;border-radius:50%;background:#1a1518;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),calc(100% + 0px) 0 0 0 transparent}
+.card:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.card .icon{width:66px;height:66px;margin:4px auto 8px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 28%,#0c0a0d) 0,#0c0a0d 72%);border:2px solid #5d5558;box-shadow:inset 0 0 10px #000}
+.card .icon svg{width:40px;height:40px;stroke:var(--rc);fill:none;stroke-width:1.9;filter:drop-shadow(0 0 4px var(--rc))}
+.card .nm{font-family:'Russo One';font-size:15px;line-height:1.1;min-height:36px;display:flex;align-items:center;justify-content:center;color:var(--steel1);text-shadow:0 1px 0 #000}
+.card .meta{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-top:2px;font-weight:600}
+.card .cps{font-family:'Russo One';font-size:14px;color:var(--amber);margin-top:6px;text-shadow:0 0 8px rgba(255,122,18,.6)}
+.card .pips{display:flex;gap:4px;justify-content:center;margin:8px 0 6px}
+.pip{width:10px;height:10px;border-radius:2px;border:1px solid #6a6164;background:#120e11}
+.pip.has{border-color:transparent;box-shadow:0 0 5px rgba(255,255,255,.35)}
+.card.locked{filter:grayscale(.85) brightness(.55)}
+.card.locked:hover{filter:grayscale(.5) brightness(.8)}
+.card.owned .own-tag{display:block}
+.own-tag{display:none;position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--orange);color:#1a0a00;font-size:12px;font-weight:900;line-height:20px;box-shadow:0 0 10px var(--orange)}
+.card.unknown{cursor:default;background:repeating-linear-gradient(135deg,#221c20 0 10px,#1a1519 10px 20px)}
+.card.unknown:hover{transform:none;filter:none}
+.v-gold .card.owned{box-shadow:inset 0 0 26px -6px var(--gold),0 6px 16px rgba(0,0,0,.5)}
+.v-diamond .card.owned{box-shadow:inset 0 0 26px -6px var(--diamond),0 6px 16px rgba(0,0,0,.5)}
+.v-rainbow .card.owned{box-shadow:inset 0 0 26px -6px #ff6bd5,0 6px 16px rgba(0,0,0,.5)}
+.v-beskar .card.owned{box-shadow:inset 0 0 26px -6px var(--beskar),0 6px 16px rgba(0,0,0,.5)}
+.empty{color:var(--dim);text-align:center;padding:60px 0;font-size:18px}
+
+.overlay{position:fixed;inset:0;background:rgba(10,4,14,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay.open{display:flex}
+.detail{width:min(520px,100%);background:linear-gradient(175deg,#3a3336,#1e191c 40%,#171215);border:1px solid #6a6164;box-shadow:0 0 0 1px #000,0 0 40px -8px var(--rc),0 20px 60px rgba(0,0,0,.6);position:relative;max-height:92vh;overflow:auto;
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.d-head{padding:22px 22px 16px;display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--holo);box-shadow:0 2px 10px -4px var(--holo)}
+.d-head .icon{width:86px;height:86px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 30%,#0c0a0d),#0c0a0d 72%);border:2px solid #6a6164;box-shadow:inset 0 0 12px #000}
+.d-head .icon svg{width:52px;height:52px;stroke:var(--rc);fill:none;stroke-width:1.9;filter:drop-shadow(0 0 5px var(--rc))}
+.d-head h3{font-family:'Russo One';font-size:26px;letter-spacing:.04em;color:var(--steel1);text-shadow:0 2px 0 #000}
+.badge{display:inline-block;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-top:6px;margin-right:4px}
+.close{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--dim);font-size:28px;line-height:1;min-width:44px;min-height:44px}
+.close:hover{color:var(--amber)}
+.d-body{padding:18px 22px 24px}
+.d-label{font-family:'Russo One';font-size:12px;letter-spacing:.2em;color:var(--holo);margin-bottom:10px;text-transform:uppercase}
+.vrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;background:#120e11;border:1px solid #3e363a;margin-bottom:6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.vrow .vn{display:flex;align-items:center;gap:8px;font-weight:700}
+.vrow .vn .dot{width:12px;height:12px;border-radius:50%}
+.vrow .vc{font-family:'Russo One';font-size:14px;color:var(--amber);text-shadow:0 0 8px rgba(255,122,18,.5)}
+.tog{border:1px solid #5d5558;background:linear-gradient(180deg,#3a3436,#241f23);color:var(--steel2);padding:8px 12px;font-weight:700;font-size:13px;min-width:96px;min-height:38px}
+.tog.on{background:linear-gradient(180deg,#ff9a2e,#e0600a);color:#1a0a00;border-color:#ffb057;box-shadow:0 0 12px rgba(255,122,18,.6)}
+.perk{background:#120e11;border-left:3px solid var(--rc);padding:12px 14px;margin-bottom:16px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.perk b{color:var(--rc)}
+.note{font-size:14px;color:var(--dim);margin-top:12px;line-height:1.45}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,#3a3436,#241f23);border:1px solid #5d5558;color:var(--txt);padding:10px 14px;font-weight:700;font-size:14px;min-height:42px}
+.btn:hover{border-color:var(--orange);color:var(--amber)}
+footer{max-width:1400px;margin:0 auto;padding:20px 24px 40px;color:var(--dim);font-size:13px;border-top:2px solid var(--holo);box-shadow:0 -2px 10px -6px var(--holo);line-height:1.5}
+.modal-txt{width:100%;min-height:120px;background:#0f0b12;color:var(--txt);border:1px solid var(--line2);font-family:monospace;font-size:12px;padding:10px;margin:10px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e191c;border:1px solid var(--orange);color:var(--amber);padding:10px 18px;transition:transform .25s;z-index:30;font-weight:700;box-shadow:0 0 16px rgba(255,122,18,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.ph{width:100%;height:110px;margin:2px 0 8px;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 22%,#0c0a0d),#0c0a0d 75%);border:1px solid #4b4446;box-shadow:inset 0 0 12px #000;overflow:hidden}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ph.big{width:120px;height:120px;flex:none;margin:0;border:2px solid #6a6164}
+.card.locked .ph img{filter:grayscale(.6)}
+.photo-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.photo-tools label.btn{cursor:pointer;display:inline-flex;align-items:center}
+.athumb{width:30px;height:30px;object-fit:cover;flex:none;border:1px solid #5d5558}
+.fz-tag{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:1px 7px;color:#1a0a00;background:linear-gradient(90deg,#ff9a2e,#ffc061);box-shadow:0 0 8px rgba(255,122,18,.5)}
+.fz-btn.on{background:linear-gradient(180deg,#4a2a14,#2a1508);color:var(--amber);border-color:var(--orange);box-shadow:inset 0 -3px 0 var(--orange)}
+.fuse{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.chip{background:#120e11;border:1px solid var(--cc,#5d5558);color:var(--txt);padding:7px 11px;font-family:inherit;font-size:14px;font-weight:600;min-height:38px;box-shadow:inset 0 0 10px -4px var(--cc)}
+.chip[data-go]:hover{background:#201a1f}.chip b{color:var(--amber)}.chip small{color:var(--dim)}
+.chip.out{border-width:2px;font-family:'Russo One';cursor:default}.chip:disabled{opacity:.6;cursor:default}
+.plus{font-family:'Russo One';color:var(--holo);font-size:18px;padding:0 2px}
+.detail.wide{width:min(760px,100%)}
+.admin-btn{border-color:var(--orange);color:var(--amber)}
+.btn.primary{background:linear-gradient(180deg,#ff9a2e,#e0600a);color:#1a0a00;border-color:#ffb057}
+.aform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px;background:#120e11;border:1px solid #3e363a;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.aform .d-label,.aform .full{grid-column:1/-1}
+.aform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--steel2);letter-spacing:.04em}
+.aform input,.aform select{background:#0a080b;border:1px solid var(--line2);color:var(--txt);padding:10px;font-family:inherit;font-size:16px;min-height:42px}
+.aform input:focus,.aform select:focus{outline:none;border-color:var(--holo)}
+.alist{max-height:44vh;overflow:auto;border:1px solid #3e363a;background:#120e11}
+.arow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #2a2328}
+.arow.gone{opacity:.55}
+.tdot{width:10px;height:10px;border-radius:50%;flex:none}
+.an{flex:1;font-weight:700}.an small{display:block;font-weight:500;color:var(--dim);font-size:13px}
+.abtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini{background:linear-gradient(180deg,#3a3436,#241f23);border:1px solid #5d5558;color:var(--txt);padding:6px 10px;font-size:13px;font-weight:700;min-height:34px}
+.mini:hover{border-color:var(--holo)}.mini.danger{color:#ff8a8a}.mini.danger[data-arm]{background:#7a1620;color:#fff;border-color:#ff4560}
+.tagx{font-size:11px;padding:1px 6px;margin-left:6px;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
+.tagx.new{background:#1f4d2e;color:#8ff0b0}.tagx.ed{background:#4a3410;color:#ffc061}.tagx.rem{background:#4a1018;color:#ff8a8a}
+@media(max-width:600px){.aform{grid-template-columns:1fr}.arow{flex-wrap:wrap}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.controls{position:static}header{justify-content:center}.brand{align-items:center}.brand p{margin-left:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="logo" src="logo.webp" alt="Galactic Shitshow" width="1200" height="409">
+    <h1>DROIDEX</h1>
+    <p>Star Wars Droid Tycoon · Collection Tracker</p>
+  </div>
+  <div class="progress-wrap plate">
+    <div class="prog-top"><span>COLLECTION</span><span><b id="pCount">0</b> / <span id="pTotal">0</span></span></div>
+    <div class="bar"><i id="pBar"></i></div>
+    <div class="mini-stats" id="miniStats"></div>
+  </div>
+</header>
+
+<div class="controls">
+  <input class="search" id="search" placeholder="Search droids…" autocomplete="off">
+  <div class="seg" id="classSeg">
+    <button data-c="all" class="on">All</button>
+    <button data-c="Worker">Worker</button>
+    <button data-c="Astromech">Astromech</button>
+    <button data-c="Battle">Battle</button>
+  </div>
+  <div class="seg" id="ownSeg">
+    <button data-o="all" class="on">All</button>
+    <button data-o="owned">Owned</button>
+    <button data-o="missing">Missing</button>
+  </div>
+  <button class="btn fz-btn" id="fuseBtn" aria-pressed="false">Fusion only</button>
+  <select id="sort">
+    <option value="tier">Sort: Rarity</option>
+    <option value="cps">Sort: Income (high → low)</option>
+    <option value="name">Sort: Name</option>
+  </select>
+  <div class="tools">
+    <button class="btn" id="shareBtn">Share / Import</button>
+    <button class="btn admin-btn" id="adminBtn" hidden>⚙ Admin</button>
+  </div>
+</div>
+
+<div id="vtabs" hidden></div>
+<main id="main"></main>
+
+<footer>
+  Fan-made tracker for Fortnite's Star Wars Droid Tycoon. Not affiliated with Epic Games or Lucasfilm. Income figures are base credits/sec from community-compiled lists. Placing a droid in its specialist area gives +10% credits. Fusion droids are made by combining three droids at the Fusion Machine (unlocks at Rebirth 3); the droids you put in are used up. Tap any recipe ingredient to jump to it. Your collection is saved in this browser.
+</footer>
+
+<div class="overlay" id="overlay"><div class="detail" id="detail"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- DATA ----------
+const TIERS = [
+  {id:'Common',color:'var(--common)'},
+  {id:'Rare',color:'var(--rare)'},
+  {id:'Epic',color:'var(--epic)'},
+  {id:'Legendary',color:'var(--legendary)'},
+  {id:'Mythic',color:'var(--mythic)'},
+  {id:'Iconic',color:'var(--iconic)'}
+];
+const VARIANTS = [
+  {id:'base',name:'Base',mult:1,color:'#9aa7b8'},
+  {id:'gold',name:'Gold',mult:2,color:'#f5c542'},
+  {id:'diamond',name:'Diamond',mult:4,color:'#8be9ff'},
+  {id:'rainbow',name:'Rainbow',mult:8,color:'linear-gradient(135deg,#ff5f6d,#ffc371,#47e891,#4fd8ff,#b56bff)'},
+  {id:'beskar',name:'Beskar',mult:null,color:'#b9c3cf'}
+];
+// [name, class, rarity, baseCPS, perk]
+// D(name, class, rarity, baseCPS, {id, perk, nova, fuse:'2 Mouse + 1 ID-10'})
+const D=(name,cls,tier,cps=null,o={})=>({name,cls,tier,cps,...o});
+const W='Worker',A='Astromech',B='Battle';
+const RAW = [
+  // COMMON
+  D('Mouse',W,'Common',2), D('Pit',W,'Common',2), D('Gonk',W,'Common',4),
+  D('Ion Probe',W,'Common',null,{fuse:'2 Mouse + 1 ID-10'}),
+  D('CB',A,'Common',3), D('R3',A,'Common',3), D('R5',A,'Common',3), D('R8',A,'Common',4),
+  D('QD Sentry',A,'Common',null,{fuse:'2 R5 + 1 ID-10'}),
+  D('Imperial Probe',B,'Common',6), D('B1 Battle',B,'Common',5), D('DRK-1 Probe',B,'Common',3), D('ID-10',B,'Common',4,{id:'id10'}),
+  D('LFT-3R',B,'Common',null,{fuse:'1 Gonk + 2 Imperial Probe'}),
+  // RARE
+  D('BDX Explorer',W,'Rare',15), D('ARG',W,'Rare',42), D('Senate Hovercam',W,'Rare',46), D('B-U4D',W,'Rare',58,{id:'bu-4d'}),
+  D('Bal-Core',W,'Rare',23), D('Roll-R',W,'Rare',31),
+  D('WHL-EX',W,'Rare',null,{fuse:'1 ARG + 2 Mouse'}), D('EG-58',W,'Rare'),
+  D('2BB',A,'Rare',17), D('A-LT',A,'Rare',36), D('R4',A,'Rare',50), D('R9',A,'Rare',54),
+  D('ZRO-TEC',A,'Rare',null,{fuse:'1 2BB + 2 ID-10'}),
+  D('B1 Security',B,'Rare',66), D('Nav-Ex',B,'Rare',18), D('Vect-Arm',B,'Rare',27), D('Hov-R',B,'Rare',62),
+  D('BTL-R',B,'Rare',null,{fuse:'1 BDX Explorer + 1 B1 Battle + 1 R9'}), D('SA-5',B,'Rare'),
+  // EPIC
+  D('Ground Mech',W,'Epic',120,{id:'groundmech'}), D('Lo',W,'Epic',240,{id:'l0'}), D('Amp Walker',W,'Epic',570),
+  D('Sen-Tri',W,'Epic',510), D('Opti-Pod',W,'Epic',390), D('Gunrunner',W,'Epic',660),
+  D('N-UL',W,'Epic',null,{fuse:'1 BB + 1 Gunrunner + 1 B1 Heavy'}), D('EGL',W,'Epic'), D('KT',W,'Epic'),
+  D('STRD-3',W,'Epic',null,{fuse:'1 MPH + 2 Senate Hovercam'}),
+  D('BB',A,'Epic',150), D('R2',A,'Epic',360), D('R6',A,'Epic',300), D('Trak-R',A,'Epic',330),
+  D('Orb Walker',A,'Epic',180), D('Util-Tech',A,'Epic',210,{id:'util-tec'}),
+  D('SCRP-R',A,'Epic',null,{fuse:'1 Ground Mech + 1 R6 + 1 Gonk'}), D('MPH',A,'Epic'),
+  D('BI-BIT',A,'Epic',null,{fuse:'1 EGL + 2 R9'}),
+  D('B1 Heavy',B,'Epic',630), D('B2 Super',B,'Epic',420), D('B2 Heavy',B,'Epic',480), D('Strike Orb',B,'Epic',540),
+  D('Haul-R',B,'Epic',270), D('LNG-Shot',B,'Epic',450),
+  D('ARM-CORE',B,'Epic',null,{fuse:'2 B2 Heavy'}), D('OPT-AR',B,'Epic',null,{fuse:'1 B2 Super + 2 ARG'}), D('LOM',B,'Epic'),
+  // LEGENDARY
+  D('Proto-Roller',W,'Legendary',972), D('Mecha-Droid',W,'Legendary',1240), D('Mono-Walker',W,'Legendary',1500),
+  D('RO-TOR',W,'Legendary',null,{fuse:'1 BB9 + 1 B1 Battle + 1 Pit'}), D('FUS-3',W,'Legendary',null,{fuse:'1 R7 + 2 B-U4D'}),
+  D('J09-4MN',W,'Legendary'), D('PLNK',W,'Legendary'),
+  D('BB9',A,'Legendary',1300), D('R7',A,'Legendary',1500),
+  D('QIK-BIT',A,'Legendary',null,{fuse:'1 BB9 + 2 Ground Mech'}), D('HV-EE',A,'Legendary',null,{fuse:'1 J09-4MN + 2 BB9'}),
+  D('B2-RP',B,'Legendary',1300), D('Cyclo-Grav',B,'Legendary',1260), D('Opti-STRK',B,'Legendary',1500,{id:'opti-strike'}),
+  D('ORB-XL',B,'Legendary',null,{fuse:'1 B2-RP + 1 Gunrunner + 1 CB'}), D('TOR-Q',B,'Legendary',null,{fuse:'1 B2-RP + 2 KT'}), D('PZ',B,'Legendary'),
+  // MYTHIC
+  D('Snow Mouse',W,'Mythic'), D('RIC',W,'Mythic'),
+  D('Load Lifter',W,'Mythic',7200,{id:'loadlifter',perk:'Top Mythic earner — 7.2K credits/sec base'}),
+  D('LEP',W,'Mythic',null,{perk:'+30% Droid Crafting Speed when equipped'}),
+  D('RIC-1200',W,'Mythic',null,{perk:'+30% Droid Crafting Speed when equipped'}),
+  D('RIV-3T',W,'Mythic',null,{fuse:'1 KX + 1 RIC + 1 IG'}), D('LUG-G',W,'Mythic',null,{fuse:'1 Load Lifter + 1 R5 + 1 ID-10'}),
+  D('LOW-MO',W,'Mythic',null,{fuse:'1 Load Lifter + 2 A-LT'}), D('DRFT-R',W,'Mythic'),
+  D('Cyclens',A,'Mythic',null,{perk:'+5 Pickaxe Level when equipped'}), D('MO-TRAK',A,'Mythic'),
+  D('TRI-TEK',A,'Mythic',null,{perk:'+5 Pickaxe Level when equipped'}),
+  D('AXI-POD',A,'Mythic',null,{fuse:'1 RIC + 1 R7 + 1 BDX Explorer'}), D('ECG',A,'Mythic'),
+  D('MO-TRO',A,'Mythic',null,{fuse:'1 ECG + 2 A-LT'}), D('SKM-MR',A,'Mythic',null,{fuse:'1 Snow Mouse + 2 A-LT'}),
+  D('IG',B,'Mythic',null,{perk:'+100 Max Health'}), D('KX',B,'Mythic',null,{perk:'+100 Max Health'}),
+  D('SRV-O',B,'Mythic',null,{fuse:'1 RIC-1200 + 2 B1 Heavy'}), D('X-ONK',B,'Mythic',null,{fuse:'2 KX + 1 Gonk'}),
+  D('AX-L',B,'Mythic',null,{fuse:'2 IG + 1 MPH'}), D('TDA',B,'Mythic'), D('KL-NK',B,'Mythic',null,{fuse:'1 RIC + 2 PZ'}),
+  // ICONIC
+  D('B2 EMO',B,'Iconic','15%'),
+  D('DJ R-3X',W,'Iconic','15%',{id:'dj-r3x',perk:'Doubles world quest rewards',nova:30}),
+  D('D-O',W,'Iconic','15%',{perk:'Halves total fusion time',nova:30}),
+  D('BB-8',A,'Iconic','15%',{perk:'Doubles your Upgrade Chip pickups',nova:30}),
+  D('CB-23',A,'Iconic','15%',{perk:'Unlocks a secret Astromech mission',nova:75}),
+  D('R2-D2',A,'Iconic','15%',{perk:'+15% Astromech mission speed',nova:60}),
+  D('Chopper',A,'Iconic','15%',{perk:'+50% crit chance and crit damage',nova:30}),
+  D('Mister Bones',B,'Iconic','15%',{perk:'Doubles your damage',nova:30}),
+  D('IG-11 Marshal',B,'Iconic','15%',{perk:'Grants you a Blueprint shield',nova:30}),
+  D('WG-22',W,'Iconic','15%'), D('B1 Mercenary',B,'Iconic','15%'),
+  D('C-3PO',W,'Iconic','15%',{perk:'Doubles credits from selling droids',nova:60}),
+  D('Scourge Prime',B,'Iconic','15%'),
+];
+const variantsFor=()=>['base'];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+// "2 Mouse + 1 ID-10", "(2) Mouse and (1) ID-10", "Mouse, Pit" → [{n,ref}]
+function parseRecipe(txt){
+  if(!txt) return null;
+  const parts=String(txt).replace(/\band\b/gi,'+').split(/[+,&]/).map(s=>s.trim()).filter(Boolean);
+  const out=parts.map(p=>{const m=p.match(/^\(?(\d+)\)?\s*[x×]?\s*(.+)$/i);return m?{n:+m[1],ref:m[2].trim()}:{n:1,ref:p};}).filter(x=>x.ref);
+  return out.length?out.slice(0,3):null;
+}
+const BASE = RAW.map(r=>({
+  id:r.id||slug(r.name), name:r.name, cls:r.cls, tier:r.tier, cps:r.cps, perk:r.perk||null, nova:r.nova||null,
+  recipe:parseRecipe(r.fuse), unknown:false, variants:variantsFor(r.tier), builtin:true
+}));
+
+// overrides: { id: {name,cls,tier,cps,perk,nova,unknown,deleted,custom} } — from shared db (or this browser as fallback)
+let overrides = {};
+let DROIDS=[], TRACKABLE=[];
+const CLASSES=['Worker','Astromech','Battle'], TIER_IDS=['Common','Rare','Epic','Legendary','Mythic','Iconic'];
+function clean(o){
+  return {
+    name:String(o.name||'').slice(0,40), cls:CLASSES.includes(o.cls)?o.cls:'Worker',
+    tier:TIER_IDS.includes(o.tier)?o.tier:'Common',
+    cps:(typeof o.cps==='number'&&isFinite(o.cps))?o.cps:(typeof o.cps==='string'&&o.cps?o.cps.slice(0,12):null),
+    perk:o.perk?String(o.perk).slice(0,160):null, nova:Number.isFinite(+o.nova)&&+o.nova>0?+o.nova:null,
+    unknown:!!o.unknown,
+    photo:(typeof o.photo==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(o.photo))?o.photo:null,
+    photoData:(typeof o.photoData==='string'&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(o.photoData)&&o.photoData.length<400000)?o.photoData:null,
+    recipe:Array.isArray(o.recipe)?o.recipe.slice(0,3).map(r=>({n:Math.min(9,Math.max(1,+r.n||1)),ref:String(r.ref||'').slice(0,40)})).filter(r=>r.ref):null
+  };
+}
+function rebuild(){
+  const out=[];
+  for(const b of BASE){
+    const o=overrides[b.id];
+    if(o&&o.deleted) continue;
+    const d=o?{...b,...clean(o),id:b.id,builtin:true,edited:true}:{...b};
+    d.variants=variantsFor(d.tier); out.push(d);
+  }
+  for(const [id,o] of Object.entries(overrides)){
+    if(!o.custom||o.deleted||BASE.some(b=>b.id===id)) continue;
+    const d={...clean(o),id,custom:true}; d.variants=variantsFor(d.tier); out.push(d);
+  }
+  // resolve fusion recipes to droids + build "used in" links
+  const byKey=new Map(); out.forEach(d=>{byKey.set(d.id,d); byKey.set(norm(d.name),d);});
+  out.forEach(d=>{d.usedIn=[];});
+  out.forEach(d=>{
+    d.fuse=d.recipe?d.recipe.map(r=>({n:r.n,ref:r.ref,d:byKey.get(r.ref)||byKey.get(norm(r.ref))||null})):null;
+    if(d.fuse) d.fuse.forEach(f=>{ if(f.d && !f.d.usedIn.includes(d)) f.d.usedIn.push(d); });
+  });
+  DROIDS=out; TRACKABLE=DROIDS.filter(d=>!d.unknown);
+}
+const photoSrc=d=>d.photo?'/_blob/'+encodeURIComponent(d.photo):(d.photoData||null);
+const picHTML=(d,big)=>{const src=photoSrc(d);return src?`<div class="ph${big?' big':''}"><img src="${esc(src)}" alt="${esc(d.name)}" loading="lazy"></div>`:`<div class="icon">${ICON[d.cls]}</div>`;};
+const recipeText=d=>d.fuse?d.fuse.map(f=>f.n+' '+(f.d?f.d.name:f.ref)).join(' + '):'';
+rebuild();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- ICONS ----------
+const ICON = {
+  Worker:'<svg viewBox="0 0 48 48"><rect x="12" y="14" width="24" height="20" rx="3"/><circle cx="19" cy="22" r="2.5"/><circle cx="29" cy="22" r="2.5"/><path d="M18 29h12M24 14V8M20 8h8M12 24H6v8M36 24h6v8M17 34l-2 8M31 34l2 8"/></svg>',
+  Astromech:'<svg viewBox="0 0 48 48"><path d="M13 22a11 11 0 0 1 22 0"/><rect x="13" y="22" width="22" height="16" rx="2"/><circle cx="24" cy="16" r="2.5"/><path d="M17 27h6M27 27h4M17 32h14M13 30H8v12M35 30h5v12M20 38v4h8v-4"/></svg>',
+  Battle:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="5"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10"/></svg>',
+  Unknown:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" stroke-dasharray="4 4"/><path d="M19 19a5 5 0 1 1 7 4.5c-1.5.8-2 1.8-2 3.5M24 32v1"/></svg>'
+};
+
+// ---------- STATE ----------
+const KEY='droidex-collection-v1';
+let owned = {};               // { droidId: ['base','gold',...] }
+try{ owned = JSON.parse(localStorage.getItem(KEY)||'{}') || {}; }catch(e){ owned={}; }
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(owned)); }catch(e){} };
+const has=(d)=>(owned[d.id]||[]).length>0;
+function toggle(d,v){
+  if(has(d)) delete owned[d.id]; else owned[d.id]=['base'];
+  save(); render(); openDetail(d);
+}
+let state={variant:'base',cls:'all',own:'all',q:'',sort:'tier',fusion:false};
+
+// ---------- HELPERS ----------
+const fmt=n=>{
+  if(n==null) return '—';
+  if(typeof n==='string') return n+'/s';
+  if(n>=1e6) return (n/1e6).toFixed(n%1e6?2:0)+'M/s';
+  if(n>=1000) return (n/1000).toFixed(n%1000?2:0).replace(/\.?0+$/,'')+'K/s';
+  return n+'/s';
+};
+const vcps=(d,vid)=>{
+  if(typeof d.cps!=='number') return d.tier==='Iconic'?d.cps:null;
+  const v=VARIANTS.find(x=>x.id===vid); return v.mult? d.cps*v.mult : null;
+};
+const tierColor=t=>TIERS.find(x=>x.id===t).color;
+const vColor=v=>VARIANTS.find(x=>x.id===v).color;
+
+// ---------- RENDER ----------
+function renderTabs(){
+  return;
+  const el=document.getElementById('vtabs');
+  el.innerHTML=VARIANTS.map(v=>{
+    const pool=TRACKABLE.filter(d=>d.variants.includes(v.id));
+    const n=pool.filter(d=>has(d,v.id)).length;
+    return `<button class="vtab ${state.variant===v.id?'on':''}" data-v="${v.id}"><span class="dot" style="background:${v.color}"></span>${v.name.toUpperCase()} <small>${n}/${pool.length}</small></button>`;
+  }).join('');
+  el.querySelectorAll('.vtab').forEach(b=>b.onclick=()=>{state.variant=b.dataset.v;render();});
+}
+function renderProgress(){
+  const total=TRACKABLE.reduce((a,d)=>a+d.variants.length,0);
+  const got=TRACKABLE.reduce((a,d)=>a+d.variants.filter(v=>has(d,v)).length,0);
+  document.getElementById('pCount').textContent=got;
+  document.getElementById('pTotal').textContent=total;
+  document.getElementById('pBar').style.width=(total?got/total*100:0)+'%';
+  const uniq=TRACKABLE.filter(d=>(owned[d.id]||[]).length).length;
+  document.getElementById('miniStats').innerHTML=
+    `<span>Droids: <b>${uniq}/${TRACKABLE.length}</b></span>`+
+    TIERS.map(t=>{const p=TRACKABLE.filter(d=>d.tier===t.id);const n=p.filter(d=>(owned[d.id]||[]).length).length;
+      return `<span style="color:${t.color}">${t.id}: <b>${n}/${p.length}</b></span>`;}).join('');
+}
+function cardHTML(d){
+  const v=state.variant;
+  if(d.unknown) return `<div class="card unknown" style="--rc:${tierColor(d.tier)}"><div class="icon">${ICON.Unknown}</div><div class="nm">Unidentified</div><div class="meta">${d.cls} · Mythic</div><div class="cps">—</div></div>`;
+  const supports=d.variants.includes(v);
+  const isOwned=supports && has(d,v);
+  const pips=d.variants.map(x=>`<span class="pip ${has(d,x)?'has':''}" style="${has(d,x)?'background:'+vColor(x):''}" title="${x}"></span>`).join('');
+  return `<div class="card ${isOwned?'owned':'locked'}" data-id="${d.id}" style="--rc:${tierColor(d.tier)}">
+    <span class="own-tag">✓</span>
+    ${picHTML(d)}
+    <div class="nm">${esc(d.name)}</div>
+    <div class="meta">${d.cls}</div>
+    ${d.fuse?'<span class="fz-tag">Fusion</span>':''}
+    <div class="cps">${supports?fmt(vcps(d,v)):'n/a'}</div>
+  </div>`;
+}
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  return DROIDS.filter(d=>{
+    if(state.cls!=='all' && d.cls!==state.cls) return false;
+    if(q && !(d.name.toLowerCase().includes(q)||(d.perk||'').toLowerCase().includes(q))) return false;
+    if(state.fusion && !d.fuse) return false;
+    if(d.unknown) return state.own!=='owned' && !q;
+    if(state.own==='owned' && !has(d,state.variant)) return false;
+    if(state.own==='missing' && (has(d,state.variant) || !d.variants.includes(state.variant))) return false;
+    return true;
+  });
+}
+function render(){
+  document.body.className='v-'+state.variant;
+  renderTabs(); renderProgress();
+  const list=filtered();
+  const main=document.getElementById('main');
+  if(!list.length){main.innerHTML='<div class="empty">No droids match.</div>';return;}
+  if(state.sort==='tier'){
+    main.innerHTML=TIERS.map(t=>{
+      const ds=list.filter(d=>d.tier===t.id); if(!ds.length) return '';
+      const n=ds.filter(d=>!d.unknown&&has(d,state.variant)).length;
+      return `<section class="tier"><div class="tier-head" style="color:${t.color}"><h2>${t.id}</h2><span class="ln"></span><span class="ct">${n} / ${ds.filter(d=>!d.unknown).length}</span></div><div class="grid">${ds.map(cardHTML).join('')}</div></section>`;
+    }).join('');
+  } else {
+    let ds=list.filter(d=>!d.unknown);
+    if(state.sort==='name') ds.sort((a,b)=>a.name.localeCompare(b.name));
+    else ds.sort((a,b)=>(typeof b.cps==='number'?b.cps:-1)-(typeof a.cps==='number'?a.cps:-1));
+    main.innerHTML=`<section class="tier"><div class="grid">${ds.map(cardHTML).join('')}</div></section>`;
+  }
+  main.querySelectorAll('.card[data-id]').forEach(c=>c.onclick=()=>openDetail(DROIDS.find(d=>d.id===c.dataset.id)));
+}
+
+// ---------- DETAIL ----------
+const ov=document.getElementById('overlay'), det=document.getElementById('detail');
+function openDetail(d){
+  det.dataset.id=d.id;
+  const tc=tierColor(d.tier);
+  det.style.setProperty('--rc',tc);
+  const rows=d.variants.map(v=>{
+    const V=VARIANTS.find(x=>x.id===v); const on=has(d,v);
+    return `<div class="vrow"><span class="vn">Base income</span><span class="vc">${fmt(vcps(d,v))}</span><button class="tog ${on?'on':''}" data-v="${v}">${on?'✓ Owned':'Mark owned'}</button></div>`;
+  }).join('');
+  det.innerHTML=`<button class="close" aria-label="Close">×</button>
+  <div class="d-head">${picHTML(d,true)}<div>
+    <h3>${esc(d.name)}</h3>
+    <span class="badge" style="background:${tc};color:#06080c">${d.tier}</span><span class="badge" style="border:1px solid var(--line2);color:var(--dim)">${d.cls}</span>
+  </div></div>
+  <div class="d-body">
+    ${isAdmin()?`<div class="photo-tools"><label class="btn">${photoSrc(d)?'Change photo':'Add photo'}<input type="file" accept="image/*" id="photoIn" hidden></label>${photoSrc(d)?'<button class="btn" id="photoRm">Remove photo</button>':''}<span class="note" id="photoMsg" style="margin:0"></span></div>`:''}
+    ${d.perk?`<div class="perk"><b>${d.tier==='Iconic'?'Perk':'Bonus'}:</b> ${esc(d.perk)}${d.nova?`<br><span style="color:var(--dim);font-size:14px">Event unlock: ${d.nova} Nova Crystals</span>`:''}</div>`:''}
+    ${d.fuse?`<div class="d-label">Fusion recipe</div><div class="fuse">${d.fuse.map((f,i)=>`${i?'<span class="plus">+</span>':''}<button class="chip" ${f.d?`data-go="${f.d.id}" style="--cc:${tierColor(f.d.tier)}"`:'disabled'}><b>${f.n}×</b> ${esc(f.d?f.d.name:f.ref)}</button>`).join('')}<span class="plus">=</span><span class="chip out" style="--cc:${tc}">${esc(d.name)}</span></div>`:''}
+    ${d.usedIn&&d.usedIn.length?`<div class="d-label">Used in fusion</div><div class="fuse">${d.usedIn.map(u=>`<button class="chip" data-go="${u.id}" style="--cc:${tierColor(u.tier)}">${esc(u.name)} <small>${u.fuse.find(f=>f.d===d).n}×</small></button>`).join('')}</div>`:''}
+    <div class="d-label">Income per second</div>
+    ${rows}
+    <div class="note">Specialist area: <b style="color:var(--txt)">${d.cls}</b> station (+10% credits).${d.tier==='Iconic'?' Iconic droids earn a percentage rate instead of a flat amount.':''}${d.cps==null?' Base income not published yet.':''}</div>
+  </div>`;
+  det.querySelector('.close').onclick=closeDetail;
+  const pin=det.querySelector('#photoIn'); if(pin) pin.onchange=()=>{ if(pin.files[0]) setPhoto(d,pin.files[0]); };
+  const prm=det.querySelector('#photoRm'); if(prm) prm.onclick=()=>setPhoto(d,null);
+  det.querySelectorAll('.tog').forEach(b=>b.onclick=()=>toggle(d,b.dataset.v));
+  det.querySelectorAll('.chip[data-go]').forEach(b=>b.onclick=()=>{const t=DROIDS.find(x=>x.id===b.dataset.go); if(t){openDetail(t);det.scrollTop=0;}});
+  ov.classList.add('open');
+}
+function closeDetail(){ov.classList.remove('open');}
+ov.onclick=e=>{if(e.target===ov)closeDetail();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+
+// ---------- SHARE / IMPORT ----------
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+document.getElementById('shareBtn').onclick=()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(owned))));
+  det.style.setProperty('--rc','var(--holo)');
+  det.innerHTML=`<button class="close">×</button><div class="d-body" style="padding-top:26px">
+   <div class="d-label">Your collection code</div>
+   <p class="note" style="margin-top:0">Copy this to back up your Droidex or move it to another device. Paste a code below and hit Import to load one.</p>
+   <textarea class="modal-txt" id="codeBox">${code}</textarea>
+   <div class="tools"><button class="btn" id="copyBtn">Copy code</button><button class="btn" id="impBtn">Import</button><button class="btn" id="resetBtn" style="margin-left:auto;color:var(--mythic)">Reset all</button></div></div>`;
+  det.querySelector('.close').onclick=closeDetail;
+  det.querySelector('#copyBtn').onclick=()=>{const b=det.querySelector('#codeBox');b.select();try{navigator.clipboard.writeText(b.value);}catch(e){document.execCommand('copy');}toast('Code copied');};
+  det.querySelector('#impBtn').onclick=()=>{
+    try{const o=JSON.parse(decodeURIComponent(escape(atob(det.querySelector('#codeBox').value.trim()))));
+      if(typeof o!=='object'||Array.isArray(o)) throw 0; owned=o; save(); render(); closeDetail(); toast('Collection imported');
+    }catch(e){toast('That code didn’t work');}
+  };
+  det.querySelector('#resetBtn').onclick=()=>{
+    const b=det.querySelector('#resetBtn');
+    if(b.dataset.arm){owned={};save();render();closeDetail();toast('Collection cleared');}
+    else{b.dataset.arm=1;b.textContent='Tap again to confirm';}
+  };
+  ov.classList.add('open');
+};
+
+// ---------- CONTROLS ----------
+document.getElementById('search').oninput=e=>{state.q=e.target.value;render();};
+document.getElementById('sort').onchange=e=>{state.sort=e.target.value;render();};
+document.querySelectorAll('#classSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#classSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.cls=b.dataset.c;render();});
+document.getElementById('fuseBtn').onclick=e=>{state.fusion=!state.fusion;e.currentTarget.classList.toggle('on',state.fusion);e.currentTarget.setAttribute('aria-pressed',state.fusion);render();};
+document.querySelectorAll('#ownSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#ownSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.own=b.dataset.o;render();});
+
+// ---------- ADMIN ----------
+const OKEY='droidex-overrides-v1';
+let db=null, assets=null, canAdmin=false, mode='local', editing=null, adminQ='';
+function isAdmin(){ return mode==='shared' ? canAdmin : location.hash==='#admin'; }
+const fullData=d=>({name:d.name,cls:d.cls,tier:d.tier,cps:d.cps,perk:d.perk||null,nova:d.nova||null,recipe:d.recipe||null,unknown:false,custom:!!d.custom,photo:d.photo||null,photoData:d.photoData||null});
+function shrink(file,max=360){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); c.toBlob(b=>b?res({blob:b,data:c.toDataURL('image/webp',.82)}):rej(new Error('Could not read image')),'image/webp',.82);};
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('That file isn\u2019t an image'));};
+    im.src=url;
+  });
+}
+async function setPhoto(d,file){
+  const msg=det.querySelector('#photoMsg'); if(msg) msg.textContent=file?'Uploading…':'Removing…';
+  try{
+    const data=fullData(d);
+    if(!file){ data.photo=null; data.photoData=null; }
+    else{
+      const {blob,data:durl}=await shrink(file);
+      if(mode==='shared'){ if(!assets) throw new Error('Uploads aren\u2019t available here'); const a=await assets.upload(blob); data.photo=a.id; data.photoData=null; }
+      else { data.photoData=durl; data.photo=null; }
+    }
+    await putOverride(d.id,data);
+    toast(file?'Photo saved':'Photo removed');
+    const fresh=DROIDS.find(x=>x.id===d.id); if(fresh&&mode==='local') openDetail(fresh);
+  }catch(e){ if(msg) msg.textContent=''; toast('Photo failed — '+(e&&e.message?e.message:'try again')); }
+}
+function loadLocalOverrides(){ try{ overrides=JSON.parse(localStorage.getItem(OKEY)||'{}')||{}; }catch(e){ overrides={}; } }
+const saveLocalOverrides=()=>{ try{ localStorage.setItem(OKEY,JSON.stringify(overrides)); }catch(e){} };
+function parseCps(v){
+  v=String(v||'').trim(); if(!v) return null;
+  if(/%$/.test(v)) return v.replace(/\s/g,'').slice(0,8);
+  const m=v.replace(/,/g,'').match(/^([\d.]+)\s*([kKmM]?)(\/s)?$/); if(!m) return undefined;
+  return Math.round(parseFloat(m[1])*({k:1e3,m:1e6}[m[2].toLowerCase()]||1)*100)/100;
+}
+const cpsInput=c=>c==null?'':typeof c==='string'?c:c>=1000?(c/1000)+'K':String(c);
+async function putOverride(id,data){
+  if(mode==='shared'){ await db.doc('droids/'+id).set({...data,id}); }
+  else { overrides[id]={...data,id}; saveLocalOverrides(); rebuild(); render(); renderAdmin(); }
+}
+async function dropOverride(id){
+  if(mode==='shared'){ await db.doc('droids/'+id).delete(); }
+  else { delete overrides[id]; saveLocalOverrides(); rebuild(); render(); renderAdmin(); }
+}
+async function act(fn,msg){ try{ await fn(); toast(msg); }catch(e){ toast('Couldn’t save — '+(e&&e.message?e.message:'try again')); } }
+
+function formHTML(){
+  const d=editing?DROIDS.find(x=>x.id===editing):null;
+  const v=d||{name:'',cls:'Worker',tier:'Common',cps:null,perk:'',nova:null};
+  return `<form id="dForm" class="aform">
+    <div class="d-label">${d?'Edit droid':'Add a droid'}</div>
+    <label class="full">Name<input name="name" required maxlength="40" value="${esc(v.name==='???'?'':v.name)}" placeholder="e.g. R2-Q5"></label>
+    <label>Class<select name="cls">${CLASSES.map(c=>`<option ${c===v.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+    <label>Rarity<select name="tier">${TIER_IDS.map(t=>`<option ${t===v.tier?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Base income /sec<input name="cps" value="${esc(cpsInput(v.cps))}" placeholder="120, 1.5K or 15%"></label>
+    <label>Nova Crystals<input name="nova" type="number" min="0" value="${v.nova??''}" placeholder="Iconic only"></label>
+    <label class="full">Fusion recipe<input name="fuse" maxlength="120" value="${esc(d?recipeText(d):'')}" placeholder="Optional — e.g. 2 Mouse + 1 ID-10"></label>
+    <label class="full">Perk / bonus<input name="perk" maxlength="160" value="${esc(v.perk||'')}" placeholder="Optional — e.g. +5 Pickaxe Level when equipped"></label>
+    <div class="full tools"><button class="btn primary" type="submit">${d?'Save changes':'Add droid'}</button>${d?'<button class="btn" type="button" id="cancelEdit">Cancel</button>':''}</div>
+  </form>`;
+}
+function rowHTML(d,removed){
+  const tag=removed?'<span class="tagx rem">Removed</span>':d.custom?'<span class="tagx new">Added</span>':d.edited?'<span class="tagx ed">Edited</span>':'';
+  const btns=removed
+    ?`<button class="mini" data-act="restore" data-id="${d.id}">Restore</button>`
+    :`<button class="mini" data-act="edit" data-id="${d.id}">Edit</button>${d.edited?`<button class="mini" data-act="reset" data-id="${d.id}">Reset</button>`:''}<button class="mini danger" data-act="remove" data-id="${d.id}">Remove</button>`;
+  return `<div class="arow ${removed?'gone':''}">${photoSrc(d)?`<img class="athumb" src="${esc(photoSrc(d))}" alt="">`:`<span class="tdot" style="background:${tierColor(d.tier)}"></span>`}
+    <span class="an">${esc(d.unknown?'Unidentified Mythic':d.name)} ${tag}<small>${d.tier} · ${d.cls} · ${fmt(d.cps)}${d.fuse?' · Fusion: '+esc(recipeText(d)):''}</small></span><span class="abtns">${btns}</span></div>`;
+}
+function renderAdmin(){
+  if(!ov.classList.contains('open')||!det.classList.contains('wide')) return;
+  const q=adminQ.toLowerCase();
+  const live=DROIDS.filter(d=>!q||d.name.toLowerCase().includes(q));
+  const removed=BASE.filter(b=>overrides[b.id]&&overrides[b.id].deleted&&(!q||b.name.toLowerCase().includes(q)));
+  det.innerHTML=`<button class="close" aria-label="Close">×</button>
+  <div class="d-head"><div><h3>Admin · Droid list</h3>
+   <div class="note" style="margin-top:6px">${mode==='shared'?'Changes save for <b style="color:var(--amber)">everyone</b> who opens this Droidex.':'Changes save in <b style="color:var(--amber)">this browser only</b>. Use “Copy droid list” to keep them.'}</div></div></div>
+  <div class="d-body">${formHTML()}
+    <div class="d-label" style="margin-top:22px">All droids · ${DROIDS.length}</div>
+    <input class="search" id="aSearch" placeholder="Filter list…" value="${esc(adminQ)}" style="width:100%;margin-bottom:10px">
+    <div class="alist">${TIER_IDS.map(t=>live.filter(d=>d.tier===t).map(d=>rowHTML(d,false)).join('')).join('')}${removed.map(d=>rowHTML(d,true)).join('')}</div>
+    <div class="tools" style="margin-top:14px"><button class="btn" id="copyList">Copy droid list (JSON)</button></div>
+  </div>`;
+  det.querySelector('.close').onclick=closeDetail;
+  const f=det.querySelector('#dForm');
+  f.onsubmit=e=>{
+    e.preventDefault(); const fd=new FormData(f);
+    const name=String(fd.get('name')).trim(); if(!name){toast('Give it a name');return;}
+    const cps=parseCps(fd.get('cps')); if(cps===undefined){toast('Income should look like 120, 1.5K or 15%');return;}
+    const recipe=parseRecipe(String(fd.get('fuse')||'').trim());
+    if(recipe){const miss=recipe.filter(r=>!DROIDS.some(x=>norm(x.name)===norm(r.ref)||x.id===r.ref)); if(miss.length){toast('No droid named '+miss[0].ref);return;}}
+    const data={recipe,name,cls:fd.get('cls'),tier:fd.get('tier'),cps,perk:String(fd.get('perk')).trim()||null,nova:+fd.get('nova')||null,unknown:false};
+    if(editing){
+      const d=DROIDS.find(x=>x.id===editing);
+      act(()=>putOverride(editing,{...data,custom:!!d.custom,photo:d.photo||null,photoData:d.photoData||null}),'Saved '+name); editing=null;
+    } else {
+      let id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'droid';
+      if(DROIDS.some(x=>x.id===id)||overrides[id]||BASE.some(b=>b.id===id)) id+='-'+Math.random().toString(36).slice(2,6);
+      act(()=>putOverride(id,{...data,custom:true}),'Added '+name);
+    }
+    if(mode==='shared') renderAdmin();
+  };
+  const ce=det.querySelector('#cancelEdit'); if(ce) ce.onclick=()=>{editing=null;renderAdmin();};
+  const s=det.querySelector('#aSearch'); s.oninput=e=>{adminQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();const n=det.querySelector('#aSearch');n.focus();n.setSelectionRange(pos,pos);};
+  det.querySelectorAll('.mini').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id, a=b.dataset.act, d=DROIDS.find(x=>x.id===id)||BASE.find(x=>x.id===id);
+    if(a==='edit'){editing=id;renderAdmin();det.scrollTop=0;return;}
+    if(a==='restore'||a==='reset'){act(()=>dropOverride(id),'Restored '+d.name);return;}
+    if(a==='remove'){
+      if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirm?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Remove';}},3000);return;}
+      act(()=>d.custom?dropOverride(id):putOverride(id,{deleted:true}),'Removed '+(d.unknown?'droid':d.name));
+    }
+  });
+  det.querySelector('#copyList').onclick=()=>{
+    const list=DROIDS.map(d=>({name:d.name,class:d.cls,rarity:d.tier,baseIncome:d.cps,perk:d.perk,nova:d.nova,fusion:d.fuse?recipeText(d):null}));
+    try{navigator.clipboard.writeText(JSON.stringify(list,null,1));toast('Droid list copied');}catch(e){toast('Copy blocked by the browser');}
+  };
+}
+function openAdmin(){ det.classList.add('wide'); det.style.setProperty('--rc','var(--holo)'); ov.classList.add('open'); renderAdmin(); }
+const _close=closeDetail; closeDetail=function(){ _close(); det.classList.remove('wide'); editing=null; };
+const _open=openDetail; openDetail=function(d){ det.classList.remove('wide'); _open(d); };
+document.getElementById('adminBtn').onclick=openAdmin;
+
+// ---------- STARTUP ----------
+loadLocalOverrides(); rebuild(); render();
+{
+  const showAdmin=()=>{document.getElementById('adminBtn').hidden=false;};
+  if(location.hash==='#admin') showAdmin();      // local-only admin (e.g. when hosted outside Claude)
+  if(window.claude && typeof window.claude.use==='function'){
+    (async()=>{
+      const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+      if(u){ try{ canAdmin=!!(await u.canEdit()) || !!(await u.isOwner()); }catch(e){} }
+      if(d){
+        db=d; mode='shared'; assets=canAdmin?await claude.use('assets'):null;
+        const timer=setTimeout(()=>toast('Shared droid list is slow to load'),10000);
+        db.collection('droids').onSnapshot(snap=>{
+          clearTimeout(timer);
+          const next={}; snap.docs.forEach(s=>{const v=s.data()||{}; const id=v.id||s.id; if(id) next[id]=v;});
+          overrides=next; rebuild(); render(); renderAdmin();
+          const cur=det.dataset.id; if(cur&&ov.classList.contains('open')&&!det.classList.contains('wide')){const f=DROIDS.find(x=>x.id===cur); if(f) openDetail(f);}
+        },()=>{clearTimeout(timer);});
+        if(canAdmin) showAdmin(); else document.getElementById('adminBtn').hidden=true;
+      }
+    })();
+  }
+}
+</script>
+</body>
+</html>
