@@ -531,7 +531,7 @@ function newGame(agentName,agencyName,starLg){
   for(let i=0;i<14;i++)S.players.push(genCollege(lg));
  });
  {const lg=LEAGUES.includes(starLg)?starLg:pick(LEAGUES);const p=genCollege(lg);p.age=21;p.ovr={NFL:82,NBA:78,MLB:82,NHL:79}[lg]+ri(0,2);p.pot=99;p.proj=roundFor(lg,p.ovr);p.stock=1.5;p.mkt=ri(65,80);p.courted=null;p.ego=ri(30,60);p.loyal=ri(70,90);
-  p.agent='you';p.happy=80;p.known.per=true;p.known.v.push(p.vals[0]);p.sc={watch:1};p.promises=[];p.nextM=ri(5,8);p.lastCall=1;p.franchise=true;
+  p.agent='you';p.happy=80;p.known.per=true;p.known.v.push(p.vals[0]);p.sc={watch:1};p.promises=[];p.nextM=ri(10,16);p.lastCall=1;p.franchise=true;
   tl(p,`Signed with ${agencyName} before anyone else knew his name. You've believed in him since high school.`);S.players.push(p);
   log(`⭐ Your franchise client: ${p.name}, ${p.school} ${lg} ${p.pos}. Scouts are starting to whisper. Potential: off the charts.`,'good')}
  log(`${agencyName} opens at ${agentName}'s kitchen table. $150K in the bank, room for ${cap()} clients. Make every one count.`,'money');save()}
@@ -617,7 +617,7 @@ function finishIV(){const iv=S.ui.iv,p=byId(iv.pid);const t=threshold(p)-(p.mayb
  else{p.maybe=0;tl(p,'Interviewed. He passed.');log(`${p.name} turned you down after the interview.`,'bad');if(p.college&&!p.agent)p.agent=p.courted||pick(rivalsOut()).id}
  iv.final=line;renderIV();save()}
 function signClient(p,iv){const was=p.agent;if(was&&rival(was)){rival(was).rep=Math.max(50,rival(was).rep-10);S.rep+=3;log(`You poached ${p.name} from ${rival(was).n}. Their rep drops 10.`,'good')}
- p.agent='you';p.maybe=0;p.happy=clamp(55+Math.round((iv?iv.comfort:60)-60)/2+10,40,90);p.rateMult=1;p.promises=(iv?iv.prom:[]).map(x=>({...x,made:absW(),due:x.k==='endorse'?absW()+26:x.k==='avail'?absW()+52:null}));p.nextM=absW()+ri(4,8);p.lastCall=absW();
+ p.agent='you';p.maybe=0;p.happy=clamp(55+Math.round((iv?iv.comfort:60)-60)/2+10,40,90);p.rateMult=1;p.promises=(iv?iv.prom:[]).map(x=>({...x,made:absW(),due:x.k==='endorse'?absW()+26:x.k==='avail'?absW()+52:null}));p.nextM=absW()+ri(10,18);p.lastCall=absW();
  (iv?iv.fx:[]).forEach(f=>{if(f==='train'){p.ovr=Math.min(p.pot,p.ovr+1);S.cash-=3000}if(f==='camp')p.mkt=clamp(p.mkt+4,0,100);if(f==='stock'&&p.college){p.stock+=1.5;S.cash-=2500}if(f==='advance'){S.cash-=5000;p.happy+=5}});
  tl(p,`Signed with ${S.agencyName}.${p.promises.length?' You made '+p.promises.length+' promise'+(p.promises.length>1?'s':'')+'.':''}`);
  log(`✍️ ${p.name} (${p.college?p.school+' ':''}${p.league} ${p.pos}) signed with ${S.agencyName}!`,'good');unlock('first_client')}
@@ -714,10 +714,12 @@ function familyTime(){if(S.rel==='single'){toast('No one at home yet.');return}i
 function propose(){const cost=Math.max(60e3,Math.round(lifestyle()*8e3));if(S.cash<cost){toast(`Need ${money(cost)}.`);return}S.cash-=cost;S.rel='married';S.family=clamp(S.family+30,0,100);log(`You got married! (${money(cost)})`,'good');render();save()}
 
 /* ---- moments ---- */
-function makeMoment(p){const el=Object.entries(MOMENTS).filter(([k,m])=>!m.c||m.c(p));if(!el.length)return;
- const sc=el.map(([k,m])=>({k,s:(p.seenM.includes(k)?0:10)+m.w.filter(v=>has(p,v)).length*6+R()*8})).sort((a,b)=>b.s-a.s);const k=sc[0].k;p.seenM.push(k);if(p.seenM.length>8)p.seenM.shift();
+const ONCE=['momhouse','sibling','degree','camp'];
+function makeMoment(p){p.doneM=p.doneM||[];S.recentM=(S.recentM||[]).filter(x=>absW()-x.w<26);
+ const el=Object.entries(MOMENTS).filter(([k,m])=>(!m.c||m.c(p))&&!(ONCE.includes(k)&&p.doneM.includes(k)));if(!el.length)return false;
+ const sc=el.map(([k,m])=>({k,s:(p.seenM.includes(k)?0:10)+m.w.filter(v=>has(p,v)).length*6+R()*8-(S.recentM.some(x=>x.k===k)?20:0)})).sort((a,b)=>b.s-a.s);const k=sc[0].k;p.seenM.push(k);if(p.seenM.length>8)p.seenM.shift();if(ONCE.includes(k))p.doneM.push(k);S.recentM.push({k,w:absW()});S.mThis=(S.mThis||0)+1;
  const m=MOMENTS[k];const qi=lru('m:'+k+':',m.q)[0].i;markSeen('m:'+k+':'+qi);
- S.inbox.push({id:S.uid++,type:'moment',pid:p.id,k,qi,exp:1e9,fresh:1});log(`📞 ${p.name} needs to talk. (Inbox)`,'info')}
+ S.inbox.push({id:S.uid++,type:'moment',pid:p.id,k,qi,exp:1e9,fresh:1});log(`📞 ${p.name} needs to talk. (Inbox)`,'info');return true}
 function openMoment(iid){const it=S.inbox.find(i=>i.id===iid),p=byId(it.pid),m=MOMENTS[it.k];
  showModal(`<h3>${esc(p.name)}</h3><div class="row">${p.known.per?`<span class="pill gd">${PER[p.per].n}</span>`:''}${p.known.v.map(v=>`<span class="pill g">${VALS[v]}</span>`).join('')}</div><div class="quote">${esc(fill(m.q[it.qi],p))}</div><div class="choices">${m.o.map((o,i)=>`<button onclick="resolveMoment(${iid},${i})">${esc(fill(o.t,p))}${o.pr?' <span class="pill gd">promise</span>':''}</button>`).join('')}</div>`)}
 function resolveMoment(iid,i){const it=S.inbox.find(x=>x.id===iid),p=byId(it.pid),o=MOMENTS[it.k].o[i];S.inbox=S.inbox.filter(x=>x.id!==iid);
@@ -931,7 +933,7 @@ function doBuyout(id,mode){const r=rival(id),c=remainCost(r);if(S.cash<c){toast(
   log(`TAKEOVER: You bought ${r.n} for ${money(c)} and kept it running as your own agency. Hire a manager to run it. +${rg} rep.`,'money');
   if(subs().length>=2)unlock('empire2');}
  else{const ps=S.players.filter(p=>p.agent===r.id&&!p.college).sort((a,b)=>b.ovr-a.ovr);const room=Math.max(0,cap()-clients().length);
-  ps.slice(0,room).forEach(p=>{p.agent='you';p.happy=50;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);tl(p,'Came over in the buyout.')});ps.slice(room).forEach(p=>p.agent=null);
+  ps.slice(0,room).forEach(p=>{p.agent='you';p.happy=50;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(10,18);tl(p,'Came over in the buyout.')});ps.slice(room).forEach(p=>p.agent=null);
   S.players.forEach(p=>{if(p.agent===r.id)p.agent=null});
   log(`TAKEOVER: You absorbed ${r.n} for ${money(c)}. Kept their top ${Math.min(room,ps.length)} clients; everyone else is free to recruit. +${rg} rep.`,'money');
   S.rivals=S.rivals.filter(x=>x.id!==id)}
@@ -959,7 +961,7 @@ function hireMenu(id){const r=rival(id);if(!r.cands||r.candW!==absW()){r.candW=a
 function hireMgr(id,i){const r=rival(id),c=r.cands[i];r.mgr={k:c.k,name:c.name};r.boss=c.name;r.cands=null;log(`${c.name} (${MGR[c.k].n}) now runs ${r.n} for you.`,'good');closeModal();render();save()}
 function fireMgr(id){const r=rival(id);if(!r.mgr)return;log(`You fired ${r.mgr.name} from ${r.n}.`,'bad');r.mgr=null;r.boss='(no manager)';render();save()}
 function setStrat(id,k){const r=rival(id);r.strat=k;render();save()}
-function promoteClient(pid){const p=byId(pid),r=rival(p.agent);if(clients().length>=cap()){toast('Your roster is full.');return}p.agent='you';p.happy=58;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(3,8);p.lastCall=absW();tl(p,`Moved from ${r.n} to ${S.agencyName}.`);log(`${p.name} moved from ${r.n} to your personal client list.`,'good');render();save()}
+function promoteClient(pid){const p=byId(pid),r=rival(p.agent);if(clients().length>=cap()){toast('Your roster is full.');return}p.agent='you';p.happy=58;p.rateMult=1;p.promises=[];p.nextM=absW()+ri(10,18);p.lastCall=absW();tl(p,`Moved from ${r.n} to ${S.agencyName}.`);log(`${p.name} moved from ${r.n} to your personal client list.`,'good');render();save()}
 function sellSub(id){const r=rival(id);const v=Math.round(buyoutCost(r)*.9/1e5)*1e5;showModal(`<h3>Sell ${esc(r.n)}?</h3><p>A buyer will pay ${money(v)}. It becomes a competitor again.</p><div class="choices"><button class="red" onclick="confirmSellSub('${id}')">Sell it</button><button onclick="closeModal()">Keep it</button></div>`)}
 function confirmSellSub(id){const r=rival(id);const v=Math.round(buyoutCost(r)*.9/1e5)*1e5;S.cash+=v;r.owned=false;r.stake=0;r.mgr=null;r.boss=pick(FIRST)+' '+pick(LAST);log(`You sold ${r.n} for ${money(v)}.`,'money');closeModal();render();save()}
 
@@ -993,7 +995,7 @@ function resolveEvent(i){const r=curEvent.c[i].f();if(!curEvent.noLog)log(`${cur
 
 /* ================= WEEK SIM ================= */
 function advanceMonth(){if(S.over||!document.getElementById('modal').classList.contains('hidden'))return;
- const n=MONTHW[monthOf(S.week)];S.mNet=0;for(let i=0;i<n;i++){weekTick();if(S.over)return}
+ const n=MONTHW[monthOf(S.week)];S.mNet=0;S.mThis=0;for(let i=0;i<n;i++){weekTick();if(S.over)return}
  S.last={net:S.mNet};S.gigs=0;
  if(S.cash<0){S.debt++;log(`You're in the red (${money(S.cash)}). ${3-S.debt} month${3-S.debt===1?'':'s'} until the bank shuts you down.`,'bad');if(S.debt>=3)return gameOver('bankrupt')}else S.debt=0;
  const nn=MONTHW[monthOf(S.week)];S.inbox.forEach(i=>{if(i.fresh){i.fresh=0;i.exp=absW()+nn-1}});
@@ -1020,7 +1022,7 @@ function weekTick(){
   p.happy=clamp(p.happy+(p.happy<50?1:p.happy>80?-1:0),0,100);
   if(aw-(p.lastCall||0)>10&&R()<.25)p.happy=clamp(p.happy-2,0,100);
   if(p.happy<18&&R()*100>p.loyal){p.promises.filter(x=>!x.done).forEach(x=>x.done='broken');loseClient(p,`${p.name} fired you. "You stopped showing up for me."`);S.rep=Math.max(0,S.rep-6);return}
-  if(aw>=(p.nextM||0)&&!S.inbox.some(i=>i.type==='moment'&&i.pid===p.id)){makeMoment(p);p.nextM=aw+ri(7,12)}
+  if(aw>=(p.nextM||0)&&!S.inbox.some(i=>i.type==='moment'&&i.pid===p.id)){if((S.mThis||0)>=2)p.nextM=aw+ri(2,6);else{makeMoment(p);p.nextM=aw+ri(22,34)}}
   p.promises.forEach(x=>{if(x.done)return;if(x.k==='endorse'&&aw>=x.due)settle(p,x,false);if(x.k==='avail'&&aw>=x.due)settle(p,x,true)});
   if(p.happy>=90&&p.agent==='you'&&R()<.03){const t=S.players.filter(q=>q.college&&!q.agent&&!q.referral&&q.league===p.league);if(t.length){const q=pick(t);q.referral=p.name;log(`🤝 ${p.name} vouched for you to ${q.name} (${q.school}). He'll be warmer in an interview.`,'good')}}
   if(p.team&&!S.inbox.some(i=>i.type==='endorse'&&i.pid===p.id)&&S.endorse.filter(e=>e.pid===p.id).length<4){let ch=.02+.1*(p.mkt/100)*Math.pow(clamp((p.ovr-40)/59,0,1),1.5);if(p.brandPush>aw)ch*=2.5;
