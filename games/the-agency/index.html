@@ -809,31 +809,42 @@ function fitScore(p,b,bids,knownOnly){const vs=knownOnly?p.known.v:p.vals;const 
   if(v==='money')x=38*Math.pow(mr,4);if(v==='trust')x=t.includes('stable')?30:6;if(v==='future')x=(b.years>=4?26:b.years>=3?22:b.years>=2?14:4)+(t.includes('stable')?12:0);s+=x*w});
  return clamp(Math.round(s),0,100)}
 function openFA(id){const p=byId(id);if(p.fab&&p.fab.w===absW()&&p.fab.bids.some(b=>!b.out)){renderFA();return}if(!useAction())return;
- const all=TEAMS[p.league].filter(t=>!(S.own&&S.own.lg===p.league&&S.own.team===t&&ownCtl()));const pickF=f=>{const c=shuffle(all.filter(t=>f(t)&&!chosen.includes(t)));if(c.length)chosen.push(c[0])};const chosen=[];
- const cn=contenders(p.league),bg=t=>BIGMKT.includes(t);const n0=()=>chosen.length;const tryF=(...fs)=>{for(const f of fs){const k=n0();pickF(f);if(chosen.length>k)return}};
- tryF(t=>cn.includes(t)&&!bg(t),t=>cn.includes(t));tryF(t=>bg(t)&&!cn.includes(t),t=>bg(t));pickF(t=>homeTeams(p).includes(t));tryF(t=>!cn.includes(t)&&!bg(t));while(chosen.length<4)pickF(()=>true);
- const V=value(p);p.fab={w:absW(),round:0,id,msg:`Free agency is open. ${chosen.length} teams have called about ${first(p)}.`,bids:chosen.map(team=>{const g=S.teamGM[p.league+team],G=GMS[g];const tags=teamTags(p,team);const reb=tags.includes('rebuild')?1.08:1;
-  return{team,gm:g,tags,years:teamYears(p),base:Math.max(LG[p.league].min,V*G.start*rf(.95,1.04)*reb),ceil:Math.max(LG[p.league].min*1.1,V*G.ceil*reb*(1+S.staff.lawyer*.04)*rf(.96,1.04)),pat:G.pat,out:false}})};
- S.ui.fa=id;renderFA();render();save()}
+ const all=TEAMS[p.league].filter(t=>!(S.own&&S.own.lg===p.league&&S.own.team===t&&ownCtl()));const V=value(p);
+ const bids=all.map(team=>{const g=S.teamGM[p.league+team],G=GMS[g];const tags=teamTags(p,team);
+  const mood=R();const lvl=mood<.3?'low':mood<.8?'fair':'hot';const im=lvl==='low'?rf(.72,.86):lvl==='fair'?rf(.9,1.01):rf(1.0,1.12);
+  let fitM=1;if(tags.includes('rebuild')&&p.age<=25)fitM*=1.08;if(tags.includes('contender')&&p.age>=29)fitM*=1.06;if(tags.includes('rebuild')&&p.age>=31)fitM*=.9;
+  let yrs=teamYears(p);if(g==='cheap'||g==='genius')yrs=Math.max(1,yrs-1);if((g==='desperate'||g==='oldschool')&&p.age<=30)yrs=Math.min(MAXY,yrs+1);if(lvl==='hot'&&p.age<=29)yrs=Math.min(MAXY,yrs+1);
+  const base=Math.max(LG[p.league].min,V*G.start*im*fitM/.9);
+  return{team,gm:g,tags,lvl,years:yrs,base,ceil:Math.max(base*1.03,LG[p.league].min*1.1,V*G.ceil*fitM*(lvl==='hot'?1.06:lvl==='low'?.92:1)*(1+S.staff.lawyer*.04)*rf(.96,1.04)),pat:G.pat+(lvl==='hot'?1:0),out:false}});
+ const top=bids.reduce((a,b)=>b.base>a.base?b:a);
+ p.fab={w:absW(),round:0,id,msg:`Free agency is open. All ${bids.length} ${p.league} teams made an offer for ${first(p)}. ${top.team} leads at ${money(top.base)}/yr.`,bids};
+ S.ui.fa=id;S.ui.faSort='money';S.ui.faAll=false;renderFA();render();save()}
+function faSortBy(k){S.ui.faSort=k;renderFA()}
+function faShowAll(){S.ui.faAll=!S.ui.faAll;renderFA()}
 function renderFA(){const p=byId(S.ui.fa),f=p.fab,V=value(p),L=LG[p.league];const act=f.bids.filter(b=>!b.out);const unk=p.vals.some(v=>!p.known.v.includes(v));
- const stars=n=>'★'.repeat(Math.round(n/20))+'☆'.repeat(5-Math.round(n/20));
- showModal(`<h3>Free Agency: ${esc(p.name)}</h3><p class="dim">${p.league} ${p.pos} · ${p.age} · ${p.ovr} OVR · Market ~${money(V)}/yr · Round ${f.round}/3</p>
+ const stars=n=>'★'.repeat(Math.round(n/20))+'☆'.repeat(5-Math.round(n/20));const srt=S.ui.faSort||'money';
+ const key=b=>srt==='fit'?fitScore(p,b,f.bids,true):srt==='years'?b.years*1e12+b.base:b.base;
+ const order=f.bids.map((b,i)=>({b,i})).sort((x,y)=>(x.b.out-y.b.out)||(key(y.b)-key(x.b)));const shown=S.ui.faAll?order:order.filter(x=>!x.b.out).slice(0,8);
+ const lvlTag={low:'<span class="pill r">Lowball</span>',fair:'',hot:'<span class="pill g">Very interested</span>'};
+ const sortBtn=(k,l)=>`<button class="sm ${srt===k?'gold':''}" onclick="faSortBy('${k}')">${l}</button>`;
+ showModal(`<h3>Free Agency: ${esc(p.name)}</h3><p class="dim">${p.league} ${p.pos} · ${p.age} · ${p.ovr} OVR · Market ~${money(V)}/yr · Round ${f.round}/3 · ${act.length} of ${f.bids.length} teams still in</p>
  <div class="row">${chips(p)}</div>${unk?'<div class="dim" style="font-size:12px;margin-top:4px">You don\'t know everything he cares about yet, so the fit ratings are only partial.</div>':''}
  <div class="msg">${f.msg}</div>
- ${f.bids.map((b,i)=>`<div class="card" style="margin-bottom:8px;${b.out?'opacity:.45':''}"><div class="row" style="justify-content:space-between"><b>${b.team}</b><span class="dim" style="font-size:12px">GM: ${GMS[b.gm].n}</span></div>
-  <div class="row" style="margin:4px 0">${b.tags.map(t=>`<span class="pill ${TAGN[t][1]}">${TAGN[t][0]}</span>`).join('')}</div>
-  ${b.out?'<div class="r" style="font-size:13px">Dropped out</div>':`<div class="kv"><span class="gd" style="font-size:17px;font-weight:800">${money(b.base)}/yr × ${b.years}</span><span title="How well this fits what you know he values">Fit <b class="gd">${stars(fitScore(p,b,f.bids,true))}</b></span></div>
-  <div class="dim" style="font-size:12px">${Math.round(b.base/V*100)}% of market · Your cut ${money(b.base*L.rate*p.rateMult)}/yr</div>
-  <div class="row" style="margin-top:6px"><button class="sm" onclick="faPush(${i})">Push for more (+8%)</button><button class="sm gold" onclick="faSign(${i})">Sign here</button></div>`}</div>`).join('')}
+ <div class="row" style="margin-bottom:8px"><span class="dim" style="font-size:12px">Sort:</span>${sortBtn('money','Top offer')}${sortBtn('fit','Best fit')}${sortBtn('years','Longest')}</div>
+ ${shown.map(({b,i})=>`<div class="card" style="margin-bottom:6px;padding:10px 12px;${b.out?'opacity:.45':''}"><div class="row" style="justify-content:space-between"><b>${b.team}</b><span class="row">${lvlTag[b.lvl]||''}${b.tags.filter(t=>t!=='rebuild'||b.lvl!=='low').map(t=>`<span class="pill ${TAGN[t][1]}">${TAGN[t][0]}</span>`).join('')}</span></div>
+  ${b.out?'<div class="r" style="font-size:13px">Dropped out</div>':`<div class="kv" style="align-items:center"><span><b class="gd" style="font-size:16px">${money(b.base)}/yr × ${b.years}</b> <span class="dim" style="font-size:12px">${Math.round(b.base/V*100)}% · GM: ${GMS[b.gm].n}</span></span><span style="white-space:nowrap" title="How well this fits what you know he values">Fit <b class="gd">${stars(fitScore(p,b,f.bids,true))}</b></span></div>
+  <div class="row" style="margin-top:6px"><button class="sm" onclick="faPush(${i})">Push (+8%)</button><button class="sm gold" onclick="faSign(${i})">Sign here</button></div>`}</div>`).join('')}
+ <button class="sm" style="width:100%;margin:2px 0 8px" onclick="faShowAll()">${S.ui.faAll?'Show top 8 only':`Show all ${f.bids.length} teams${f.bids.length-act.length?` (incl. ${f.bids.length-act.length} out)`:''}`}</button>
  <div class="choices">${f.round<3&&act.length>1?`<button class="gold" onclick="faWar()">🔥 Start a bidding war (round ${f.round+1} of 3): tell everyone the top offer</button>`:''}<button onclick="closeModal();render()">Step away (offers stay open this month)</button></div>`)}
 function faPush(i){const p=byId(S.ui.fa),f=p.fab,b=f.bids[i];const d=b.base*1.08;
  if(d<=b.ceil){if(R()<.72){b.base=d;f.msg=`${b.team} came up to ${money(b.base)}.`}else{b.base=(b.base+d)/2;f.msg=`${b.team} met you partway: ${money(b.base)}.`}}
  else{b.pat--;if(b.pat<=0){b.out=true;f.msg=`${b.team} has heard enough. They're out.`}else{b.base+=(b.ceil-b.base)*rf(.2,.5);f.msg=`${b.team} grumbles but nudges up to ${money(b.base)}.`}}
  if(!f.bids.some(x=>!x.out))return faCollapse();renderFA();save()}
-function faWar(){const p=byId(S.ui.fa),f=p.fab;f.round++;const act=f.bids.filter(b=>!b.out);let top=act.reduce((a,b)=>b.base>a.base?b:a);const lines=[];
- act.forEach(b=>{if(b===top)return;if(top.base*1.02<=b.ceil){b.base=Math.min(b.ceil,top.base*rf(1.02,1.08));lines.push(`${b.team} jumped to ${money(b.base)}`)}else if(R()<.35){lines.push(`${b.team} is holding at ${money(b.base)}`)}else{b.out=true;lines.push(`${b.team} dropped out`)}});
- const nt=f.bids.filter(b=>!b.out).reduce((a,b)=>b.base>a.base?b:a);if(nt!==top&&!top.out){if(nt.base*1.01<=top.ceil){top.base=Math.min(top.ceil,nt.base*rf(1.01,1.04));lines.push(`${top.team} answered with ${money(top.base)}`)}}
- f.msg=`Round ${f.round}: `+lines.join('. ')+'.';renderFA();save()}
+function faWar(){const p=byId(S.ui.fa),f=p.fab;f.round++;const act=f.bids.filter(b=>!b.out);let top=act.reduce((a,b)=>b.base>a.base?b:a);const raised=[],held=[],out=[];
+ act.forEach(b=>{if(b===top)return;if(top.base*1.02<=b.ceil){b.base=Math.min(b.ceil,top.base*rf(1.02,1.08));raised.push(b)}else if(R()<.25){held.push(b)}else{b.out=true;out.push(b)}});
+ const live=f.bids.filter(b=>!b.out);const nt=live.reduce((a,b)=>b.base>a.base?b:a);let ans='';if(nt!==top&&!top.out&&nt.base*1.01<=top.ceil){top.base=Math.min(top.ceil,nt.base*rf(1.01,1.04));ans=` ${top.team} answered right back.`}
+ const lead=f.bids.filter(b=>!b.out).reduce((a,b)=>b.base>a.base?b:a);const tr=raised.sort((a,b)=>b.base-a.base).slice(0,3).map(b=>`${b.team} (${money(b.base)})`).join(', ');
+ f.msg=`Round ${f.round}: ${raised.length} team${raised.length===1?'':'s'} raised${tr?`, led by ${tr}`:''}. ${out.length} dropped out${held.length?`, ${held.length} held firm`:''}.${ans} ${lead.team} leads at ${money(lead.base)}/yr.`;S.ui.faAll=false;renderFA();save()}
 function faCollapse(){const p=byId(S.ui.fa);p.fab=null;S.ui.fa=null;p.happy=clamp(p.happy-8,0,100);log(`Every team walked away from ${p.name}. He's still a free agent.`,'bad');showModal(`<h3>Everyone walked.</h3><p>You pushed too hard. ${esc(first(p))} is still unsigned and not happy. Try again next month.</p><div class="choices"><button onclick="closeModal();render()">OK</button></div>`);save()}
 function faSign(i){const p=byId(S.ui.fa),f=p.fab,b=f.bids[i],L=LG[p.league],V=value(p);const sal=Math.round(b.base/1e4)*1e4;const ratio=sal/V;
  const fit=fitScore(p,b,f.bids,false);const best=f.bids.filter(x=>!x.out).map(x=>[x,fitScore(p,x,f.bids,false)]).sort((a,c)=>c[1]-a[1])[0];
@@ -1197,7 +1208,7 @@ function rivalsTab(){return`<p class="dim" style="margin-bottom:12px">Buy rival 
 
 
 /* expose handlers */
-Object.assign(window,{newGame,render,load,setTab,setUI,advanceWeek,advanceMonth,scout,startInterview,chooseSetting,answer,decisionCall,decisionWait,callClient,draftPrep,dropClient,confirmDrop,openMoment,resolveMoment,openProfile,openShop,startNeg,openExt,negYears,negCounter,negLeak,negWalk,negAccept,endorseAccept,endorseCounter,endorseDecline,callAll,buyout,doBuyout,hireMenu,hireMgr,fireMgr,setStrat,promoteClient,sellSub,confirmSellSub,buyStake,renameClient,saveName,openTraining,setTrainer,startENeg,openTeamTalk,teamAct,openFA,faPush,faWar,faSign,buyTeamStake,sellTeam,confirmSellTeam,ownFacilities,ownCoach,ownSign,ownRelease,ownClientDeal,sideGig,showNextEvent,resolveEvent,gala,rest,familyTime,propose,retire,gameOver,buyHome,buyVeh,sellVeh,buyProp,sellProp,setOffice,hire,closeModal});
+Object.assign(window,{newGame,render,load,setTab,setUI,advanceWeek,advanceMonth,scout,startInterview,chooseSetting,answer,decisionCall,decisionWait,callClient,draftPrep,dropClient,confirmDrop,openMoment,resolveMoment,openProfile,openShop,startNeg,openExt,negYears,negCounter,negLeak,negWalk,negAccept,endorseAccept,endorseCounter,endorseDecline,callAll,buyout,doBuyout,hireMenu,hireMgr,fireMgr,setStrat,promoteClient,sellSub,confirmSellSub,buyStake,renameClient,saveName,openTraining,setTrainer,startENeg,openTeamTalk,teamAct,openFA,faPush,faWar,faSign,faSortBy,faShowAll,buyTeamStake,sellTeam,confirmSellTeam,ownFacilities,ownCoach,ownSign,ownRelease,ownClientDeal,sideGig,showNextEvent,resolveEvent,gala,rest,familyTime,propose,retire,gameOver,buyHome,buyVeh,sellVeh,buyProp,sellProp,setOffice,hire,closeModal});
 Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v}});Object.defineProperty(window,'SAVE',{get:()=>SAVE});
 
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!curEvent&&!(S&&(S.ui.neg||S.ui.iv)))closeModal()});
